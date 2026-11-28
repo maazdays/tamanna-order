@@ -201,11 +201,11 @@ function render(){
   if(S.tab==='settings')return settingsView();
 }
 function ticket(o){
-  const p=partnerOf(o);const partners=S.staff.filter(s=>s.role==='partner'&&s.active);
+  const p=partnerOf(o);const partners=S.staff.filter(s=>s.active).sort((x,y)=>(x.role==='partner'?0:1)-(y.role==='partner'?0:1));
   const maps=`https://maps.google.com/?q=${o.lat},${o.lng}`;
   let act='';
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
-  if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
