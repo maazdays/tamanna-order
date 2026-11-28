@@ -20,6 +20,7 @@ button,select,input,textarea{font:inherit}
 .top .who{font-size:13px;opacity:.9}
 .top button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 12px;cursor:pointer}
 .top button.on{background:#fff;color:#0f7a3d}
+#store{font-weight:800;padding:9px 14px}#store.open{background:#fff;color:#0f7a3d}#store.closed{background:#d93025;border-color:#d93025;color:#fff}
 .tabs{display:flex;gap:6px;padding:10px max(3vw,12px) 0;overflow-x:auto;background:#fff;border-bottom:1px solid #dfe7e1}
 .tabs[hidden],.top button[hidden]{display:none}
 .tabs button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;color:#5b6b62;cursor:pointer;white-space:nowrap}
@@ -74,6 +75,7 @@ td.n{text-align:right;white-space:nowrap}
 <div class="top">
   <h1>Tamanna Admin</h1>
   <span class="who" id="who"></span>
+  <button id="store" type="button" hidden>…</button>
   <button id="sound" type="button" hidden>🔕 Sound off</button>
   <button id="logout" type="button" hidden>Logout</button>
 </div>
@@ -119,7 +121,7 @@ async function boot(){
   const {data:role}=await sb.rpc('claim_owner');S.role=role;
   if(role==='partner'){app.innerHTML=`<div class="center card"><h2>You are a delivery partner</h2><p>Please use the partner app.</p><a class="btn" href="../partner/">Open partner app</a></div>`;return}
   if(role!=='owner'&&role!=='staff'){return requestView()}
-  document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;
+  document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
   await loadSettings();await loadStaff();await loadOrders(true);listen();render();
 }
@@ -142,7 +144,15 @@ document.getElementById('sound').onclick=e=>{S.sound=!S.sound;e.target.textConte
 document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()};
 
 /* ---------- data ---------- */
-async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value)}
+async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
+function drawStore(){const b=document.getElementById('store');const open=S.settings.store_open!=='false';b.textContent=open?'🟢 Store OPEN':'🔴 Store CLOSED';b.className=open?'open':'closed';b.title=open?'Tap to close: customers cannot order':'Tap to open: customers can order'}
+document.getElementById('store').onclick=async e=>{
+  const b=e.target;const open=S.settings.store_open!=='false';
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=open?'Tap again to CLOSE':'Tap again to OPEN';setTimeout(()=>{b.dataset.sure='';drawStore()},4000);return}
+  b.dataset.sure='';
+  const {error}=await sb.from('settings').update({value:open?'false':'true'}).eq('key','store_open');
+  if(error)return toast(error.message);await loadSettings();toast(open?'Store closed — new orders stopped':'Store open — taking orders');
+};
 async function loadStaff(){const {data}=await sb.from('staff').select('*').order('created_at');S.staff=data||[]}
 async function loadOrders(first){
   const since=new Date(Date.now()-30*864e5).toISOString();
@@ -191,7 +201,7 @@ function ticket(o){
   const maps=`https://maps.google.com/?q=${o.lat},${o.lng}`;
   let act='';
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
-  if(o.status==='confirmed')act=`<label>Delivery partner</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
@@ -223,7 +233,7 @@ app.addEventListener('click',async e=>{
   const a=b.dataset.act;
   if(a==='confirm'){const v=parseFloat(app.querySelector(`[data-amt="${o.id}"]`).value);if(!(v>0))return toast('Enter total ₹ first');await setStatus(o,'confirmed',{amount:v});const o2=S.orders.find(x=>x.id===o.id);window.open(waLink(o2,'confirmed'),'_blank');return}
   if(a==='paid')return patch(o,{paid:!o.paid});
-  if(a==='out'){if(!o.partner_id)return toast('Choose a delivery partner first');return setStatus(o,'out_for_delivery')}
+  if(a==='out')return setStatus(o,'out_for_delivery');
   if(a==='delivered')return setStatus(o,'delivered');
   if(a==='cancel'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';setTimeout(()=>{b.dataset.sure='';b.textContent='Cancel'},4000);return}return setStatus(o,'cancelled')}
   if(a==='photo'){const {data,error}=await sb.storage.from('delivery-photos').createSignedUrl(o.photo_path,3600);if(error)return toast(error.message);window.open(data.signedUrl,'_blank')}

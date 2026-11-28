@@ -37,6 +37,7 @@ button{font-family:inherit}
 .confirm{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:#1fa855;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 .confirm:disabled{background:#9aa9a0;cursor:not-allowed}
 /* main page */
+.closedbar{background:#d93025;color:#fff;text-align:center;padding:10px 14px;font-weight:600;font-size:14px}.closedbar[hidden]{display:none}
 .dbar{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dfe7e1;padding:10px max(4vw,12px)}
 .dbar .wrap{display:flex;align-items:center}
 .dbar .t{flex:1;margin-right:10px;line-height:1.25}
@@ -122,6 +123,7 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   </div>
 </div>
 
+<div class="closedbar" id="closedbar" hidden>🔴 Store is closed right now — online orders are paused. Please check back soon or call 99458 94378.</div>
 <div class="dbar"><div class="wrap">
   <div class="t"><small>Delivering to</small><b id="dto">Choose your location</b></div>
   <button class="chg" id="chg" type="button">Change</button>
@@ -417,6 +419,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     m.classList.toggle('ok', t >= 1);
     $('mtxt').textContent = t >= 1 ? t + ' kg selected ✓' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
+    if (st.closed) need.unshift('store is closed');
     if (st.zone !== 'in') need.push('delivery location');
     if (t < 1) need.push('minimum 1 kg');
     if (!$('nm').value.trim()) need.push('name');
@@ -560,7 +563,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     slot: null,
     pt: null,
     zone: null,
-    near: ''
+    near: '',
+    closed: false
   };
   var $ = function $(id) {
     return document.getElementById(id);
@@ -677,6 +681,13 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       busy = false;
       $('send').textContent = 'Place order';
       if (err) {
+        if (/closed/i.test(err)) {
+          st.closed = true;
+          $('closedbar').hidden = false;
+          update();
+          $('err').textContent = 'Sorry, the store just closed. Please try later.';
+          return;
+        }
         if (/zone/i.test(err)) {
           $('err').textContent = 'This location is outside our delivery area.';
           return;
@@ -729,6 +740,13 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   checkLoyal();
   renderSlots();
   update();
+  rpc('store_status', {}, function (e, d) {
+    if (!e && d && d.open === false) {
+      st.closed = true;
+      $('closedbar').hidden = false;
+      update();
+    }
+  });
   if (st.zone === 'in') {
     $('locsheet').hidden = true;
   } else openSheet();
