@@ -96,6 +96,9 @@ const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detect
 const app=document.getElementById('app');
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={me:null,role:null,tab:'orders',orders:[],staff:[],settings:{},sound:false,seen:new Set(),filter:'active'};
+const ROLE={owner:'Owner',staff:'Store manager',partner:'Delivery partner'};
+const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
+function dayTag(o){const t=istToday();if(o.delivery_date===t)return 'Today';const d=new Date(o.delivery_date+'T00:00:00');const tm=new Date(t+'T00:00:00');const diff=Math.round((d-tm)/864e5);return diff===1?'Tomorrow':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 const ST={new:'New',confirmed:'Confirmed',out_for_delivery:'Out for delivery',delivered:'Delivered',cancelled:'Cancelled'};
 const time=t=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'});
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
@@ -120,6 +123,7 @@ async function boot(){
   S.me=session.user;document.getElementById('who').textContent=S.me.email;document.getElementById('logout').hidden=false;
   const {data:role}=await sb.rpc('claim_owner');S.role=role;
   if(role==='partner'){app.innerHTML=`<div class="center card"><h2>You are a delivery partner</h2><p>Please use the partner app.</p><a class="btn" href="../partner/">Open partner app</a></div>`;return}
+  if(role==='disabled'){app.innerHTML=`<div class="center card"><h2>Access turned off</h2><p>Your access has been disabled by the owner.</p></div>`;return}
   if(role!=='owner'&&role!=='staff'){return requestView()}
   document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
@@ -130,7 +134,7 @@ async function requestView(){
   if(req){app.innerHTML=`<div class="center card"><h2>Waiting for approval</h2><p>Your request has been sent to the owner. Ask them to approve you in the Team tab.</p><button class="btn alt" onclick="location.reload()">Check again</button></div>`;return}
   app.innerHTML=`<div class="center card"><h2>Request access</h2><p class="muted">The owner must approve you before you can see orders.</p>
   <label>Your name</label><input id="rn"><label>Phone</label><input id="rp" inputmode="numeric">
-  <label>Role</label><select id="rw"><option value="staff">Store staff</option><option value="partner">Delivery partner</option></select>
+  <label>Role</label><select id="rw"><option value="staff">Store manager</option><option value="partner">Delivery partner</option></select>
   <button class="btn full" id="rs">Send request</button></div>`;
   document.getElementById('rs').onclick=async()=>{
     const n=document.getElementById('rn').value.trim();if(!n)return toast('Enter your name');
@@ -212,17 +216,17 @@ function ticket(o){
     <div>${o.free_item?'<span class="tag free">🎁 FREE 500g</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
-    <div class="meta">⏰ ${esc(o.slot)} · ${esc(o.total_kg)} kg</div>
+    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">📅 ${esc(dayTag(o))}</b> · ⏰ ${esc(o.slot)} · ${esc(o.total_kg)} kg</div>
     <div class="meta">🏢 ${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
     <div class="meta"><a target="_blank" rel="noopener" href="${maps}">📍 Map (near ${esc(o.near)})</a>${p?` · 🛵 ${esc(p.name)}`:''}</div>
     ${act}<div class="row">${cancel}</div></div>`;
 }
 function ordersView(){
-  const today=new Date().toDateString();
-  const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||new Date(o.created_at).toDateString()===today);
+  const t=istToday();
+  const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||o.delivery_date>=t).slice().sort((a,b)=>(a.delivery_date||'').localeCompare(b.delivery_date||'')||String(a.slot).localeCompare(String(b.slot)));
   const cols=[['new','New'],['confirmed','Confirmed'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
   const cancelled=list.filter(o=>o.status==='cancelled');
-  app.innerHTML=`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
+  app.innerHTML=`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
   <div class="board">${cols.map(([k,t])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}"><h3>${t}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}</div>
   ${cancelled.length?`<h3>Cancelled (${cancelled.length})</h3><div class="board">${cancelled.map(ticket).join('')}</div>`:''}`;
 }
@@ -254,15 +258,31 @@ async function customersView(){
 async function teamView(){
   await loadStaff();
   const {data:reqs}=await sb.from('staff_requests').select('*').order('created_at');
+  const {data:invs}=await sb.from('staff_invites').select('*').order('created_at');
   const done=S.orders.filter(o=>o.status==='delivered');
-  app.innerHTML=`<div class="card" style="margin-bottom:14px"><h2>How to add someone</h2><p class="muted">Ask them to open <b>${esc(location.origin)}/tamanna-order/partner/</b> (delivery) or this admin page (store staff), log in with their email and send a request. It will appear below for you to approve.</p></div>
-  <h3>Pending requests (${(reqs||[]).length})</h3>
-  ${(reqs||[]).map(r=>`<div class="tk"><b>${esc(r.name)}</b> · ${esc(r.phone)} · ${esc(r.email)} · wants: ${esc(r.wants)}
-    <div class="row"><select data-role="${r.user_id}"><option value="partner" ${r.wants==='partner'?'selected':''}>Delivery partner</option><option value="staff" ${r.wants==='staff'?'selected':''}>Store staff</option></select>
-    <button class="btn" data-approve="${r.user_id}" data-n="${esc(r.name)}" data-p="${esc(r.phone)}">Approve</button><button class="btn red" data-reject="${r.user_id}">Reject</button></div></div>`).join('')||'<p class="muted">No pending requests</p>'}
-  <h3>Team</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th class="n">Deliveries (30 days)</th><th>Status</th></tr></thead><tbody>
-  ${S.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${esc(s.phone)}</td><td class="n">${done.filter(o=>o.partner_id===s.user_id).length}</td><td>${s.role==='owner'?'—':`<button class="btn ${s.active?'red':'alt'}" data-toggle="${s.user_id}">${s.active?'Disable':'Enable'}</button>`}</td></tr>`).join('')}
+  app.innerHTML=`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>Add store manager or delivery partner</h2>
+  <p class="muted">Enter their email. When they log in with that email they get access automatically. Store managers use this admin page; delivery partners use the partner app.</p>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div><label>Name</label><input id="iv_n" placeholder="e.g. Salman"></div>
+    <div><label>Phone</label><input id="iv_p" inputmode="numeric" placeholder="10-digit"></div>
+  </div>
+  <label>Email</label><input id="iv_e" type="email" placeholder="manager@gmail.com">
+  <label>Role</label><select id="iv_r"><option value="staff">Store manager — orders + store open/close</option><option value="partner">Delivery partner — partner app only</option></select>
+  <button class="btn full" id="iv_add">Give access</button></div>
+  ${(invs||[]).length?`<h3>Waiting for first login (${invs.length})</h3>${invs.map(i=>`<div class="tk"><b>${esc(i.name)}</b> · ${esc(ROLE[i.role])} · ${esc(i.email)} · ${esc(i.phone)} <div class="row"><button class="btn red" data-uninvite="${esc(i.email)}">Remove</button></div></div>`).join('')}`:''}
+  ${(reqs||[]).length?`<h3>Requests (${reqs.length})</h3>${reqs.map(r=>`<div class="tk"><b>${esc(r.name)}</b> · ${esc(r.phone)} · ${esc(r.email)} · wants: ${esc(ROLE[r.wants]||r.wants)}
+    <div class="row"><select data-role="${r.user_id}"><option value="partner" ${r.wants==='partner'?'selected':''}>Delivery partner</option><option value="staff" ${r.wants==='staff'?'selected':''}>Store manager</option></select>
+    <button class="btn" data-approve="${r.user_id}" data-n="${esc(r.name)}" data-p="${esc(r.phone)}">Approve</button><button class="btn red" data-reject="${r.user_id}">Reject</button></div></div>`).join('')}`:''}
+  <h3>Team</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th class="n">Deliveries (30 days)</th><th>Access</th></tr></thead><tbody>
+  ${S.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(ROLE[s.role]||s.role)}</td><td>${esc(s.phone)}</td><td class="n">${done.filter(o=>o.partner_id===s.user_id).length}</td><td>${s.role==='owner'?'—':`<button class="btn ${s.active?'red':'alt'}" data-toggle="${s.user_id}">${s.active?'Turn off':'Turn on'}</button>`}</td></tr>`).join('')}
   </tbody></table></div>`;
+  document.getElementById('iv_add').onclick=async()=>{
+    const e=document.getElementById('iv_e').value.trim().toLowerCase(),n=document.getElementById('iv_n').value.trim();
+    if(!n)return toast('Enter name');if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid email');
+    const {error}=await sb.from('staff_invites').upsert({email:e,name:n,phone:document.getElementById('iv_p').value.trim(),role:document.getElementById('iv_r').value});
+    if(error)return toast(error.message);toast('Access added — ask them to log in with '+e);teamView();
+  };
+  app.querySelectorAll('[data-uninvite]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('staff_invites').delete().eq('email',b.dataset.uninvite);if(error)return toast(error.message);teamView()});
   app.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{const role=app.querySelector(`[data-role="${b.dataset.approve}"]`).value;const {error}=await sb.rpc('approve_staff',{p_user:b.dataset.approve,p_role:role,p_name:b.dataset.n,p_phone:b.dataset.p});if(error)return toast(error.message);toast('Approved');teamView()});
   app.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('staff_requests').delete().eq('user_id',b.dataset.reject);if(error)return toast(error.message);teamView()});
   app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{const s=S.staff.find(x=>x.user_id===b.dataset.toggle);const {error}=await sb.from('staff').update({active:!s.active}).eq('user_id',s.user_id);if(error)return toast(error.message);teamView()});

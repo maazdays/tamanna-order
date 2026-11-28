@@ -74,6 +74,7 @@ input,textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px sol
 textarea{min-height:76px;resize:vertical}
 input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-gap:10px;gap:10px}
+.days{margin:0 0 12px}.days .chip{margin:0 8px 0 0;font-weight:600}.days .chip:disabled{opacity:.4;cursor:not-allowed}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:8px;gap:8px}
 .slots .chip{border-radius:12px;min-height:48px;margin:0}
 .slots .chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
@@ -123,7 +124,7 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   </div>
 </div>
 
-<div class="closedbar" id="closedbar" hidden>🔴 Store is closed right now — online orders are paused. Please check back soon or call 99458 94378.</div>
+<div class="closedbar" id="closedbar" hidden>🔴 Store is closed right now — you can still book for tomorrow. Call 99458 94378 for help.</div>
 <div class="dbar"><div class="wrap">
   <div class="t"><small>Delivering to</small><b id="dto">Choose your location</b></div>
   <button class="chg" id="chg" type="button">Change</button>
@@ -160,7 +161,8 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 </section>
 
 <section>
-  <h2 class="s"><b>3</b>Pick a delivery slot (today)</h2>
+  <h2 class="s"><b>3</b>Pick delivery day &amp; slot</h2>
+  <div class="days" id="days"><button type="button" class="chip" data-day="0" aria-pressed="true">Today</button><button type="button" class="chip" data-day="1" aria-pressed="false">Tomorrow</button></div>
   <p class="hint" id="slothint">Slots close 30 minutes before they start.</p>
   <div class="slots" id="slots"></div>
 </section>
@@ -387,18 +389,50 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   var renderSlots = function renderSlots() {
     var now = new Date(),
       mins = now.getHours() * 60 + now.getMinutes();
-    var any = false;
-    $('slots').innerHTML = SLOTS.map(function (_ref) {
-      var _ref2 = _slicedToArray(_ref, 2),
-        a = _ref2[0],
-        b = _ref2[1];
-      var ok = a * 60 - CUTOFF >= mins;
-      if (ok) any = true;
+    var anyToday = false;
+    SLOTS.forEach(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 1),
+        a = _ref2[0];
+      if (a * 60 - CUTOFF >= mins) anyToday = true;
+    });
+    var todayOk = anyToday && !st.closed;
+    if (!todayOk && st.day === 0) {
+      st.day = 1;
+      st.slot = null;
+    }
+    document.querySelectorAll('[data-day]').forEach(function (b) {
+      b.setAttribute('aria-pressed', +b.dataset.day === st.day);
+      if (b.dataset.day === '0') b.disabled = !todayOk;
+    });
+    $('slots').innerHTML = SLOTS.map(function (_ref3) {
+      var _ref4 = _slicedToArray(_ref3, 2),
+        a = _ref4[0],
+        b = _ref4[1];
+      var ok = st.day === 1 || a * 60 - CUTOFF >= mins;
       var k = a + '-' + b;
       return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "</button>");
     }).join('');
-    $('slothint').textContent = any ? 'Slots close ' + CUTOFF + ' minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
-    if (!any) st.slot = 'Tomorrow 7–9 AM';
+    $('slothint').textContent = st.day === 1 ? 'Booking for tomorrow — pick any slot.' : 'Slots close ' + CUTOFF + ' minutes before they start.';
+    if (!todayOk) $('slothint').textContent = (st.closed ? 'Store is closed for today. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
+  };
+  var istDate = function istDate(add) {
+    var d = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000 + add * 864e5);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  };
+  var dayLabel = function dayLabel() {
+    var d = new Date(istDate(st.day) + 'T00:00:00');
+    return (st.day ? 'Tomorrow' : 'Today') + ' (' + d.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short'
+    }) + ')';
+  };
+  var slotText = function slotText() {
+    if (!st.slot) return '';
+    var _st$slot$split$map = st.slot.split('-').map(Number),
+      _st$slot$split$map2 = _slicedToArray(_st$slot$split$map, 2),
+      a = _st$slot$split$map2[0],
+      b = _st$slot$split$map2[1];
+    return dayLabel() + ' ' + fmt(a) + ' – ' + fmt(b);
   };
   var total = function total() {
     return Object.values(st.q).reduce(function (a, b) {
@@ -419,7 +453,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     m.classList.toggle('ok', t >= 1);
     $('mtxt').textContent = t >= 1 ? t + ' kg selected ✓' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
-    if (st.closed) need.unshift('store is closed');
+    if (st.closed && st.day === 0) need.unshift('choose Tomorrow (store closed today)');
     if (st.zone !== 'in') need.push('delivery location');
     if (t < 1) need.push('minimum 1 kg');
     if (!$('nm').value.trim()) need.push('name');
@@ -440,14 +474,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }).map(function (it) {
       return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id], " kg").concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
     });
-    var slot = st.slot;
-    if (slot && slot.indexOf('-') > 0 && slot.indexOf('Tomorrow') < 0) {
-      var _slot$split$map = slot.split('-').map(Number),
-        _slot$split$map2 = _slicedToArray(_slot$split$map, 2),
-        a = _slot$split$map2[0],
-        b = _slot$split$map2[1];
-      slot = 'Today ' + fmt(a) + ' – ' + fmt(b);
-    }
+    var slot = slotText();
     return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online (send me the payment link)"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
@@ -561,6 +588,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     q: {},
     o: {},
     slot: null,
+    day: 0,
     pt: null,
     zone: null,
     near: '',
@@ -621,6 +649,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       t.parentNode.querySelectorAll('.chip').forEach(function (c) {
         return c.setAttribute('aria-pressed', c === t);
       });
+    } else if (t.dataset.day !== undefined) {
+      st.day = +t.dataset.day;
+      st.slot = null;
+      renderSlots();
     } else if (t.dataset.s) {
       st.slot = t.dataset.s;
       $('slots').querySelectorAll('.chip').forEach(function (c) {
@@ -655,15 +687,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         opt: st.o[it.id] || null
       };
     });
-    var slot = st.slot;
-    if (slot && slot.indexOf('-') > 0 && slot.indexOf('Tomorrow') < 0) {
-      var _slot$split$map3 = slot.split('-').map(Number),
-        _slot$split$map4 = _slicedToArray(_slot$split$map3, 2),
-        a = _slot$split$map4[0],
-        b = _slot$split$map4[1];
-      slot = 'Today ' + fmt(a) + ' – ' + fmt(b);
-    }
+    var slot = slotText();
     var p = {
+      date: istDate(st.day),
       phone: $('ph').value,
       name: $('nm').value,
       apartment: $('ap').value,
@@ -684,8 +710,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         if (/closed/i.test(err)) {
           st.closed = true;
           $('closedbar').hidden = false;
+          renderSlots();
           update();
-          $('err').textContent = 'Sorry, the store just closed. Please try later.';
+          $('err').textContent = 'The store just closed for today. Please choose Tomorrow.';
           return;
         }
         if (/zone/i.test(err)) {
@@ -694,6 +721,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         }
         if (/Too many/i.test(err)) {
           $('err').textContent = 'You already have orders in progress. Please call 99458 94378.';
+          return;
+        }
+        if (/date/i.test(err)) {
+          $('err').textContent = 'Please choose Today or Tomorrow again.';
+          renderSlots();
           return;
         }
         if (/Minimum/i.test(err)) {
@@ -744,6 +776,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (!e && d && d.open === false) {
       st.closed = true;
       $('closedbar').hidden = false;
+      renderSlots();
       update();
     }
   });
