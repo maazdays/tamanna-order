@@ -99,7 +99,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 
 <section>
   <h2><b>3</b>Pick a delivery slot (today)</h2>
-  <p class="hint" id="slothint">Slots close 45 minutes before they start.</p>
+  <p class="hint" id="slothint">Slots close 30 minutes before they start.</p>
   <div class="slots" id="slots"></div>
 </section>
 
@@ -149,12 +149,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var _ref2 = _slicedToArray(_ref, 2),
         a = _ref2[0],
         b = _ref2[1];
-      var ok = a * 60 - 45 >= mins;
+      var ok = a * 60 - 30 >= mins;
       if (ok) any = true;
       var k = a + '-' + b;
       return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "</button>");
     }).join('');
-    $('slothint').textContent = any ? 'Slots close 45 minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
+    $('slothint').textContent = any ? 'Slots close 30 minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
     if (!any) st.slot = 'Tomorrow 7–9 AM';
   };
   var total = function total() {
