@@ -135,7 +135,7 @@ function card(o){
   const out=o.status==='out_for_delivery';
   return `<div class="card" data-id="${o.id}">
     <div class="h"><span class="code">${esc(o.code)}</span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
-    <div class="muted">📅 ${esc(dayTag(o))} · ⏰ ${esc(o.slot)}</div>
+    <div class="muted">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
     <div>${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?'<span class="tag free">🎁 +500g FREE curry cut</span>':''}</div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?'<li>🎁 Chicken Curry Cut – <b>0.5 kg FREE</b></li>':''}</ul>
     <div class="addr"><b>${esc(o.name)}</b><br>${esc(o.apartment)}, ${esc(o.flat)}<br>${esc(o.address)}</div>

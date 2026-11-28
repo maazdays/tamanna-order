@@ -216,7 +216,7 @@ function ticket(o){
     <div>${o.free_item?'<span class="tag free">🎁 FREE 500g</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
-    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">📅 ${esc(dayTag(o))}</b> · ⏰ ${esc(o.slot)} · ${esc(o.total_kg)} kg</div>
+    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
     <div class="meta">🏢 ${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
     <div class="meta"><a target="_blank" rel="noopener" href="${maps}">📍 Map (near ${esc(o.near)})</a>${p?` · 🛵 ${esc(p.name)}`:''}</div>
     ${act}<div class="row">${cancel}</div></div>`;
