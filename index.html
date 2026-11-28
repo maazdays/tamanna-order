@@ -82,7 +82,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 
 <section>
   <h2><b>2</b>Your details &amp; address</h2>
-  <p class="hint">We deliver around Bhoganahalli, Varthur and nearby apartments.</p>
+  <p class="hint">We deliver only in Bhoganahalli and nearby (Kadubeesanahalli, Panathur, Devarabeesanahalli). Please check your location below.</p>
   <div class="row2">
     <div><label for="nm">Name</label><input id="nm" autocomplete="name" placeholder="Your name"></div>
     <div><label for="ph">Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></div>
@@ -93,8 +93,8 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
   </div>
   <label for="ad">Full address &amp; landmark</label>
   <textarea id="ad" autocomplete="street-address" placeholder="Street, area, landmark"></textarea>
-  <button class="btn2" id="loc" type="button">📍 Add my current location</button>
-  <p class="locnote" id="locnote">After sending the order, please also tap 📎 → Location in WhatsApp so our delivery partner reaches you exactly.</p>
+  <button class="btn2" id="loc" type="button">📍 Check my location (required)</button>
+  <p class="locnote" id="locnote">Tap above so we can confirm you are inside our delivery zone. Allow location when your phone asks.</p>
 </section>
 
 <section>
@@ -141,6 +141,17 @@ function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) 
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
 {
+  var inZone = function inZone(lng, lat) {
+    var c = false;
+    for (var i = 0, j = ZONE.length - 1; i < ZONE.length; j = i++) {
+      var xi = ZONE[i][0],
+        yi = ZONE[i][1],
+        xj = ZONE[j][0],
+        yj = ZONE[j][1];
+      if (yi > lat !== yj > lat && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
   var renderSlots = function renderSlots() {
     var now = new Date(),
       mins = now.getHours() * 60 + now.getMinutes();
@@ -154,7 +165,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var k = a + '-' + b;
       return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "</button>");
     }).join('');
-    $('slothint').textContent = any ? 'Slots close 30 minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
+    $('slothint').textContent = any ? 'Slots close 45 minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
     if (!any) st.slot = 'Tomorrow 7–9 AM';
   };
   var total = function total() {
@@ -182,6 +193,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (!$('ap').value.trim() && !$('ad').value.trim()) need.push('address');
     if (!$('fl').value.trim()) need.push('flat no.');
     if (!st.slot) need.push('delivery slot');
+    if (st.zone === null) need.push('check location');
+    if (st.zone === 'out') need.unshift('outside delivery area');
     $('sum').innerHTML = '';
     var b = document.createElement('b');
     b.textContent = t + ' kg';
@@ -210,7 +223,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         b = _slot$split$map2[1];
       slot = 'Today ' + fmt(a) + ' – ' + fmt(b);
     }
-    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), st.loc ? "\uD83D\uDDFA\uFE0F ".concat(st.loc) : '🗺️ (I will share my location in this chat)', "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online (send me the payment link)"]).join('\n');
+    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), st.loc ? "\uD83D\uDDFA\uFE0F ".concat(st.loc, " (\u2705 inside delivery zone)") : '🗺️ ⚠️ Location not verified – I will share my location in this chat', "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online (send me the payment link)"]).join('\n');
   };
   var SHOP = '919845860268';
   var ITEMS = [{
@@ -246,8 +259,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     q: {},
     o: {},
     slot: null,
-    loc: ''
+    loc: '',
+    zone: null
   };
+  var ZONE = [[77.698684, 12.943511], [77.697115, 12.940915], [77.694675, 12.937799], [77.691539, 12.935722], [77.688053, 12.933298], [77.684916, 12.929836], [77.684568, 12.927067], [77.683871, 12.92222], [77.683871, 12.918066], [77.685962, 12.917027], [77.68875, 12.914257], [77.696767, 12.915296], [77.703737, 12.914257], [77.705131, 12.917719], [77.706525, 12.92222], [77.707397, 12.925336], [77.711405, 12.925682], [77.713148, 12.926374], [77.715065, 12.92949], [77.712102, 12.933645], [77.711928, 12.936068], [77.712799, 12.940223], [77.705828, 12.940223], [77.700949, 12.941261], [77.698684, 12.943511]];
   var $ = function $(id) {
     return document.getElementById(id);
   };
@@ -289,25 +304,40 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   });
   $('loc').addEventListener('click', function () {
     var note = $('locnote');
+    var fail = function fail() {
+      st.zone = 'unknown';
+      st.loc = '';
+      note.textContent = 'Could not check your location. You can still send the order – please share your live location in WhatsApp (📎 → Location). We deliver only in our Bhoganahalli zone.';
+      update();
+    };
     if (!navigator.geolocation) {
-      note.textContent = 'Location not available here — please share it in WhatsApp after sending (📎 → Location).';
+      fail();
       return;
     }
-    note.textContent = 'Getting your location…';
+    note.textContent = 'Checking your location…';
     try {
       navigator.geolocation.getCurrentPosition(function (p) {
-        st.loc = 'https://maps.google.com/?q=' + p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
-        $('loc').textContent = '📍 Location added ✓';
-        note.textContent = 'Your map location will be sent with the order.';
+        var lat = p.coords.latitude,
+          lng = p.coords.longitude;
+        if (inZone(lng, lat)) {
+          st.zone = 'in';
+          st.loc = 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6);
+          $('loc').textContent = '📍 Location checked ✓ – you are in our delivery area';
+          note.textContent = 'Your map location will be sent with the order.';
+        } else {
+          st.zone = 'out';
+          st.loc = '';
+          $('loc').textContent = '📍 Check my location again';
+          note.innerHTML = '<b>Sorry, we don\'t deliver to your area yet.</b><br>You can visit our shop: Bhoganahalli Main Road, near Bhoganahalli Bus Stop (7 AM – 10 PM).<br>For a custom order, call <b>99458 94378</b> or WhatsApp <b>98458 60268</b> to confirm.';
+        }
         update();
-      }, function () {
-        note.textContent = 'Could not get location — please share it in WhatsApp after sending (📎 → Location).';
-      }, {
+      }, fail, {
         enableHighAccuracy: true,
-        timeout: 10000
+        timeout: 12000,
+        maximumAge: 60000
       });
     } catch (_) {
-      note.textContent = 'Please share your location in WhatsApp after sending (📎 → Location).';
+      fail();
     }
   });
   $('send').addEventListener('click', function (e) {
