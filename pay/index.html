@@ -49,7 +49,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
       <div class="note" id="upiTxt"></div>
     </div>
     <div class="card">
-      <div class="note">After paying, send the payment screenshot to us on WhatsApp so we can confirm faster.</div>
+      <div class="note">After paying, keep this page open — it turns green automatically when we receive your payment. If it does not change in 2 minutes, send us the screenshot.</div>
       <a class="btn wa" id="waBtn" href="#">Send screenshot on WhatsApp</a>
     </div>
   </div>
@@ -70,7 +70,9 @@ function rpc(name,body,cb){
 }
 var code=q('o'),token=q('t');
 if(!code||!token){show('<div class="note">This payment link is incomplete. Please use the link we sent you on WhatsApp.</div>')}
-else rpc('order_payment',{p_code:code,p_token:token},function(o){
+else load();
+var timer=null;
+function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
   if(o.status==='cancelled'){show('<div class="note">Order '+o.code+' was cancelled. For help, call '+(o.shop_phone||'99458 94378')+'.</div>');return}
   if(o.paid){show('<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+'. Thank you!</div>');return}
@@ -89,7 +91,8 @@ else rpc('order_payment',{p_code:code,p_token:token},function(o){
   try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
   $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
   $('msg').hidden=true;$('pay').hidden=false;
-});
+  if(!timer)timer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n&&n.paid){clearInterval(timer);show('<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+n.code+'. Thank you! We will deliver in your slot.</div>')}})},6000);
+});}
 </script>
 </body>
 </html>

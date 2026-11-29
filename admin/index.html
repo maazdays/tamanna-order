@@ -52,7 +52,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #dfe7e1;border-ra
 .tk .code{color:#0f7a3d}
 .tk ul{margin:6px 0;padding-left:18px}
 .tk .meta{font-size:13px;color:#5b6b62}
-.tk .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.tk .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tk .row .btn{padding:8px 10px;min-height:38px;font-size:14px}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:4px}
 .tag.free{background:#fff4d6;color:#8a6100}.tag.paid{background:#e3f3e8;color:#0f7a3d}.tag.unpaid{background:#fde3e0;color:#d93025}
@@ -86,6 +86,7 @@ td.n{text-align:right;white-space:nowrap}
 </div>
 <nav class="tabs" id="tabs" hidden>
   <button data-t="orders" aria-selected="true">Orders</button>
+  <button data-t="rates">Today's Rates</button>
   <button data-t="customers">Customers</button>
   <button data-t="team">Team</button>
   <button data-t="reports">Reports</button>
@@ -132,7 +133,7 @@ async function boot(){
   if(role!=='owner'&&role!=='staff'){return requestView()}
   document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
-  await loadSettings();await loadStaff();await loadOrders(true);listen();render();
+  await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'))}render();
 }
 async function requestView(){
   const {data:req}=await sb.from('staff_requests').select('*').eq('user_id',S.me.id).maybeSingle();
@@ -162,6 +163,25 @@ document.getElementById('store').onclick=async e=>{
   const {error}=await sb.from('settings').update({value:open?'false':'true'}).eq('key','store_open');
   if(error)return toast(error.message);await loadSettings();toast(open?'Store closed — new orders stopped':'Store open — taking orders');
 };
+function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).getHours()}
+async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}
+function rateLive(r){return r.price>0&&r.set_on===istToday()&&istHour()<22}
+function ratesSet(){return S.rates.filter(r=>r.item_id!=='mutton').some(rateLive)}
+function ratesView(){
+  const order=['curry','biryani','boneless','legs','whole','mutton'];const rows=S.rates.slice().sort((a,b)=>order.indexOf(a.item_id)-order.indexOf(b.item_id));
+  const late=istHour()>=22;
+  app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates (₹ per kg)</h2>
+  <p class="muted">${late?'It is after 10 PM. Rates set now count from tomorrow morning only if you set them again tomorrow.':'Set the rate every morning. Rates clear automatically at 10 PM.'} Customers see these rates and the total is worked out automatically. Leave blank if an item is not available today.</p>
+  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="₹ / kg">`).join('')}
+  <button class="btn full" id="r_save">Save today's rates</button></div>`;
+  document.getElementById('r_save').onclick=async()=>{
+    const today=istToday();
+    for(const inp of app.querySelectorAll('[data-rate]')){const v=parseFloat(inp.value);
+      const {error}=await sb.from('prices').update(v>0?{price:v,set_on:today,updated_at:new Date().toISOString()}:{price:null,set_on:null,updated_at:new Date().toISOString()}).eq('item_id',inp.dataset.rate);
+      if(error)return toast(error.message)}
+    await loadRates();render();toast('Rates saved ✓ Customers see them now');
+  };
+}
 async function loadStaff(){const {data}=await sb.from('staff').select('*').order('created_at');S.staff=data||[]}
 async function loadOrders(first){
   const since=new Date(Date.now()-30*864e5).toISOString();
@@ -174,7 +194,7 @@ async function loadOrders(first){
 let ch=null,poll=null;
 function listen(){
   if(ch)sb.removeChannel(ch);
-  ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async(ev)=>{if(ev&&ev.eventType==='INSERT')newOrderAlert();await loadOrders(false);if(S.tab==='orders'||S.tab==='reports')render()}).subscribe();
+  ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async(ev)=>{if(ev&&ev.eventType==='INSERT')newOrderAlert();if(ev&&ev.eventType==='UPDATE'&&ev.new&&ev.new.paid){const was=S.orders.find(x=>x.id===ev.new.id);if(was&&!was.paid){newOrderAlert();toast('💰 Payment received: '+ev.new.code+' ₹'+ev.new.amount)}}await loadOrders(false);if(S.tab==='orders'||S.tab==='reports')render()}).subscribe();
   clearInterval(poll);poll=setInterval(async()=>{await loadOrders(false);if(S.tab==='orders')render()},45000);
 }
 async function setStatus(o,status,extra){
@@ -189,7 +209,7 @@ function waText(o,kind){
   const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?'\n• 🎁 FREE 500g Chicken Curry Cut':'');
   const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
-  if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from Tamanna Chicken & Mutton Center is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\nPlease pay online (no COD).${upi}\nDelivery slot: ${o.slot}`;
+  if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from Tamanna Chicken & Mutton Center is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received ✅ Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery 🛵${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
   if(kind==='delivered')return `Your order ${o.code} has been delivered ✓\nThank you for ordering from Tamanna Chicken & Mutton Center! Every 6th order gets 500g curry cut FREE 🎁`;
   if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled. For help, call ${S.settings.shop_phone||'99458 94378'}.`;
@@ -201,6 +221,7 @@ const waLink=(o,kind)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(wa
 function render(){
   if(S.tab==='orders')return ordersView();
   if(S.tab==='customers')return customersView();
+  if(S.tab==='rates')return ratesView();
   if(S.tab==='team')return teamView();
   if(S.tab==='reports')return reportsView();
   if(S.tab==='settings')return settingsView();
@@ -316,10 +337,12 @@ function settingsView(){
   app.innerHTML=`<div class="card" style="max-width:520px"><h2>Settings</h2>
   <label>UPI ID (customers pay to this – use a business UPI ID)</label><input id="s_upi" value="${esc(S.settings.upi_id||'')}" placeholder="name@okaxis">
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
+  <label>Auto payment check key (for the shop phone)</label><div class="row"><input id="s_key" value="${esc(S.settings.pay_secret||'')}" readonly><button class="btn alt" type="button" id="s_gen">New key</button></div>
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
   <button class="btn full" id="s_save">Save</button></div>`;
+  document.getElementById('s_gen').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);document.getElementById('s_key').value=Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');toast('Key made — press Save')};
   document.getElementById('s_save').onclick=async()=>{
-    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
+    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
     await loadSettings();toast('Saved');
   };
 }

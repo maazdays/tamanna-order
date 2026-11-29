@@ -59,6 +59,8 @@ h2.s b{background:#0f7a3d;color:#fff;border-radius:50%;width:30px;height:30px;li
 .item:first-of-type{border-top:0}
 .item .n{font-weight:600}.item .d{font-size:13px;color:#5b6b62}
 .item.off{opacity:.5}
+.item .pr{font-size:14px;font-weight:700;color:#0f7a3d}
+.payb{display:block;margin:16px 0 4px;background:#0f7a3d;color:#fff;text-decoration:none;border-radius:14px;padding:16px;font-weight:800;font-size:18px}
 .step{display:flex;align-items:center;border:1px solid #dfe7e1;border-radius:12px;overflow:hidden}
 .step button{width:44px;height:44px;border:0;background:#e3f3e8;color:#14201a;font-size:22px;cursor:pointer}
 .step output{width:70px;text-align:center;font-weight:600;white-space:nowrap}
@@ -186,7 +188,8 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   <div>Your order ID</div>
   <div class="code" id="dcode"></div>
   <p id="dfree"></p>
-  <p>We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.</p>
+  <a class="payb" id="dpay" href="#" hidden></a>
+  <p id="dpaytxt">We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.</p>
   <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">📲 Get order updates on WhatsApp</a>
   <p class="dsmall">Tap the green button and press Send in WhatsApp so we can message you updates.</p>
   <p class="dsmall" id="dloyal"></p>
@@ -439,6 +442,24 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return a + b;
     }, 0);
   };
+  var rupees = function rupees() {
+    var r = 0,
+      ok = true;
+    ITEMS.forEach(function (it) {
+      var q = st.q[it.id] || 0;
+      if (!q) return;
+      if (st.rates[it.id]) r += q * st.rates[it.id];else ok = false;
+    });
+    return ok && r > 0 ? Math.round(r) : null;
+  };
+  var drawRates = function drawRates() {
+    ITEMS.forEach(function (it) {
+      var e = $('pr-' + it.id);
+      if (!e) return;
+      var r = st.rates[it.id];
+      e.textContent = it.off ? '' : r ? '₹' + +r + ' / kg' : 'Today\'s rate: updating';
+    });
+  };
   var update = function update() {
     var t = total();
     ITEMS.forEach(function (it) {
@@ -462,8 +483,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (!$('fl').value.trim()) need.push('flat no.');
     if (!st.slot) need.push('delivery slot');
     $('sum').innerHTML = '';
+    var rs = rupees();
     var b = document.createElement('b');
-    b.textContent = t + ' kg';
+    b.textContent = t + ' kg' + (rs ? ' · ₹' + rs : '');
     $('sum').append(b, need.length ? 'Add: ' + need.join(', ') : 'Ready to send ✓');
     var s = $('send');
     s.setAttribute('aria-disabled', need.length ? 'true' : 'false');
@@ -475,7 +497,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id], " kg").concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
     });
     var slot = slotText();
-    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online (send me the payment link)"]).join('\n');
+    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
     store('tm_ph', $('ph').value);
@@ -484,6 +506,16 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     store('tm_fl', $('fl').value);
     store('tm_ad', $('ad').value);
     $('dcode').textContent = code;
+    if (d && d.amount && d.pay_token) {
+      var a = +d.amount;
+      $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
+      $('dpay').textContent = 'Pay ₹' + (a % 1 ? a.toFixed(2) : a) + ' now';
+      $('dpay').hidden = false;
+      $('dpaytxt').textContent = 'Pay now to confirm your order. Your UPI app opens with the amount filled in. Online payment only, no COD.';
+    } else {
+      $('dpay').hidden = true;
+      $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.';
+    }
     $('dfree').textContent = !d ? '⚠️ Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? '🎉 Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
     $('dloyal').textContent = d ? '🎁 Loyalty: ' + d.stamps + '/6 delivered orders — every 6th gets 500g curry cut free (1 order counted per day).' : '';
@@ -585,6 +617,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   }];
   var SHOP_PT = [12.9262399, 77.7008139];
   var st = {
+    rates: {},
     q: {},
     o: {},
     slot: null,
@@ -625,7 +658,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
 
   /* ---------- order form ---------- */
   $('items').innerHTML = ITEMS.map(function (it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\">\n    <div><div class=\"n\">").concat(it.n, "</div><div class=\"d\">").concat(it.d, "</div></div>\n    ").concat(it.off ? '<div class="d">Not available</div>' : "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\">\n    <div><div class=\"n\">").concat(it.n, "</div><div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Not available</div>' : "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   }).join('');
@@ -682,6 +715,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return st.q[it.id];
     }).map(function (it) {
       return {
+        id: it.id,
         n: it.n,
         kg: st.q[it.id],
         opt: st.o[it.id] || null
@@ -772,6 +806,14 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   checkLoyal();
   renderSlots();
   update();
+  rpc('today_prices', {}, function (e, d) {
+    if (!e && d) {
+      st.rates = d;
+      drawRates();
+      update();
+    }
+  });
+  drawRates();
   rpc('store_status', {}, function (e, d) {
     if (!e && d && d.open === false) {
       st.closed = true;
