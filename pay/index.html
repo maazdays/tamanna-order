@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f7a3d">
+<title>Pay – Tamanna Chicken &amp; Mutton Center</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f7f2;color:#16301f}
+header{background:#0f7a3d;color:#fff;padding:14px 16px;font-weight:700;font-size:17px}
+header small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
+main{max-width:440px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px;text-align:center}
+.lbl{font-size:13px;color:#5b6f61}
+.amt{font-size:40px;font-weight:800;color:#0f7a3d;margin:4px 0 2px}
+.code{font-size:14px;color:#5b6f61}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:700;text-decoration:none;margin-top:12px;text-align:center}
+.main{background:#0f7a3d;color:#fff}
+.apps{margin-top:6px}
+.apps a{display:inline-block;width:31%;margin:1%;padding:11px 0;border:1.5px solid #cfe3d4;border-radius:10px;color:#16301f;text-decoration:none;font-weight:600;font-size:14px;background:#fff}
+.wa{background:#fff;color:#0f7a3d;border:2px solid #0f7a3d}
+#qr{margin:10px auto 4px;width:200px;height:200px}
+#qr img,#qr svg{width:200px;height:200px}
+.ok{font-size:48px}
+.note{font-size:13px;color:#5b6f61;line-height:1.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Tamanna Chicken &amp; Mutton Center<small>Online payment</small></header>
+<main>
+  <div id="msg" class="card"><div class="note">Loading your order…</div></div>
+
+  <div id="pay" hidden>
+    <div class="card">
+      <div class="lbl">Amount to pay</div>
+      <div class="amt" id="amt"></div>
+      <div class="code" id="code"></div>
+      <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
+      <div class="apps">
+        <a id="gpay" href="#">GPay</a><a id="phonepe" href="#">PhonePe</a><a id="paytm" href="#">Paytm</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Or scan this QR from any UPI app</div>
+      <div id="qr"></div>
+      <div class="note" id="upiTxt"></div>
+    </div>
+    <div class="card">
+      <div class="note">After paying, send the payment screenshot to us on WhatsApp so we can confirm faster.</div>
+      <a class="btn wa" id="waBtn" href="#">Send screenshot on WhatsApp</a>
+    </div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+var SB='https://tefofeybcarizgbwngld.supabase.co';
+var KEY='sb_publishable_IxxjnGessIsCoh_nNEFZxA_JPDORiZR';
+var WA='919845860268';
+function q(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1]):''}
+function $(id){return document.getElementById(id)}
+function show(html){$('msg').innerHTML=html;$('msg').hidden=false;$('pay').hidden=true}
+function rpc(name,body,cb){
+  var x=new XMLHttpRequest();x.open('POST',SB+'/rest/v1/rpc/'+name);
+  x.setRequestHeader('apikey',KEY);x.setRequestHeader('Content-Type','application/json');
+  x.onload=function(){var d=null;try{d=JSON.parse(x.responseText)}catch(e){}cb(x.status<300?d:null)};
+  x.onerror=function(){cb(null)};x.send(JSON.stringify(body));
+}
+var code=q('o'),token=q('t');
+if(!code||!token){show('<div class="note">This payment link is incomplete. Please use the link we sent you on WhatsApp.</div>')}
+else rpc('order_payment',{p_code:code,p_token:token},function(o){
+  if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
+  if(o.status==='cancelled'){show('<div class="note">Order '+o.code+' was cancelled. For help, call '+(o.shop_phone||'99458 94378')+'.</div>');return}
+  if(o.paid){show('<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+'. Thank you!</div>');return}
+  if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
+  if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
+  var amt=Number(o.amount).toFixed(2);
+  var params='pa='+encodeURIComponent(o.upi_id)+'&pn='+encodeURIComponent('Tamanna Chicken and Mutton Center')+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Order '+o.code);
+  $('amt').innerHTML='₹'+(amt.slice(-3)==='.00'?amt.slice(0,-3):amt);
+  $('code').innerHTML='Order '+o.code+(o.slot?' · '+o.slot:'');
+  $('upiBtn').href='upi://pay?'+params;
+  $('upiBtn').innerHTML='Pay '+$('amt').innerHTML+' with UPI';
+  $('gpay').href='tez://upi/pay?'+params;
+  $('phonepe').href='phonepe://pay?'+params;
+  $('paytm').href='paytmmp://pay?'+params;
+  $('upiTxt').innerHTML='UPI ID: <b>'+o.upi_id+'</b>';
+  try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
+  $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
+  $('msg').hidden=true;$('pay').hidden=false;
+});
+</script>
+</body>
+</html>

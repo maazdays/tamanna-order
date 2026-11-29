@@ -187,7 +187,7 @@ async function patch(o,fields){const {error}=await sb.from('orders').update(fiel
 function partnerOf(o){return S.staff.find(s=>s.user_id===o.partner_id)}
 function waText(o,kind){
   const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?'\n• 🎁 FREE 500g Chicken Curry Cut':'');
-  const upi=S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'\nPayment link: ';
+  const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from Tamanna Chicken & Mutton Center is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\nPlease pay online (no COD).${upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery 🛵${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
@@ -314,7 +314,7 @@ function reportsView(){
 
 function settingsView(){
   app.innerHTML=`<div class="card" style="max-width:520px"><h2>Settings</h2>
-  <label>UPI ID (added to the WhatsApp payment message)</label><input id="s_upi" value="${esc(S.settings.upi_id||'')}" placeholder="name@okaxis">
+  <label>UPI ID (customers pay to this – use a business UPI ID)</label><input id="s_upi" value="${esc(S.settings.upi_id||'')}" placeholder="name@okaxis">
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
   <button class="btn full" id="s_save">Save</button></div>`;
