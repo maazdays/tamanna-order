@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Tamanna Admin</title>
+<title>Tamanna Store</title>
+<meta name="theme-color" content="#0f7a3d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tamanna Store">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: busy shop counter — fast, legible, nothing decorative
@@ -169,7 +174,7 @@ async function loadOrders(first){
 let ch=null,poll=null;
 function listen(){
   if(ch)sb.removeChannel(ch);
-  ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async()=>{await loadOrders(false);if(S.tab==='orders'||S.tab==='reports')render()}).subscribe();
+  ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async(ev)=>{if(ev&&ev.eventType==='INSERT')newOrderAlert();await loadOrders(false);if(S.tab==='orders'||S.tab==='reports')render()}).subscribe();
   clearInterval(poll);poll=setInterval(async()=>{await loadOrders(false);if(S.tab==='orders')render()},45000);
 }
 async function setStatus(o,status,extra){
@@ -321,6 +326,9 @@ function settingsView(){
 
 boot();
 }
+function newOrderAlert(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A();[0,0.35,0.7].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.4,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+t+0.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.3)})}catch(e){}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
 </html>
