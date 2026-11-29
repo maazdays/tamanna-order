@@ -95,17 +95,21 @@ const msgDone=o=>`Your order ${o.code} has been delivered ✓\nThank you for ord
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- login ---------- */
+const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
 function loginView(){
-  app.innerHTML=`<div class="card"><h2>Partner login</h2><p class="muted">Enter the email the shop owner added for you. We will send you a login link.</p>
-  <label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@gmail.com">
-  <button class="btn" id="go">Send login link</button><p class="muted" id="lm"></p></div>`;
+  app.innerHTML=`<div class="card"><h2>Partner login</h2><p class="muted">Log in with your phone number and the password the shop gave you.</p>
+  <label for="em">Phone number</label><input id="em" inputmode="tel" autocomplete="username" placeholder="98XXXXXXXX">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="btn" id="go">Login</button><p class="muted" id="lm"></p></div>`;
+  const lm=document.getElementById('lm');
   document.getElementById('go').onclick=async()=>{
-    const em=document.getElementById('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){document.getElementById('lm').textContent='Enter a valid email.';return}
-    document.getElementById('go').disabled=true;
-    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-    document.getElementById('go').disabled=false;
-    document.getElementById('lm').textContent=error?('Error: '+error.message):'✓ Link sent. Open your email on this phone and tap the link.';
+    const id=loginId(document.getElementById('em').value),pw=document.getElementById('pw').value;
+    if(!id){lm.textContent='Enter your 10-digit phone number.';return}if(!pw){lm.textContent='Enter your password.';return}
+    document.getElementById('go').disabled=true;lm.textContent='Logging in…';
+    const {error}=await sb.auth.signInWithPassword({email:id,password:pw});
+    document.getElementById('go').disabled=false;lm.textContent=error?(/invalid/i.test(error.message)?'Wrong phone number or password. Ask the shop.':'Error: '+error.message):'';
   };
+  document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')document.getElementById('go').click()};
 }
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -113,7 +117,7 @@ async function boot(){
   document.getElementById('logout').hidden=false;
   const {data:role}=await sb.rpc('claim_owner');
   if(role!=='partner'&&role!=='owner'&&role!=='staff'){
-    app.innerHTML=`<div class="card"><h2>No access yet</h2><p>Your email (${esc(session.user.email)}) is not added as a delivery partner. Ask the shop owner to add this email in Dashboard → Team, then tap Check again.</p><button class="btn alt" onclick="location.reload()">Check again</button></div>`;return;
+    app.innerHTML=`<div class="card"><h2>No access yet</h2><p>Your email (${esc(session.user.email)}) is not added as a delivery partner. Ask the shop owner to make your login in Dashboard → Team, then tap Check again.</p><button class="btn alt" onclick="location.reload()">Check again</button></div>`;return;
   }
   const {data:me}=await sb.from('staff').select('*').eq('user_id',session.user.id).maybeSingle();
   S.me=Object.assign({id:session.user.id,name:'Partner',phone:''},me||{});

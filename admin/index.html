@@ -153,17 +153,26 @@ function toast(m){const d=document.createElement('div');d.className='toast';d.te
 function beep(){if(!S.sound)return;try{const a=ac();if(!a)return;[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
 
 /* ---------- auth ---------- */
+const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
 function loginView(msg){
-  app.innerHTML=`<div class="center card"><h2>Admin login</h2><p class="muted">Enter your email. We will send you a login link.</p>
-  <label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@gmail.com">
-  <button class="btn full" id="go">Send login link</button><p class="muted" id="lm">${esc(msg||'')}</p></div>`;
+  app.innerHTML=`<div class="center card"><h2>Login</h2><p class="muted">Use your phone number (or email) and password.</p>
+  <label for="em">Phone number or email</label><input id="em" autocomplete="username" placeholder="98XXXXXXXX">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="btn full" id="go">Login</button><p class="muted" id="lm">${esc(msg||'')}</p>
+  <p class="muted" style="margin-top:14px"><a href="#" id="lnk">Login with email link instead</a></p></div>`;
+  const lm=document.getElementById('lm');
   document.getElementById('go').onclick=async()=>{
-    const em=document.getElementById('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){document.getElementById('lm').textContent='Enter a valid email.';return}
-    document.getElementById('go').disabled=true;
-    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-    document.getElementById('go').disabled=false;
-    document.getElementById('lm').textContent=error?('Error: '+error.message):'✓ Link sent. Open your email on this device and tap the link.';
+    const id=loginId(document.getElementById('em').value),pw=document.getElementById('pw').value;
+    if(!id){lm.textContent='Enter your 10-digit phone number or email.';return}if(!pw){lm.textContent='Enter your password.';return}
+    document.getElementById('go').disabled=true;lm.textContent='Logging in…';
+    const {error}=await sb.auth.signInWithPassword({email:id,password:pw});
+    document.getElementById('go').disabled=false;lm.textContent=error?(/invalid/i.test(error.message)?'Wrong phone/email or password.':'Error: '+error.message):'';
   };
+  document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')document.getElementById('go').click()};
+  document.getElementById('lnk').onclick=async e=>{e.preventDefault();
+    const em=document.getElementById('em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){lm.textContent='Type your email above first.';return}
+    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+    lm.textContent=error?('Error: '+error.message):'✓ Link sent. Open your email on this device and tap the link.'};
 }
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -332,14 +341,14 @@ async function teamView(){
   const {data:invs}=await sb.from('staff_invites').select('*').order('created_at');
   const done=S.orders.filter(o=>o.status==='delivered');
   app.innerHTML=`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>Add store manager or delivery partner</h2>
-  <p class="muted">Enter their email. When they log in with that email they get access automatically. Store managers use this admin page; delivery partners use the partner app.</p>
+  <p class="muted">Make a login for them here. They open the app and log in with their <b>phone number + this password</b>. No email needed.</p>
   <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div><label>Name</label><input id="iv_n" placeholder="e.g. Salman"></div>
-    <div><label>Phone</label><input id="iv_p" inputmode="numeric" placeholder="10-digit"></div>
+    <div><label>Phone (used to log in)</label><input id="iv_p" inputmode="numeric" placeholder="10-digit"></div>
   </div>
-  <label>Email</label><input id="iv_e" type="email" placeholder="manager@gmail.com">
-  <label>Role</label><select id="iv_r"><option value="staff">Store manager — orders + store open/close</option><option value="partner">Delivery partner — partner app only</option></select>
-  <button class="btn full" id="iv_add">Give access</button></div>
+  <label>Password (at least 6 letters/numbers)</label><input id="iv_pw" placeholder="e.g. salman786">
+  <label>Role</label><select id="iv_r"><option value="partner">Delivery partner — partner app only</option><option value="staff">Store manager — orders, rates, store open/close</option></select>
+  <button class="btn full" id="iv_add">Create login</button></div>
   ${(invs||[]).length?`<h3>Waiting for first login (${invs.length})</h3>${invs.map(i=>`<div class="tk"><b>${esc(i.name)}</b> · ${esc(ROLE[i.role])} · ${esc(i.email)} · ${esc(i.phone)} <div class="row"><button class="btn red" data-uninvite="${esc(i.email)}">Remove</button></div></div>`).join('')}`:''}
   ${(reqs||[]).length?`<h3>Requests (${reqs.length})</h3>${reqs.map(r=>`<div class="tk"><b>${esc(r.name)}</b> · ${esc(r.phone)} · ${esc(r.email)} · wants: ${esc(ROLE[r.wants]||r.wants)}
     <div class="row"><select data-role="${r.user_id}"><option value="partner" ${r.wants==='partner'?'selected':''}>Delivery partner</option><option value="staff" ${r.wants==='staff'?'selected':''}>Store manager</option></select>
@@ -348,10 +357,20 @@ async function teamView(){
   ${S.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(ROLE[s.role]||s.role)}</td><td>${esc(s.phone)}</td><td class="n">${done.filter(o=>o.partner_id===s.user_id).length}</td><td>${s.role==='owner'?'—':`<button class="btn ${s.active?'red':'alt'}" data-toggle="${s.user_id}">${s.active?'Turn off':'Turn on'}</button>`}</td></tr>`).join('')}
   </tbody></table></div>`;
   document.getElementById('iv_add').onclick=async()=>{
-    const e=document.getElementById('iv_e').value.trim().toLowerCase(),n=document.getElementById('iv_n').value.trim();
-    if(!n)return toast('Enter name');if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid email');
-    const {error}=await sb.from('staff_invites').upsert({email:e,name:n,phone:document.getElementById('iv_p').value.trim(),role:document.getElementById('iv_r').value});
-    if(error)return toast(error.message);toast('Access added — ask them to log in with '+e);teamView();
+    const n=document.getElementById('iv_n').value.trim(),ph=document.getElementById('iv_p').value.replace(/\D/g,'').slice(-10),pw=document.getElementById('iv_pw').value,role=document.getElementById('iv_r').value;
+    if(!n)return toast('Enter name');if(ph.length!==10)return toast('Enter 10-digit phone');if(pw.length<6)return toast('Password: at least 6 characters');
+    const email=loginId(ph);const btn=document.getElementById('iv_add');btn.disabled=true;btn.textContent='Creating…';
+    try{
+      let r=await sb.from('staff_invites').upsert({email,name:n,phone:ph,role});if(r.error)throw r.error;
+      const tmp=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tamanna-tmp-'+Date.now()}});
+      const su=await tmp.auth.signUp({email,password:pw});
+      if(su.error){if(/registered|exists/i.test(su.error.message))throw new Error('This phone already has a login.');throw su.error}
+      if(!su.data.session)throw new Error('Login made but needs email confirmation — turn off "Confirm email" in Supabase.');
+      const c=await tmp.rpc('claim_owner');if(c.error)throw c.error;
+      await tmp.auth.signOut({scope:'local'});
+      prompt('Login created ✓ Send this to '+n+':','Tamanna '+(role==='partner'?'Delivery app: https://maazdays.github.io/tamanna-order/partner/':'Store app: https://maazdays.github.io/tamanna-order/admin/')+'  Phone: '+ph+'  Password: '+pw);
+    }catch(err){toast(err.message||String(err))}
+    btn.disabled=false;btn.textContent='Create login';teamView();
   };
   app.querySelectorAll('[data-uninvite]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('staff_invites').delete().eq('email',b.dataset.uninvite);if(error)return toast(error.message);teamView()});
   app.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{const role=app.querySelector(`[data-role="${b.dataset.approve}"]`).value;const {error}=await sb.rpc('approve_staff',{p_user:b.dataset.approve,p_role:role,p_name:b.dataset.n,p_phone:b.dataset.p});if(error)return toast(error.message);toast('Approved');teamView()});
@@ -384,7 +403,9 @@ function settingsView(){
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
   <label>Auto payment check key (for the shop phone)</label><div class="row"><input id="s_key" value="${esc(S.settings.pay_secret||'')}" readonly><button class="btn alt" type="button" id="s_gen">New key</button></div>
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
-  <button class="btn full" id="s_save">Save</button></div>`;
+  <button class="btn full" id="s_save">Save</button></div>
+  <div class="card" style="max-width:520px;margin-top:14px"><h2>My password</h2><p class="muted">Set a password so you can log in with your email + password (no email link needed).</p><label>New password (at least 6)</label><input id="s_pw" type="password" autocomplete="new-password"><button class="btn full" id="s_pwb">Set password</button></div>`;
+  document.getElementById('s_pwb').onclick=async()=>{const pw=document.getElementById('s_pw').value;if(pw.length<6)return toast('At least 6 characters');const {error}=await sb.auth.updateUser({password:pw});if(error)return toast(error.message);document.getElementById('s_pw').value='';toast('Password set ✓ Login: '+S.me.email)};
   document.getElementById('s_gen').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);document.getElementById('s_key').value=Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');toast('Key made — press Save')};
   document.getElementById('s_save').onclick=async()=>{
     for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
