@@ -67,6 +67,14 @@ td.n{text-align:right;white-space:nowrap}
 .stat b{display:block;font:800 28px/1.1 "Baloo 2",sans-serif;color:#0f7a3d}
 .bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .bars .t{background:#e3f3e8;border-radius:6px;height:14px}.bars .t i{display:block;height:100%;background:#0f7a3d;border-radius:6px}
+.ring{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:rgba(15,122,61,.96);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;animation:pulse 1.2s infinite}
+.ring[hidden]{display:none}
+@keyframes pulse{0%,100%{background:rgba(15,122,61,.96)}50%{background:rgba(31,168,85,.96)}}
+.ringc{background:#fff;color:#14201a;border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.ringc h2{margin:0 0 4px;color:#0f7a3d;font-size:22px}.ringc .big{font-size:34px;font-weight:800;color:#0f7a3d;margin:4px 0}
+.ringc ul{text-align:left;margin:10px 0;padding-left:20px}.ringc .meta{font-size:14px;color:#5b6b62;text-align:left}
+.ringc .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;background:#0f7a3d;color:#fff;font-size:20px;font-weight:800;margin-top:14px;cursor:pointer}
+.ringc .snd{display:block;width:100%;border:2px solid #d93025;background:#fff;color:#d93025;border-radius:12px;padding:10px;font-weight:700;margin-top:10px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600}
 .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .seg button{border:1px solid #dfe7e1;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
@@ -81,7 +89,7 @@ td.n{text-align:right;white-space:nowrap}
   <h1>Tamanna Admin</h1>
   <span class="who" id="who"></span>
   <button id="store" type="button" hidden>…</button>
-  <button id="sound" type="button" hidden>🔕 Sound off</button>
+  <button id="sound" type="button" class="on" hidden>🔔 Sound on</button>
   <button id="logout" type="button" hidden>Logout</button>
 </div>
 <nav class="tabs" id="tabs" hidden>
@@ -92,6 +100,7 @@ td.n{text-align:right;white-space:nowrap}
   <button data-t="reports">Reports</button>
   <button data-t="settings">Settings</button>
 </nav>
+<div class="ring" id="ringbox" hidden></div>
 <main id="app"><div class="center card">Loading…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -101,14 +110,37 @@ const CFG={url:'https://tefofeybcarizgbwngld.supabase.co',key:'sb_publishable_Ix
 const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
 const app=document.getElementById('app');
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={me:null,role:null,tab:'orders',orders:[],staff:[],settings:{},sound:false,seen:new Set(),filter:'active'};
+const S={me:null,role:null,tab:'orders',orders:[],staff:[],settings:{},sound:true,seen:new Set(),filter:'active'};
 const ROLE={owner:'Owner',staff:'Store manager',partner:'Delivery partner'};
 const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
 function dayTag(o){const t=istToday();if(o.delivery_date===t)return 'Today';const d=new Date(o.delivery_date+'T00:00:00');const tm=new Date(t+'T00:00:00');const diff=Math.round((d-tm)/864e5);return diff===1?'Tomorrow':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 const ST={new:'New',confirmed:'Confirmed',out_for_delivery:'Out for delivery',delivered:'Delivered',cancelled:'Cancelled'};
 const time=t=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'});
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}return AC}
+document.addEventListener('click',()=>{ac()},true);document.addEventListener('touchstart',()=>{ac()},true);
+function ringOnce(){const a=ac();if(!a||a.state!=='running')return false;try{[0,0.25,0.5,0.75,1.2,1.45,1.7,1.95].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=i%2?988:784;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.35,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.22);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.23)})}catch(_){}return true}
+let ringT=null,wake=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();checkRing()}});
+function checkRing(){
+  const box=document.getElementById('ringbox');if(!box)return;
+  const p=(S.orders||[]).filter(o=>o.paid&&o.status==='new').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  if(!p.length||(S.role!=='owner'&&S.role!=='staff')){box.hidden=true;clearInterval(ringT);ringT=null;return}
+  const o=p[0];
+  const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?'<li>🎁 FREE 500g Curry Cut</li>':'');
+  box.innerHTML=`<div class="ringc"><h2>💰 New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
+  <ul>${items}</ul><div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
+  <button class="go" id="ringok" type="button">✅ Confirm order</button>
+  <button class="snd" id="ringsnd" type="button" hidden>🔇 Ring is silent — tap here to turn sound on</button>
+  ${p.length>1?`<div class="meta" style="text-align:center;margin-top:8px">+${p.length-1} more paid order(s) waiting</div>`:''}</div>`;
+  box.hidden=false;
+  document.getElementById('ringok').onclick=async e=>{e.target.disabled=true;e.target.textContent='Confirming…';await setStatus(o,'confirmed',{});const o2=S.orders.find(x=>x.id===o.id);if(o2&&o2.status==='confirmed'){toast('Confirmed '+o.code);window.open(waLink(o2,'confirmed'),'_blank')}checkRing()};
+  document.getElementById('ringsnd').onclick=()=>{ac();setTimeout(()=>{document.getElementById('ringsnd').hidden=ringOnce()},150)};
+  const r=()=>{const ok=ringOnce();const b=document.getElementById('ringsnd');if(b)b.hidden=ok;try{navigator.vibrate&&navigator.vibrate([700,300,700])}catch(_){}};
+  if(!ringT){r();ringT=setInterval(r,2600)}else{const b=document.getElementById('ringsnd');if(b)b.hidden=!!(AC&&AC.state==='running')}
+}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
-function beep(){if(!S.sound)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
+function beep(){if(!S.sound)return;try{const a=ac();if(!a)return;[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
 
 /* ---------- auth ---------- */
 function loginView(msg){
@@ -133,7 +165,7 @@ async function boot(){
   if(role!=='owner'&&role!=='staff'){return requestView()}
   document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
-  await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'))}render();
+  keepAwake();await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'))}render();
 }
 async function requestView(){
   const {data:req}=await sb.from('staff_requests').select('*').eq('user_id',S.me.id).maybeSingle();
@@ -190,6 +222,7 @@ async function loadOrders(first){
   const old=S.seen;S.orders=data||[];
   if(!first){const fresh=S.orders.filter(o=>o.status==='new'&&!old.has(o.id));if(fresh.length){beep();toast('🛒 New order '+fresh[0].code)}}
   S.seen=new Set(S.orders.map(o=>o.id));
+  checkRing();
 }
 let ch=null,poll=null;
 function listen(){
