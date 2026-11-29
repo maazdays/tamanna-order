@@ -346,7 +346,7 @@ async function teamView(){
     <div><label>Name</label><input id="iv_n" placeholder="e.g. Salman"></div>
     <div><label>Phone (used to log in)</label><input id="iv_p" inputmode="numeric" placeholder="10-digit"></div>
   </div>
-  <label>Password (at least 6 letters/numbers)</label><input id="iv_pw" placeholder="e.g. salman786">
+  <label>Password (made automatically — you can change it)</label><input id="iv_pw" value="${String(Math.floor(100000+Math.random()*900000))}">
   <label>Role</label><select id="iv_r"><option value="partner">Delivery partner — partner app only</option><option value="staff">Store manager — orders, rates, store open/close</option></select>
   <button class="btn full" id="iv_add">Create login</button></div>
   ${(invs||[]).length?`<h3>Waiting for first login (${invs.length})</h3>${invs.map(i=>`<div class="tk"><b>${esc(i.name)}</b> · ${esc(ROLE[i.role])} · ${esc(i.email)} · ${esc(i.phone)} <div class="row"><button class="btn red" data-uninvite="${esc(i.email)}">Remove</button></div></div>`).join('')}`:''}
