@@ -24,6 +24,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
 #qr{margin:10px auto 4px;width:200px;height:200px}
 #qr img,#qr svg{width:200px;height:200px}
 .ok{font-size:48px}
+.steps{text-align:left;margin:14px auto 0;max-width:260px}.steps div{padding:7px 0 7px 30px;position:relative;color:#9aa9a0;font-weight:600}.steps div:before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #cfe3d4}.steps div.on{color:#0f7a3d}.steps div.on:before{background:#0f7a3d;border-color:#0f7a3d}
 .note{font-size:13px;color:#5b6f61;line-height:1.5}
 [hidden]{display:none!important}
 </style>
@@ -71,11 +72,20 @@ function rpc(name,body,cb){
 var code=q('o'),token=q('t');
 if(!code||!token){show('<div class="note">This payment link is incomplete. Please use the link we sent you on WhatsApp.</div>')}
 else load();
-var timer=null;
+var timer=null,ttimer=null;
+function track(o){
+  var st=o.status,lv=st==='delivered'?3:st==='out_for_delivery'?2:st==='confirmed'?1:0;
+  var steps=['Payment received','Order confirmed','Out for delivery','Delivered'];
+  var h='<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
+  for(var i=0;i<4;i++)h+='<div class="'+(i<=lv?'on':'')+'">'+steps[i]+'</div>';
+  h+='</div><div class="note" style="margin-top:10px">'+(lv<3?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
+  show(h);
+  if(lv<3&&!ttimer)ttimer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n){track(n);if(n.status==='delivered'||n.status==='cancelled'){clearInterval(ttimer)}}})},15000);
+}
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
   if(o.status==='cancelled'){show('<div class="note">Order '+o.code+' was cancelled. For help, call '+(o.shop_phone||'99458 94378')+'.</div>');return}
-  if(o.paid){show('<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+'. Thank you!</div>');return}
+  if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
   if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
   var amt=Number(o.amount).toFixed(2);
@@ -91,7 +101,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
   $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
   $('msg').hidden=true;$('pay').hidden=false;
-  if(!timer)timer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n&&n.paid){clearInterval(timer);show('<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+n.code+'. Thank you! We will deliver in your slot.</div>')}})},6000);
+  if(!timer)timer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n&&n.paid){clearInterval(timer);timer=null;track(n)}})},6000);
 });}
 </script>
 </body>
