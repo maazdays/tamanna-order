@@ -48,6 +48,8 @@ ul{margin:8px 0;padding-left:20px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600;max-width:90vw;text-align:center}
 .empty{text-align:center;padding:30px 10px;color:#5b6b62}
 .install{background:#e3f3e8;border:1px dashed #0f7a3d;border-radius:14px;padding:12px;font-size:14px;margin-bottom:14px}
+.tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
+.route{background:#0f7a3d;color:#fff;border-radius:14px;padding:12px 14px;margin:14px 0 10px}.route b{font-size:16px}.route a{display:block;margin-top:8px;background:#fff;color:#0f7a3d;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:11px}.stop{display:inline-block;background:#0f7a3d;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -62,6 +64,25 @@ const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detect
 const app=document.getElementById('app');
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={me:null,orders:[],done:[],alerts:false,seen:new Set(),busy:false};
+
+function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;
+  const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();
+  return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
+function dur(ms){const m=Math.round(ms/6e4);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+function timeTag(o){if(o.status==='delivered'||o.status==='cancelled')return '';const t=slotTimes(o);if(!t)return '';const now=Date.now();
+  if(now>t.end)return `<span class="tt late">🔴 LATE by ${dur(now-t.end)}</span>`;
+  if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">⏳ ${dur(t.end-now)} left in slot</span>`;
+  return `<span class="tt soon">🕒 Slot starts in ${dur(t.start-now)}</span>`}
+
+const SHOP=[12.9262399,77.7008139];
+function km(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function routeGroups(list){
+  const g={};list.forEach(o=>{const k=o.delivery_date+'|'+o.slot;(g[k]=g[k]||[]).push(o)});
+  return Object.keys(g).map(k=>{let left=g[k].slice(),cur=SHOP,seq=[],dist=0;
+    while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=km(cur,[o.lat,o.lng]);if(d<bd){bd=d;bi=i}});dist+=bd;cur=[left[bi].lat,left[bi].lng];seq.push(left.splice(bi,1)[0])}
+    const t=slotTimes(seq[0]);return {seq,dist,start:t?t.start:0}}).sort((a,b)=>a.start-b.start)}
+function routeLink(seq){const pts=seq.map(o=>o.lat+','+o.lng);const dest=pts.pop();
+  return 'https://www.google.com/maps/dir/?api=1&origin='+SHOP.join(',')+'&destination='+dest+(pts.length?'&waypoints='+encodeURIComponent(pts.join('|')):'')+'&travelmode=driving'}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 function alertNew(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(_){}if(!S.alerts)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=988;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
 const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
@@ -118,6 +139,7 @@ function listen(){
   if(ch)sb.removeChannel(ch);
   ch=sb.channel('partner-'+S.me.id).on('postgres_changes',{event:'*',schema:'public',table:'orders'},async()=>{await load(false);if(!S.busy)render()}).subscribe();
   clearInterval(poll);poll=setInterval(async()=>{await load(false);if(!S.busy)render()},40000);
+  setInterval(()=>{if(!S.busy&&S.orders.length)render()},60000);
 }
 
 /* ---------- photo: shrink before upload ---------- */
@@ -130,12 +152,13 @@ function shrink(file){return new Promise((res,rej)=>{
 })}
 
 /* ---------- view ---------- */
-function card(o){
+function card(o,n,tot){
   const maps=`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
   const out=o.status==='out_for_delivery';
   return `<div class="card" data-id="${o.id}">
-    <div class="h"><span class="code">${esc(o.code)}</span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
+    <div class="h"><span>${n?`<span class="stop">Stop ${n}/${tot}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
     <div class="muted">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
+    <div>${timeTag(o)}</div>
     <div>${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?'<span class="tag free">🎁 +500g FREE curry cut</span>':''}</div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?'<li>🎁 Chicken Curry Cut – <b>0.5 kg FREE</b></li>':''}</ul>
     <div class="addr"><b>${esc(o.name)}</b><br>${esc(o.apartment)}, ${esc(o.flat)}<br>${esc(o.address)}</div>
@@ -149,7 +172,7 @@ function card(o){
 function render(){
   app.innerHTML=`${window.matchMedia('(display-mode: standalone)').matches?'':'<div class="install">📲 Tip: open your browser menu and tap <b>Add to Home screen</b> to use this like an app.</div>'}
   <div class="muted" style="margin-bottom:10px">Hi ${esc(S.me.name)} 👋 Tap <b>🔕 Alerts off</b> once so new deliveries ring.</div>
-  ${S.orders.length?S.orders.map(card).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
+  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>⏰ ${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">🗺️ Open full route in Google Maps</a></div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
   <h3>Delivered in last 24 hours (${S.done.length})</h3>
   ${S.done.map(o=>`<div class="card" style="padding:12px"><b>${esc(o.code)}</b> · ${esc(o.name)} · <span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}`;
 }

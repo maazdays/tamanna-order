@@ -75,6 +75,7 @@ td.n{text-align:right;white-space:nowrap}
 .ringc ul{text-align:left;margin:10px 0;padding-left:20px}.ringc .meta{font-size:14px;color:#5b6b62;text-align:left}
 .ringc .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;background:#0f7a3d;color:#fff;font-size:20px;font-weight:800;margin-top:14px;cursor:pointer}
 .ringc .snd{display:block;width:100%;border:2px solid #d93025;background:#fff;color:#d93025;border-radius:12px;padding:10px;font-weight:700;margin-top:10px;cursor:pointer}
+.tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600}
 .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .seg button{border:1px solid #dfe7e1;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
@@ -129,7 +130,7 @@ function checkRing(){
   const o=p[0];
   const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?'<li>🎁 FREE 500g Curry Cut</li>':'');
   box.innerHTML=`<div class="ringc"><h2>💰 New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
-  <ul>${items}</ul><div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
+  <ul>${items}</ul><div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
   <button class="go" id="ringok" type="button">✅ Confirm order</button>
   <button class="snd" id="ringsnd" type="button" hidden>🔇 Ring is silent — tap here to turn sound on</button>
   ${p.length>1?`<div class="meta" style="text-align:center;margin-top:8px">+${p.length-1} more paid order(s) waiting</div>`:''}</div>`;
@@ -139,6 +140,15 @@ function checkRing(){
   const r=()=>{const ok=ringOnce();const b=document.getElementById('ringsnd');if(b)b.hidden=ok;try{navigator.vibrate&&navigator.vibrate([700,300,700])}catch(_){}};
   if(!ringT){r();ringT=setInterval(r,2600)}else{const b=document.getElementById('ringsnd');if(b)b.hidden=!!(AC&&AC.state==='running')}
 }
+
+function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;
+  const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();
+  return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
+function dur(ms){const m=Math.round(ms/6e4);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+function timeTag(o){if(o.status==='delivered'||o.status==='cancelled')return '';const t=slotTimes(o);if(!t)return '';const now=Date.now();
+  if(now>t.end)return `<span class="tt late">🔴 LATE by ${dur(now-t.end)}</span>`;
+  if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">⏳ ${dur(t.end-now)} left in slot</span>`;
+  return `<span class="tt soon">🕒 Slot starts in ${dur(t.start-now)}</span>`}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
 function beep(){if(!S.sound)return;try{const a=ac();if(!a)return;[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
 
@@ -229,6 +239,7 @@ function listen(){
   if(ch)sb.removeChannel(ch);
   ch=sb.channel('orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},async(ev)=>{if(ev&&ev.eventType==='INSERT')newOrderAlert();if(ev&&ev.eventType==='UPDATE'&&ev.new&&ev.new.paid){const was=S.orders.find(x=>x.id===ev.new.id);if(was&&!was.paid){newOrderAlert();toast('💰 Payment received: '+ev.new.code+' ₹'+ev.new.amount)}}await loadOrders(false);if(S.tab==='orders'||S.tab==='reports')render()}).subscribe();
   clearInterval(poll);poll=setInterval(async()=>{await loadOrders(false);if(S.tab==='orders')render()},45000);
+  setInterval(()=>{if(S.tab==='orders'&&!document.activeElement.matches('input,select'))render()},60000);
 }
 async function setStatus(o,status,extra){
   const {error}=await sb.from('orders').update(Object.assign({status},extra||{})).eq('id',o.id);
@@ -276,6 +287,7 @@ function ticket(o){
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
     <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
+    <div>${timeTag(o)}</div>
     <div class="meta">🏢 ${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
     <div class="meta"><a target="_blank" rel="noopener" href="${maps}">📍 Map (near ${esc(o.near)})</a>${p?` · 🛵 ${esc(p.name)}`:''}</div>
     ${act}<div class="row">${cancel}</div></div>`;
