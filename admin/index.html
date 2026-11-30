@@ -131,9 +131,9 @@ function checkRing(){
   const p=(S.orders||[]).filter(o=>o.paid&&o.status==='new').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   if(!p.length||(S.role!=='owner'&&S.role!=='staff')){box.hidden=true;clearInterval(ringT);ringT=null;return}
   const o=p[0];
-  const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?(o.free_type==='egg'?'<li>🥚 FREE 1 egg</li>':'<li>🎁 FREE 500g Curry Cut</li>'):'');
+  const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?(o.free_type==='egg'?'<li>🥚 FREE 1 egg</li>':'<li>🎁 FREE 500g Curry Cut</li>'):'');
   box.innerHTML=`<div class="ringc"><h2>💰 New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
-  <ul>${items}</ul>${proof(o)}<div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
+  <ul>${items}</ul>${o.note?`<div class="proof" style="background:#fff7d6">📝 ${esc(o.note)}</div>`:''}${proof(o)}<div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
   <button class="go" id="ringok" type="button">✅ Confirm order</button>
   <button class="snd" id="ringsnd" type="button" hidden>🔇 Ring is silent — tap here to turn sound on</button>
   ${p.length>1?`<div class="meta" style="text-align:center;margin-top:8px">+${p.length-1} more paid order(s) waiting</div>`:''}</div>`;
@@ -221,14 +221,42 @@ function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset(
 async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}
 function rateLive(r){return r.price>0&&r.set_on===istToday()&&istHour()<22}
 function ratesSet(){return S.rates.filter(r=>r.item_id!=='mutton').some(rateLive)}
+function slugify(t){return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||('item_'+Date.now())}
+function itemsManager(){const all=S.rates.slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
+  return `<div class="card" style="max-width:520px;margin-top:14px"><h2>🧾 Items on the order page</h2><p class="muted">Add new items, upload a photo, or hide an item. Changes show to customers immediately.</p>
+  ${all.map(r=>`<div class="proof" style="background:#fff;display:flex;gap:10px;align-items:center">${r.img?`<img src="${esc(r.img)}" style="width:48px;height:48px;border-radius:10px;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:10px;background:#e9f5ec;display:flex;align-items:center;justify-content:center;font-size:22px">${esc(r.emoji||'🍗')}</div>`}
+   <div style="flex:1"><b>${esc(r.name)}</b> <span class="muted">${r.unit==='pc'?'per pack':'per kg'}${r.active===false?' · HIDDEN':''}${r.coming_soon?' · coming soon':''}</span><br><span class="muted">${esc(r.descr||'')}</span></div>
+   <label class="btn alt" style="padding:6px 10px;cursor:pointer">📷<input type="file" accept="image/*" data-iphoto="${r.item_id}" hidden></label>
+   <button class="btn ${r.active===false?'':'red'}" style="padding:6px 10px" data-ihide="${r.item_id}">${r.active===false?'Show':'Hide'}</button></div>`).join('')}
+  <h3>➕ Add a new item</h3>
+  <label>Name</label><input id="ni_n" placeholder="e.g. Country Chicken (Natti Koli)">
+  <label>Short description</label><input id="ni_d" placeholder="e.g. Medium size pieces">
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Sold by</label><select id="ni_u"><option value="kg">Per kg (meat)</option><option value="pc">Per pack / piece (extras)</option></select></div>
+  <div><label>Emoji (if no photo)</label><input id="ni_e" placeholder="🐓" maxlength="4"></div></div>
+  <label><input type="checkbox" id="ni_skin" style="width:auto"> Ask "With skin / Skinless"</label>
+  <button class="btn full" id="ni_add" type="button">Add item</button><p class="muted">After adding, set its rate above and tap Save.</p></div>`}
+function bindItems(){
+  document.getElementById('ni_add').onclick=async()=>{const n=document.getElementById('ni_n').value.trim();if(!n)return toast('Enter item name');
+    const u=document.getElementById('ni_u').value;const row={item_id:slugify(n),name:n,descr:document.getElementById('ni_d').value.trim()||null,unit:u,emoji:document.getElementById('ni_e').value.trim()||(u==='pc'?'🌶️':'🍗'),opts:document.getElementById('ni_skin').checked?['With skin','Skinless']:null,active:true,sort:u==='pc'?160:80};
+    const {error}=await sb.from('prices').insert(row);if(error)return toast(error.message);await loadRates();render();toast('Item added ✓ Now set its rate')};
+  app.querySelectorAll('[data-ihide]').forEach(b=>b.onclick=async()=>{const r=S.rates.find(x=>x.item_id===b.dataset.ihide);const {error}=await sb.from('prices').update({active:r.active===false}).eq('item_id',r.item_id);if(error)return toast(error.message);await loadRates();render()});
+  app.querySelectorAll('[data-iphoto]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;toast('Uploading photo…');
+    try{const blob=await shrinkImg(f,900);const path=inp.dataset.iphoto+'-'+Date.now()+'.jpg';
+      const up=await sb.storage.from('item-photos').upload(path,blob,{contentType:'image/jpeg',upsert:true});if(up.error)throw up.error;
+      const url=sb.storage.from('item-photos').getPublicUrl(path).data.publicUrl;
+      const {error}=await sb.from('prices').update({img:url}).eq('item_id',inp.dataset.iphoto);if(error)throw error;await loadRates();render();toast('Photo updated ✓')}catch(e){toast(e.message||'Upload failed')}})}
+function shrinkImg(file,max){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{let w=img.width,h=img.height;const sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('Photo failed')),'image/jpeg',0.82)};
+  img.onerror=()=>rej(new Error('Could not read photo'));img.src=url})}
 function ratesView(){
-  const order=['curry','biryani','boneless','legs','whole','mutton'];const rows=S.rates.slice().sort((a,b)=>order.indexOf(a.item_id)-order.indexOf(b.item_id));
+  const rows=S.rates.filter(r=>r.active!==false&&!r.coming_soon).slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
   const late=istHour()>=22;
-  app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates (₹ per kg)</h2>
+  app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates</h2>
   <p class="muted">${late?'It is after 10 PM. Rates set now count from tomorrow morning only if you set them again tomorrow.':'Set the rate every morning. Rates clear automatically at 10 PM.'} Customers see these rates and the total is worked out automatically. Leave blank if an item is not available today.</p>
-  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="₹ / kg">`).join('')}
+  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="${r.unit==='pc'?'₹ per pack':'₹ / kg'}">`).join('')}
   <button class="btn alt full" id="r_last" type="button" style="margin-bottom:8px">↺ Same as last rates</button>
   <button class="btn full" id="r_save">Save today's rates</button></div>`;
+  app.insertAdjacentHTML('beforeend',itemsManager());bindItems();
   document.getElementById('r_last').onclick=()=>{app.querySelectorAll('[data-rate]').forEach(inp=>{const r=S.rates.find(x=>x.item_id===inp.dataset.rate);if(r&&r.price>0&&!inp.value)inp.value=Number(r.price)});toast('Last rates filled – change any, then Save')};
   document.getElementById('r_save').onclick=async()=>{
     const today=istToday();
@@ -266,7 +294,7 @@ async function patch(o,fields){const {error}=await sb.from('orders').update(fiel
 /* ---------- WhatsApp one-tap messages ---------- */
 function partnerOf(o){return S.staff.find(s=>s.user_id===o.partner_id)}
 function waText(o,kind){
-  const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?(o.free_type==='egg'?'\n• 🥚 FREE 1 egg':'\n• 🎁 FREE 500g Chicken Curry Cut'):'');
+  const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?(o.free_type==='egg'?'\n• 🥚 FREE 1 egg':'\n• 🎁 FREE 500g Chicken Curry Cut'):'');
   const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received ✅ Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
@@ -304,7 +332,8 @@ function ticket(o){
     <div class="h"><span class="code">${esc(o.code)}</span><span class="muted">${time(o.created_at)}</span></div>
     <div>${o.free_item?(o.free_type==='egg'?'<span class="tag free">🥚 FREE 1 egg</span>':'<span class="tag free">🎁 FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">✅ READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
-    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
+    ${o.note?`<div class="proof" style="background:#fff7d6;border-color:#f2d36b">📝 ${esc(o.note)}</div>`:''}
+    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
     <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
     <div>${timeTag(o)}</div>${o.paid?proof(o):''}
     <div class="meta">🏢 ${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
@@ -328,9 +357,9 @@ function prepView(){
   const g={};xs.forEach(o=>{const k=o.delivery_date+'|'+skey(o);(g[k]=g[k]||[]).push(o)});
   const keys=Object.keys(g).sort((a,b)=>{const ta=slotTimes(g[a][0]),tb=slotTimes(g[b][0]);return (ta?ta.start:0)-(tb?tb.start:0)});
   app.innerHTML=`<div class="card" style="max-width:640px"><h2>🔪 Prep list</h2><p class="muted">What to cut for each slot (orders not yet marked ready).</p>
-  ${keys.length?keys.map(k=>{const os=g[k];const tot={};let eggs=0,big=0;os.forEach(o=>{(o.items||[]).forEach(i=>{const n=i.n+(i.opt?' – '+i.opt:'');tot[n]=(tot[n]||0)+Number(i.kg)});if(o.free_item){if(o.free_type==='egg')eggs++;else big++}});
+  ${keys.length?keys.map(k=>{const os=g[k];const tot={};let eggs=0,big=0;os.forEach(o=>{(o.items||[]).forEach(i=>{const n=i.n+(i.opt?' – '+i.opt:'')+(i.u==='pc'?' (packs)':'');tot[n]=(tot[n]||0)+Number(i.kg)});if(o.free_item){if(o.free_type==='egg')eggs++;else big++}});
     const d=os[0].delivery_date===istToday()?'Today':'Tomorrow';
-    return `<div class="proof" style="margin-top:12px;background:#fff;font-size:15px"><b style="font-size:17px">⏰ ${d} ${esc(skey(os[0]))}</b> · ${os.length} order${os.length>1?'s':''} ${timeTag(os[0])}<ul style="margin:8px 0 0">${Object.keys(tot).sort().map(n=>`<li><b>${tot[n]} kg</b> ${esc(n)}</li>`).join('')}${big?`<li>🎁 <b>${big}</b> × FREE 500g Curry Cut</li>`:''}${eggs?`<li>🥚 <b>${eggs}</b> × FREE egg</li>`:''}</ul></div>`}).join(''):'<p>Nothing to prepare right now ✅</p>'}</div>`;
+    return `<div class="proof" style="margin-top:12px;background:#fff;font-size:15px"><b style="font-size:17px">⏰ ${d} ${esc(skey(os[0]))}</b> · ${os.length} order${os.length>1?'s':''} ${timeTag(os[0])}<ul style="margin:8px 0 0">${Object.keys(tot).sort().map(n=>`<li><b>${tot[n]}${/\(packs\)$/.test(n)?'':' kg'}</b> ${esc(n)}</li>`).join('')}${big?`<li>🎁 <b>${big}</b> × FREE 500g Curry Cut</li>`:''}${eggs?`<li>🥚 <b>${eggs}</b> × FREE egg</li>`:''}</ul></div>`}).join(''):'<p>Nothing to prepare right now ✅</p>'}</div>`;
 }
 async function weeklyView(){
   app.innerHTML='<div class="card">Loading…</div>';
@@ -338,7 +367,7 @@ async function weeklyView(){
   if(error)return app.innerHTML=`<div class="card">${esc(error.message)}</div>`;
   const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const td=new Date(istToday()+'T00:00:00').getDay();
   const site=location.origin+location.pathname.replace(/admin\/?$/,'');
-  const row=w=>{const it=(w.items||[]).map(i=>`${i.kg} kg ${i.n}${i.opt?' ('+i.opt+')':''}`).join(', ');
+  const row=w=>{const it=(w.items||[]).map(i=>`${i.kg}${i.u==='pc'?' ×':' kg'} ${i.n}${i.opt?' ('+i.opt+')':''}`).join(', ');
     const msg=`Hello ${w.name}, it's ${D[w.weekday]}! 🐔 Your weekly TCM Fresh order (${it}) – tap to order again in 10 seconds: ${site}`;
     return `<div class="proof" style="background:#fff;margin-top:8px"><b>${esc(w.name)}</b> · 📞 ${esc(w.phone)} · every <b>${D[w.weekday]}</b> ${esc(w.slot||'')}<br>${esc(it)}<br>${esc(w.flat||'')}, ${esc(w.apartment||'')}<div class="row" style="margin-top:6px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/91${esc(w.phone)}?text=${encodeURIComponent(msg)}">WhatsApp reminder</a></div></div>`};
   const due=(data||[]).filter(w=>w.weekday===td),rest=(data||[]).filter(w=>w.weekday!==td);
@@ -452,13 +481,16 @@ function settingsView(){
   <label>UPI ID (customers pay to this – use a business UPI ID)</label><input id="s_upi" value="${esc(S.settings.upi_id||'')}" placeholder="name@okaxis">
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
   <label>Auto payment check key (for the shop phone)</label><div class="row"><input id="s_key" value="${esc(S.settings.pay_secret||'')}" readonly><button class="btn alt" type="button" id="s_gen">New key</button></div>
+  <label>🎉 Special booking (6 kg+): ₹ less per kg</label><input id="s_bulk" type="number" inputmode="decimal" value="${esc(S.settings.bulk_off||'')}" placeholder="e.g. 10 (leave empty to turn off)">
+  <label>🌙 Festival pre-booking date (customers can book this day in advance)</label><input id="s_spd" type="date" value="${esc(S.settings.special_day||'')}">
+  <label>Festival name</label><input id="s_spl" value="${esc(S.settings.special_label||'')}" placeholder="e.g. Bakrid">
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
   <button class="btn full" id="s_save">Save</button></div>
   <div class="card" style="max-width:520px;margin-top:14px"><h2>My password</h2><p class="muted">Set a password so you can log in with your email + password (no email link needed).</p><label>New password (at least 6)</label><input id="s_pw" type="password" autocomplete="new-password"><button class="btn full" id="s_pwb">Set password</button></div>`;
   document.getElementById('s_pwb').onclick=async()=>{const pw=document.getElementById('s_pw').value;if(pw.length<6)return toast('At least 6 characters');const {error}=await sb.auth.updateUser({password:pw});if(error)return toast(error.message);document.getElementById('s_pw').value='';toast('Password set ✓ Login: '+S.me.email)};
   document.getElementById('s_gen').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);document.getElementById('s_key').value=Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');toast('Key made — press Save')};
   document.getElementById('s_save').onclick=async()=>{
-    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
+    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key'],['bulk_off','s_bulk'],['special_day','s_spd'],['special_label','s_spl']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
     await loadSettings();toast('Saved');
   };
 }
