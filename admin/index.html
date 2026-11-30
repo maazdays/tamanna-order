@@ -209,13 +209,13 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');i
 
 /* ---------- data ---------- */
 async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
-function drawStore(){const b=document.getElementById('store');const open=S.settings.store_open!=='false';b.textContent=open?'🟢 Store OPEN':'🔴 Store CLOSED';b.className=open?'open':'closed';b.title=open?'Tap to close: customers cannot order':'Tap to open: customers can order'}
+function drawStore(){const b=document.getElementById('store');const open=S.settings.store_open!=='false';b.textContent=open?'🟢 Online orders ON':'🔥 Busy (today full)';b.className=open?'open':'closed';b.title=open?'Tap to close: customers cannot order':'Tap to open: customers can order'}
 document.getElementById('store').onclick=async e=>{
   const b=e.target;const open=S.settings.store_open!=='false';
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=open?'Tap again to CLOSE':'Tap again to OPEN';setTimeout(()=>{b.dataset.sure='';drawStore()},4000);return}
   b.dataset.sure='';
   const {error}=await sb.from('settings').update({value:open?'false':'true'}).eq('key','store_open');
-  if(error)return toast(error.message);await loadSettings();toast(open?'Store closed — new orders stopped':'Store open — taking orders');
+  if(error)return toast(error.message);await loadSettings();toast(open?'Busy mode — customers see "High demand, today fully booked" and can book for tomorrow':'Online orders ON — taking today\'s orders');
 };
 function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).getHours()}
 async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}

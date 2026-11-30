@@ -40,7 +40,7 @@ button{font-family:inherit}
 .confirm{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:#1fa855;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
 .confirm:disabled{background:#9aa9a0;cursor:not-allowed}
 /* main page */
-.closedbar{background:#d93025;color:#fff;text-align:center;padding:10px 14px;font-weight:600;font-size:14px}.closedbar[hidden]{display:none}
+.closedbar{background:#b35c00;color:#fff;text-align:center;padding:10px 14px;font-weight:600;font-size:14px}.closedbar[hidden]{display:none}
 .dbar{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dfe7e1;padding:10px max(4vw,12px)}
 .dbar .wrap{display:flex;align-items:center}
 .dbar .t{flex:1;margin-right:10px;line-height:1.25}
@@ -134,7 +134,7 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   </div>
 </div>
 
-<div class="closedbar" id="closedbar" hidden>🔴 Store is closed right now — you can still book for tomorrow. Call 99458 94378 for help.</div>
+<div class="closedbar" id="closedbar" hidden>🔥 High demand right now — today's online slots are fully booked. Book for tomorrow, or visit our shop on Bhoganahalli Main Road.</div>
 <div class="dbar"><div class="wrap">
   <div class="t"><small>Delivering to</small><b id="dto">Choose your location</b></div>
   <button class="chg" id="chg" type="button">Change</button>
@@ -526,7 +526,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b)).concat(full ? ' · Full' : '', "</button>");
     }).join('');
     $('slothint').textContent = st.day === 1 ? 'Booking for tomorrow — pick any slot.' : 'Slots close ' + CUTOFF + ' minutes before they start.';
-    if (!todayOk) $('slothint').textContent = (st.closed ? 'Store is closed for today. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
+    if (!todayOk) $('slothint').textContent = (st.closed ? '🔥 High demand – today\'s slots are fully booked. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
   };
   var istDate = function istDate(add) {
     var d = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000 + add * 864e5);
@@ -584,7 +584,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     m.classList.toggle('ok', t >= 1);
     $('mtxt').textContent = t >= 1 ? t + ' kg selected ✓' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
-    if (st.closed && st.day === 0) need.unshift('choose Tomorrow (store closed today)');
+    if (st.closed && st.day === 0) need.unshift('choose Tomorrow (today is fully booked)');
     if (st.zone !== 'in') need.push('delivery location');
     if (t < 1) need.push('minimum 1 kg');
     if (!$('nm').value.trim()) need.push('name');
@@ -957,7 +957,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           $('closedbar').hidden = false;
           renderSlots();
           update();
-          $('err').textContent = 'The store just closed for today. Please choose Tomorrow.';
+          $('err').textContent = 'Sorry, today just got fully booked due to high demand. Please choose Tomorrow.';
           return;
         }
         if (/zone/i.test(err)) {
