@@ -57,6 +57,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
 .ok{font-size:48px}
 .steps{text-align:left;margin:14px auto 0;max-width:260px}.steps div{padding:7px 0 7px 30px;position:relative;color:#9aa9a0;font-weight:600}.steps div:before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #cfe3d4}.steps div.on{color:#0f7a3d}.steps div.on:before{background:#0f7a3d;border-color:#0f7a3d}
 .spin{width:42px;height:42px;margin:6px auto 10px;border:4px solid #cfe3d4;border-top-color:#0f7a3d;border-radius:50%;-webkit-animation:sp 1s linear infinite;animation:sp 1s linear infinite}@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}@keyframes sp{to{transform:rotate(360deg)}}
+.bill{text-align:left;margin-top:14px;border-top:1px dashed #cfe3d4;padding-top:10px;font-size:14px}.bill h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#5b6f61}.bill .r{display:flex;justify-content:space-between;padding:3px 0;gap:10px}.bill s{color:#9aa9a0}.bill .free{color:#0f7a3d;font-weight:800}.bill .tot{border-top:1px solid #e3e8e0;margin-top:6px;padding-top:8px;font-weight:900;font-size:16px}.joke{margin-top:8px;font-size:12px;color:#5a4500;background:#fff7d6;border-radius:10px;padding:8px 10px;text-align:left}
 .note{font-size:13px;color:#5b6f61;line-height:1.5}
 [hidden]{display:none!important}
 </style>
@@ -81,6 +82,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
       <div class="code" id="code"></div>
       <div id="timer" style="margin-top:6px;font-weight:800;color:#b3261e"></div>
       <div style="margin:10px auto 0;display:inline-block;background:#fde3e0;color:#b3261e;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.3px">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
+      <div class="bill" id="pbill"></div>
       <div id="cxlwrap"></div>
       <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
       <div class="apps">
@@ -198,6 +200,15 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   $('upiTxt').innerHTML='UPI ID: <b>'+o.upi_id+'</b>';
   try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
   $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
+  var JK=['Other apps charge delivery fee, handling fee, platform fee, small-cart fee… we only charge for chicken.','Handling fee? Our butcher handles the chicken, not your wallet.','No small-cart fee here – even 1 kg gets VIP treatment.','Platform fee ₹0 – our only platform is the chopping board.'];
+  var its=(o.items||[]).map(function(i){return '<div class="r"><span>'+String(i.n).replace(/[<>&]/g,'')+' × '+i.kg+(i.u==='pc'?' pack':' kg')+(i.opt?' ('+String(i.opt).replace(/[<>&]/g,'')+')':'')+'</span></div>'}).join('');
+  $('pbill').innerHTML='<h4>Bill details</h4>'+its+(o.free_item?'<div class="r"><span>Loyalty reward</span><b class="free">FREE</b></div>':'')+
+    '<div class="r"><span>Item total</span><b>₹'+Number(o.amount)+'</b></div>'+
+    '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>'+
+    '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>'+
+    '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>'+
+    '<div class="r tot"><span>Grand total</span><span>₹'+Number(o.amount)+'</span></div>'+
+    '<div class="joke">'+JK[Math.floor(Math.random()*JK.length)]+'</div>';
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+6*60000;
