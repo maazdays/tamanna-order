@@ -76,6 +76,7 @@ td.n{text-align:right;white-space:nowrap}
 .ringc .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;background:#0f7a3d;color:#fff;font-size:20px;font-weight:800;margin-top:14px;cursor:pointer}
 .ringc .snd{display:block;width:100%;border:2px solid #d93025;background:#fff;color:#d93025;border-radius:12px;padding:10px;font-weight:700;margin-top:10px;cursor:pointer}
 .tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
+.proof{background:#e9f7ee;border:1px solid #bfe6cb;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;text-align:left}.proof span{color:#46564c;font-size:12px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600}
 .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .seg button{border:1px solid #dfe7e1;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
@@ -130,7 +131,7 @@ function checkRing(){
   const o=p[0];
   const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?'<li>🎁 FREE 500g Curry Cut</li>':'');
   box.innerHTML=`<div class="ringc"><h2>💰 New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
-  <ul>${items}</ul><div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
+  <ul>${items}</ul>${proof(o)}<div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
   <button class="go" id="ringok" type="button">✅ Confirm order</button>
   <button class="snd" id="ringsnd" type="button" hidden>🔇 Ring is silent — tap here to turn sound on</button>
   ${p.length>1?`<div class="meta" style="text-align:center;margin-top:8px">+${p.length-1} more paid order(s) waiting</div>`:''}</div>`;
@@ -239,6 +240,7 @@ async function loadOrders(first){
   const {data,error}=await sb.from('orders').select('*').gte('created_at',since).order('created_at',{ascending:false}).limit(500);
   if(error){toast(error.message);return}
   const old=S.seen;S.orders=data||[];
+  const pl=await sb.from('payment_log').select('*').gte('created_at',new Date(Date.now()-2*864e5).toISOString()).order('created_at',{ascending:false}).limit(200);S.pays=pl.data||[];
   if(!first){const fresh=S.orders.filter(o=>o.status==='new'&&!old.has(o.id)&&o.amount==null);if(fresh.length){beep();toast('🛒 New order '+fresh[0].code)}}
   S.seen=new Set(S.orders.map(o=>o.id));
   checkRing();
@@ -296,17 +298,21 @@ function ticket(o){
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
     <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
-    <div>${timeTag(o)}</div>
+    <div>${timeTag(o)}</div>${o.paid?proof(o):''}
     <div class="meta">🏢 ${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
     <div class="meta"><a target="_blank" rel="noopener" href="${maps}">📍 Map (near ${esc(o.near)})</a>${p?` · 🛵 ${esc(p.name)}`:''}</div>
     ${act}<div class="row">${cancel}</div></div>`;
 }
+function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code===o.code);if(!p)return o.paid?'<div class="proof">💰 Marked paid by hand</div>':'';
+  return `<div class="proof">💰 <b>UPI payment received ₹${esc(p.amount)}</b> · ${new Date(p.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`}
+function unmatched(){const xs=(S.pays||[]).filter(p=>p.result==='no matching order'||p.result==='more than one order with this amount');if(!xs.length)return '';
+  return `<div class="card" style="border:2px solid #f2c94c;background:#fffbea;margin-bottom:12px"><b>⚠️ Payment received but not matched to an order (${xs.length})</b><div class="muted">Maybe paid twice or wrong amount. Check and refund or mark the right order paid.</div>${xs.slice(0,5).map(p=>`<div class="proof" style="margin-top:6px">₹${esc(p.amount)} · ${new Date(p.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`).join('')}</div>`}
 function ordersView(){
   const t=istToday();
   const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||o.delivery_date>=t).slice().sort((a,b)=>(a.delivery_date||'').localeCompare(b.delivery_date||'')||String(a.slot).localeCompare(String(b.slot)));
   const cols=[['new','New'],['confirmed','Confirmed'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
   const cancelled=list.filter(o=>o.status==='cancelled');
-  app.innerHTML=`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
+  app.innerHTML=unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
   <div class="board">${cols.map(([k,t])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}"><h3>${t}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}</div>
   ${cancelled.length?`<h3>Cancelled (${cancelled.length})</h3><div class="board">${cancelled.map(ticket).join('')}</div>`:''}`;
 }
