@@ -182,9 +182,10 @@ function track(o){
   if(lv<4&&!ttimer)ttimer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n){if(RM){try{RM.remove()}catch(e){}RM=null}track(n);if(n.status==='delivered'||n.status==='cancelled'){clearInterval(ttimer)}}})},75000);
 }
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
+  if(o&&(o.paid||o.status==='cancelled')&&window._ex){clearInterval(window._ex);window._ex=null}
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
   if(o.status==='cancelled'){var late=/Payment not received/.test(o.cancel_reason||'');var rf=o.paid?(+o.amount-(+o.cancel_fee||0)):0;
-    show('<div class="ok">'+(late?'⌛':'')+'</div><div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 6 minutes</b>':'')+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
+    var rsn=(o.cancel_reason||'').replace(/[<>&]/g,'');show('<div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 6 minutes</b>':(rsn?'. Reason: <b>'+rsn+'</b>':''))+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
   if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
   if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
@@ -212,7 +213,10 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+6*60000;
-  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';load();return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
+  if(Date.now()>dl+15000){var ph=(o.shop_phone||'99458 94378');
+    show('<div class="amt" style="font-size:20px">Payment time over</div><div class="note">Order '+o.code+' was not paid within 6 minutes, so it will be cancelled. <b>Please do not pay for this order now.</b><br>If you already paid, send the payment screenshot on WhatsApp or call '+ph+'.</div><a class="btn main" href="../">Place a new order</a><a class="btn wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent('I paid for order '+o.code+' but the page says time over. Screenshot attached.')+'">Send screenshot on WhatsApp</a>');
+    if(!window._ex)window._ex=setInterval(load,15000);return}
+  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';setTimeout(load,16000);return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
   var KEY='tcm_try_'+o.code;
   function tried(){var t=0;try{t=+localStorage.getItem(KEY)||0}catch(e){}return t}
   function waitView(){$('pay').hidden=true;$('wait').hidden=false;var left=180000-(Date.now()-tried());$('retry').hidden=left>0;if(left>0)setTimeout(function(){$('retry').hidden=false},left)}

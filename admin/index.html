@@ -142,6 +142,7 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
   .ringc{padding:16px}.ringc .big{font-size:28px}
 }
 .toast{left:12px!important;right:12px;margin:0 auto;transform:none!important;width:fit-content;max-width:calc(100% - 24px);text-align:center;border-radius:14px!important;line-height:1.35}
+a.btn,.btn a,a.go{text-decoration:none!important}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
@@ -241,7 +242,7 @@ function loginView(msg){
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){document.getElementById('tabs').hidden=true;document.getElementById('logout').hidden=true;document.getElementById('sound').hidden=true;document.getElementById('who').textContent='';loginView();return}
-  S.me=session.user;document.getElementById('who').textContent=S.me.email;document.getElementById('logout').hidden=false;
+  S.me=session.user;document.getElementById('who').textContent=String(S.me.email||'').replace('@staff.tamanna.app','');document.getElementById('logout').hidden=false;
   const {data:role}=await sb.rpc('claim_owner');S.role=role;
   if(role==='partner'){app.innerHTML=`<div class="center card"><h2>You are a delivery partner</h2><p>Please use the partner app.</p><a class="btn" href="../partner/">Open partner app</a></div>`;return}
   if(role==='disabled'){app.innerHTML=`<div class="center card"><h2>Access turned off</h2><p>Your access has been disabled by the owner.</p></div>`;return}
@@ -385,7 +386,7 @@ function ticket(o){
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
   if(o.status==='confirmed')act=`${o.partner_id?(o.rider_accepted_at?'<div class="tag paid" style="margin-top:6px">Rider accepted</div>':'<div class="tag unpaid" style="margin-top:6px">Waiting for rider to accept</div>'):'<div class="tag unpaid" style="margin-top:6px">No rider yet – choose below</div>'}<label>Delivery partner</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
     ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">ITEM READY · will be delivered soon · cannot cancel</div>':`<div class="amt" style="margin:6px 0"><input type="number" step="0.01" inputmode="decimal" placeholder="Actual kg (optional)" data-akg="${o.id}"><button class="btn" style="background:#b36b00" data-act="ready" data-id="${o.id}">Item ready</button></div>`}
-    <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
+    <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">${o.paid?'WhatsApp: order confirmed':'WhatsApp: confirmed + pay'}</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
   if(o.status==='cancelled')act=`${o.cancel_reason?`<div class="muted" style="color:#b3261e;font-weight:700">${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#b3261e;font-weight:700">Refund pending</div>':o.refund_status==='done'?'<div class="muted">Refunded </div>':''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
@@ -452,12 +453,12 @@ async function ridersView(){
     <div class="stats" style="margin:10px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat" style="padding:10px"><span class="muted">Online today</span><b style="font-size:20px">${hm(r.online_min)}</b></div><div class="stat" style="padding:10px"><span class="muted">Delivered</span><b style="font-size:20px">${r.delivered||0}</b></div><div class="stat" style="padding:10px"><span class="muted">Avg time</span><b style="font-size:20px">${r.avg_min!=null?r.avg_min+'m':'–'}</b></div><div class="stat" style="padding:10px"><span class="muted">Active</span><b style="font-size:20px">${r.active_orders||0}</b></div></div></div>`).join(''):'<div class="card">No delivery partners yet. Add one in the Team tab.</div>'}</div></div>`;
   app.querySelectorAll('[data-ron]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('rider_set_online',{p_on:b.dataset.on==='1',p_user:b.dataset.ron});if(error)return toast(error.message);toast('Updated');ridersView()});
   if(!window.L)return;if(RMAP){try{RMAP.remove()}catch(_){}}
-  const SHOPP=[12.9262399,77.7008139];RMAP=L.map('rmap',{attributionControl:false}).setView(SHOPP,14);
+  const SHOPP=[12.9262399,77.7008139];RMAP=L.map('rmap',{attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(SHOPP,14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RMAP);
   const pts=[SHOPP];L.marker(SHOPP,{icon:L.divIcon({html:'<div style="background:#14201a;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
   rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);L.marker([r.last_lat,r.last_lng],{icon:L.divIcon({html:`<div style="background:${r.online?'#0f7a3d':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
   active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#0f7a3d',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
-  if(pts.length>1)RMAP.fitBounds(pts,{padding:[30,30]});
+  if(pts.length>1)RMAP.fitBounds(pts,{padding:[30,30],animate:false});
 }
 function ordersView(){
   const t=istToday();
