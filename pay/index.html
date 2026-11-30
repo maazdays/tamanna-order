@@ -143,6 +143,11 @@ var code=q('o'),token=q('t');
 if(!code||!token){show('<div class="note">This payment link is incomplete. Please use the link we sent you on WhatsApp.</div>')}
 else load();
 var timer=null,ttimer=null;
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],WK=null;
+function bindWeekly(o){var b=$('wk');if(!b)return;
+  function draw(){b.hidden=false;b.innerHTML=WK&&WK.on?'✅ Weekly reminder ON – every '+DAYS[WK.weekday]+' (tap to stop)':'🔁 Get this same order every week';}
+  if(WK)draw();else rpc('weekly_status',{p_code:code,p_token:token},function(w){WK=w||{on:false};draw()});
+  b.onclick=function(e){e.preventDefault();b.innerHTML='Saving…';rpc('weekly_set',{p_code:code,p_token:token,p_on:!(WK&&WK.on)},function(r){if(r){WK={on:r.weekly,weekday:r.weekday}}draw()})}}
 function cancelBtn(o){if(o.ready||(o.status!=='new'&&o.status!=='confirmed'))return '';
   var fee=o.paid?Math.min(19,+o.amount):0;
   return '<a href="#" id="cxl" style="display:block;margin-top:14px;color:#b3261e;font-weight:700;font-size:14px">Cancel this order'+(fee?' (₹19 charge – refund ₹'+(+o.amount-fee)+', free 500g offer will be lost)':'')+'</a>'}
@@ -154,9 +159,9 @@ function track(o){
   var steps=['Payment received','Order confirmed','Item ready – will be delivered soon','Out for delivery','Delivered'];
   var h='<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
   for(var i=0;i<5;i++)h+='<div class="'+(i<=lv?'on':'')+'">'+steps[i]+'</div>';
-  h+='</div>'+(cancelBtn(o))+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
+  h+='</div>'+(cancelBtn(o))+'<a href="#" id="wk" class="btn" style="display:block;margin-top:14px;border:2px solid #0f7a3d;color:#0f7a3d;background:#fff" hidden></a>'+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
   show(h);
-  bindCancel(o);
+  bindCancel(o);bindWeekly(o);
   if(lv<4&&!ttimer)ttimer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n){track(n);if(n.status==='delivered'||n.status==='cancelled'){clearInterval(ttimer)}}})},15000);
 }
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){

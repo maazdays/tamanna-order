@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TCM Fresh – Order fresh chicken</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f7a3d">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -89,6 +92,11 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 .bar .sum b{display:block;color:#14201a;font-size:17px}
 .send{background:#1fa855;color:#fff;border:0;border-radius:14px;padding:14px 20px;font:700 16px Inter,sans-serif;text-decoration:none;white-space:nowrap;min-height:48px;display:inline-block}
 .send{border:0;cursor:pointer}.send[aria-disabled=true]{background:#9aa9a0}
+.again{margin:10px 0 14px;padding:14px;border-radius:14px;background:#e9f7ee;border:2px solid #0f7a3d}.again b{display:block;font-size:16px;margin-bottom:4px}.again .go{margin-top:10px;width:100%;background:#0f7a3d;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px;cursor:pointer}
+.packs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.pack{flex:0 0 auto;border:1.5px solid #cfe3d4;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;min-width:150px}.pack b{display:block;font-size:14px}.pack span{font-size:12px;color:#5b6f61}
+.saved{padding:14px;border-radius:14px;background:#f4f7f2;border:1px solid #dfe7e1;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.saved b{display:block}.saved span{font-size:14px;color:#46564c}
+.inst,.refb,.wk{display:block;width:100%;margin:10px 0 0;border-radius:14px;padding:13px;font-weight:700;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
+.inst{background:#fff;border:2px solid #0f7a3d;color:#0f7a3d}.refb{background:#fff7d6;border:2px solid #f2c94c;color:#5a4500}
 .loyal{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f3d98b;font-size:14px;display:none}
 .loyal.on{display:block}.loyal.win{background:#e3f3e8;border-color:#9fd6b2;font-weight:600}
 .dots{display:inline-block;margin-left:6px;letter-spacing:2px}
@@ -143,7 +151,9 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#fff7d6;border:2px solid #f2c94c;border-radius:14px;padding:14px;color:#5a4500;text-decoration:none;font-weight:700"></a>
 <section>
   <h2 class="s"><b>1</b>Choose your items</h2>
-  <p class="hint">Pick quantity in 0.5 kg steps. Total must be at least 1 kg.</p>
+  <div class="again" id="again" hidden></div>
+  <div class="packs" id="packs"></div>
+  <p class="hint">Or pick quantity in 0.5 kg steps. Total must be at least 1 kg.</p>
   <div id="items"></div>
   <div class="meter" id="meter"><i></i></div>
   <div class="mtxt" id="mtxt">0 kg selected — add at least 1 kg</div>
@@ -151,17 +161,20 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 
 <section>
   <h2 class="s"><b>2</b>Your details &amp; address</h2>
+  <div class="saved" id="dsaved" hidden><div><b id="dsn"></b><span id="dsa"></span></div><button type="button" class="chg" id="dedit">Change</button></div>
+  <div class="loyal" id="loyal"></div>
+  <div id="dform">
   <div class="row2">
     <div><label for="nm">Name</label><input id="nm" autocomplete="name" placeholder="Your name"></div>
     <div><label for="ph">Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></div>
   </div>
-  <div class="loyal" id="loyal"></div>
   <div class="row2">
     <div><label for="ap">Apartment / Society</label><input id="ap" placeholder="e.g. Adarsh Palm Retreat"></div>
     <div><label for="fl">Tower &amp; Flat no.</label><input id="fl" placeholder="e.g. Tower B, 1204"></div>
   </div>
   <label for="ad">Full address &amp; landmark</label>
   <textarea id="ad" autocomplete="street-address" placeholder="Street, area, landmark"></textarea>
+  </div>
 </section>
 
 <section>
@@ -195,7 +208,9 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">📲 Get order updates on WhatsApp</a>
   <p class="dsmall">Tap the green button and press Send in WhatsApp so we can message you updates.</p>
   <p class="dsmall" id="dloyal"></p>
-  <button class="chg" id="dnew" type="button">Place another order</button>
+  <a class="refb" id="refb" href="#" target="_blank" rel="noopener">🎁 Invite a friend – you both get 1 egg FREE</a>
+  <button class="inst" id="inst" type="button" hidden>📲 Add TCM Fresh to your home screen</button>
+  <button class="chg" id="dnew" type="button" style="margin-top:12px">Place another order</button>
 </div></div>
 
 <div class="bar"><div class="wrap">
@@ -223,6 +238,10 @@ function _nonIterableRest() { throw new TypeError("Invalid attempt to destructur
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 {
   var rpc = function rpc(fn, body, cb) {
     try {
@@ -391,6 +410,80 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       });
     } catch (_) {}
   };
+  var syncOpts = function syncOpts() {
+    ITEMS.forEach(function (it) {
+      var o = $('o-' + it.id);
+      if (!o) return;
+      o.querySelectorAll('.chip').forEach(function (c) {
+        return c.setAttribute('aria-pressed', c.dataset.v === st.o[it.id]);
+      });
+    });
+  };
+  var priceOf = function priceOf(q) {
+    var r = 0;
+    for (var k in q) {
+      if (!st.rates[k]) return null;
+      r += q[k] * st.rates[k];
+    }
+    return Math.round(r);
+  };
+  var drawPacks = function drawPacks() {
+    $('packs').innerHTML = PACKS.map(function (p, i) {
+      var r = priceOf(p.q);
+      return "<button type=\"button\" class=\"pack\" data-pk=\"".concat(i, "\"><b>").concat(p.n, "</b><span>").concat(p.d).concat(r ? ' · ₹' + r : '', "</span></button>");
+    }).join('');
+  };
+  var setCart = function setCart(q, o) {
+    st.q = {};
+    for (var k in q) st.q[k] = q[k];
+    if (o) for (var _k in o) st.o[_k] = o[_k];
+    syncOpts();
+    update();
+    var next = !$('dsaved').hidden ? $('slots') : $('nm');
+    setTimeout(function () {
+      return next.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }, 100);
+  };
+  var drawAgain = function drawAgain() {
+    var a = $('again');
+    if (!lastCart || !lastCart.q || !Object.keys(lastCart.q).length) {
+      a.hidden = true;
+      return;
+    }
+    var nm = (load('tm_nm') || '').split(' ')[0];
+    var txt = ITEMS.filter(function (it) {
+      return lastCart.q[it.id];
+    }).map(function (it) {
+      return lastCart.q[it.id] + ' kg ' + it.n.replace('Chicken ', '') + (lastCart.o && lastCart.o[it.id] && it.opts ? ' (' + lastCart.o[it.id] + ')' : '');
+    }).join(', ');
+    var r = priceOf(lastCart.q);
+    a.innerHTML = '<b>' + (nm ? 'Hi ' + nm + ' 👋 ' : '') + 'Order again?</b>Last time: ' + txt + '<button type="button" class="go" data-again="1">🔁 Same as last time' + (r ? ' · ₹' + r : '') + '</button>';
+    a.hidden = false;
+  };
+  var drawSaved = function drawSaved() {
+    var n = $('nm').value.trim(),
+      ph = $('ph').value.replace(/\D/g, ''),
+      ap = $('ap').value.trim(),
+      fl = $('fl').value.trim(),
+      ad = $('ad').value.trim();
+    if (n && ph.length >= 10 && ap && fl && ad) {
+      $('dsn').textContent = n + ' · ' + ph.slice(-10);
+      $('dsa').textContent = fl + ', ' + ap + ' – ' + ad;
+      $('dsaved').hidden = false;
+      $('dform').hidden = true;
+    }
+  };
+  var autoSlot = function autoSlot() {
+    if (st.slot) return;
+    var b = document.querySelector('#slots .chip:not([disabled])');
+    if (b) {
+      st.slot = b.dataset.s;
+      b.setAttribute('aria-pressed', 'true');
+    }
+  };
   var loadFull = function loadFull() {
     [0, 1].forEach(function (dd) {
       var ds = istDate(dd);
@@ -408,9 +501,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     var now = new Date(),
       mins = now.getHours() * 60 + now.getMinutes();
     var anyToday = false;
-    SLOTS.forEach(function (_ref) {
-      var _ref2 = _slicedToArray(_ref, 1),
-        a = _ref2[0];
+    SLOTS.forEach(function (_ref2) {
+      var _ref3 = _slicedToArray(_ref2, 1),
+        a = _ref3[0];
       if (a * 60 - CUTOFF >= mins) anyToday = true;
     });
     var todayOk = anyToday && !st.closed;
@@ -422,10 +515,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       b.setAttribute('aria-pressed', +b.dataset.day === st.day);
       if (b.dataset.day === '0') b.disabled = !todayOk;
     });
-    $('slots').innerHTML = SLOTS.map(function (_ref3) {
-      var _ref4 = _slicedToArray(_ref3, 2),
-        a = _ref4[0],
-        b = _ref4[1];
+    $('slots').innerHTML = SLOTS.map(function (_ref4) {
+      var _ref5 = _slicedToArray(_ref4, 2),
+        a = _ref5[0],
+        b = _ref5[1];
       var k = a + '-' + b,
         full = (st.full[istDate(st.day)] || {})[fmt(a) + ' – ' + fmt(b)] >= 25;
       var ok = (st.day === 1 || a * 60 - CUTOFF >= mins) && !full;
@@ -517,6 +610,16 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• 🥚 FREE 1 egg (loyalty reward)' : '• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
+    store('tcm_cart', JSON.stringify({
+      q: st.q,
+      o: st.o
+    }));
+    lastCart = {
+      q: Object.assign({}, st.q),
+      o: Object.assign({}, st.o)
+    };
+    $('refb').href = 'https://wa.me/?text=' + encodeURIComponent('I order fresh chicken from TCM Fresh 🐔 Order with my link and we both get 1 egg FREE: ' + location.origin + location.pathname + '?ref=' + $('ph').value.replace(/\D/g, '').slice(-10));
+    $('inst').hidden = !instEv;
     store('tm_ph', $('ph').value);
     store('tm_nm', $('nm').value);
     store('tm_ap', $('ap').value);
@@ -689,12 +792,94 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   ITEMS.forEach(function (it) {
     if (it.opts) st.o[it.id] = it.opts[0];
   });
+  var PACKS = [{
+    n: 'Family Pack',
+    d: '2 kg Curry Cut',
+    q: {
+      curry: 2
+    }
+  }, {
+    n: 'Biryani Pack',
+    d: '1.5 kg Biryani Cut',
+    q: {
+      biryani: 1.5
+    }
+  }, {
+    n: 'Sunday Combo',
+    d: '1 kg Curry + 0.5 kg Boneless',
+    q: {
+      curry: 1,
+      boneless: 0.5
+    }
+  }, {
+    n: 'Small Pack',
+    d: '1 kg Curry Cut',
+    q: {
+      curry: 1
+    }
+  }];
+  var lastCart = null;
+  try {
+    lastCart = JSON.parse(load('tcm_cart') || 'null');
+  } catch (_) {}
+  $('dedit').addEventListener('click', function () {
+    $('dsaved').hidden = true;
+    $('dform').hidden = false;
+    $('nm').focus();
+  });
+  var instEv = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    instEv = e;
+  });
+  $('inst').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          if (instEv) {
+            _context.n = 1;
+            break;
+          }
+          return _context.a(2);
+        case 1:
+          instEv.prompt();
+          _context.p = 2;
+          _context.n = 3;
+          return instEv.userChoice;
+        case 3:
+          _context.n = 5;
+          break;
+        case 4:
+          _context.p = 4;
+          _t = _context.v;
+        case 5:
+          instEv = null;
+          $('inst').hidden = true;
+        case 6:
+          return _context.a(2);
+      }
+    }, _callee, null, [[2, 4]]);
+  })));
+  try {
+    if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(function () {});
+  } catch (_) {}
+  var REF = (location.search.match(/[?&]ref=(\d{10})/) || [])[1] || load('tcm_ref') || '';
+  if (REF) store('tcm_ref', REF);
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.a !== undefined) {
       var a = AREAS[+t.dataset.a];
       goTo(a.p[0], a.p[1]);
+      return;
+    }
+    if (t.dataset.pk !== undefined) {
+      setCart(PACKS[+t.dataset.pk].q);
+      return;
+    }
+    if (t.dataset.again) {
+      setCart(lastCart.q, lastCart.o);
       return;
     }
     if (t.dataset.p) {
@@ -710,6 +895,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       st.day = +t.dataset.day;
       st.slot = null;
       renderSlots();
+      autoSlot();
     } else if (t.dataset.s) {
       st.slot = t.dataset.s;
       $('slots').querySelectorAll('.chip').forEach(function (c) {
@@ -757,7 +943,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       lng: st.pt[1],
       near: st.near,
       items: items,
-      slot: slot
+      slot: slot,
+      ref: REF
     };
     rpc('place_order', {
       p: p
@@ -834,8 +1021,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (v && !$(k).value) $(k).value = v;
   });
   checkLoyal();
+  drawSaved();
   renderSlots();
+  autoSlot();
   update();
+  drawPacks();
+  drawAgain();
   (function () {
     var L = null;
     try {
@@ -864,6 +1055,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (!e && d) {
       st.rates = d;
       drawRates();
+      drawPacks();
+      drawAgain();
       update();
     }
   });

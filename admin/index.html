@@ -97,6 +97,8 @@ td.n{text-align:right;white-space:nowrap}
 <nav class="tabs" id="tabs" hidden>
   <button data-t="orders" aria-selected="true">Orders</button>
   <button data-t="rates">Today's Rates</button>
+  <button data-t="prep">Prep list</button>
+  <button data-t="weekly">Weekly</button>
   <button data-t="customers">Customers</button>
   <button data-t="team">Team</button>
   <button data-t="reports">Reports</button>
@@ -225,7 +227,9 @@ function ratesView(){
   app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates (₹ per kg)</h2>
   <p class="muted">${late?'It is after 10 PM. Rates set now count from tomorrow morning only if you set them again tomorrow.':'Set the rate every morning. Rates clear automatically at 10 PM.'} Customers see these rates and the total is worked out automatically. Leave blank if an item is not available today.</p>
   ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="₹ / kg">`).join('')}
+  <button class="btn alt full" id="r_last" type="button" style="margin-bottom:8px">↺ Same as last rates</button>
   <button class="btn full" id="r_save">Save today's rates</button></div>`;
+  document.getElementById('r_last').onclick=()=>{app.querySelectorAll('[data-rate]').forEach(inp=>{const r=S.rates.find(x=>x.item_id===inp.dataset.rate);if(r&&r.price>0&&!inp.value)inp.value=Number(r.price)});toast('Last rates filled – change any, then Save')};
   document.getElementById('r_save').onclick=async()=>{
     const today=istToday();
     for(const inp of app.querySelectorAll('[data-rate]')){const v=parseFloat(inp.value);
@@ -278,6 +282,8 @@ function render(){
   if(S.tab==='orders')return ordersView();
   if(S.tab==='customers')return customersView();
   if(S.tab==='rates')return ratesView();
+  if(S.tab==='prep')return prepView();
+  if(S.tab==='weekly')return weeklyView();
   if(S.tab==='team')return teamView();
   if(S.tab==='reports')return reportsView();
   if(S.tab==='settings')return settingsView();
@@ -288,7 +294,7 @@ function ticket(o){
   let act='';
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
   if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
-    ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">✅ ITEM READY · will be delivered soon · cannot cancel</div>':`<button class="btn" style="width:100%;margin:6px 0;background:#b36b00" data-act="ready" data-id="${o.id}">✅ Item ready</button>`}
+    ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">✅ ITEM READY · will be delivered soon · cannot cancel</div>':`<div class="amt" style="margin:6px 0"><input type="number" step="0.01" inputmode="decimal" placeholder="Actual kg (optional)" data-akg="${o.id}"><button class="btn" style="background:#b36b00" data-act="ready" data-id="${o.id}">✅ Item ready</button></div>`}
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
@@ -310,13 +316,42 @@ function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code==
 function unmatched(){const xs=(S.pays||[]).filter(p=>p.result==='no matching order'||p.result==='more than one order with this amount');if(!xs.length)return '';
   return `<div class="card" style="border:2px solid #f2c94c;background:#fffbea;margin-bottom:12px"><b>⚠️ Payment received but not matched to an order (${xs.length})</b><div class="muted">Maybe paid twice or wrong amount. Check and refund or mark the right order paid.</div>${xs.slice(0,5).map(p=>`<div class="proof" style="margin-top:6px">₹${esc(p.amount)} · ${new Date(p.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`).join('')}</div>`}
 function refundBox(){const xs=S.orders.filter(o=>o.refund_status==='pending');if(!xs.length)return '';
-  return `<div class="card" style="border:2px solid #d93025;background:#fff4f3;margin-bottom:12px"><b>💸 Refund pending (${xs.length})</b><div class="muted">These orders were paid and then cancelled. Send the money back by UPI, then tap Refunded.</div>${xs.map(o=>`<div class="proof" style="background:#fff;border-color:#f3c2bd">${esc(o.code)} · ${esc(o.name)} · 📞 ${esc(o.phone)} · refund <b>₹${(Number(o.amount)-Number(o.cancel_fee||0)).toFixed(2).replace(/\.00$/,'')}</b>${o.cancel_fee?` <span class="muted">(₹${esc(o.amount)} − ₹${esc(o.cancel_fee)} fee)</span>`:''} <button class="btn" style="margin-left:6px;padding:6px 10px" data-refund="${o.id}">Refunded ✓</button></div>`).join('')}</div>`}
+  return `<div class="card" style="border:2px solid #d93025;background:#fff4f3;margin-bottom:12px"><b>💸 Refund pending (${xs.length})</b><div class="muted">Cancelled after payment, or given less weight. Send the money back by UPI, then tap Refunded.</div>${xs.map(o=>`<div class="proof" style="background:#fff;border-color:#f3c2bd">${esc(o.code)} · ${esc(o.name)} · 📞 ${esc(o.phone)} · refund <b>₹${Number(o.refund_amount!=null?o.refund_amount:(Number(o.amount)-Number(o.cancel_fee||0))).toFixed(2).replace(/\.00$/,'')}</b> <span class="muted">${o.status==='cancelled'?(o.cancel_fee?`(cancelled, ₹${esc(o.cancel_fee)} fee)`:'(cancelled)'):`(less weight: ${esc(o.actual_kg)} of ${esc(o.total_kg)} kg)`}</span> <button class="btn" style="margin-left:6px;padding:6px 10px" data-refund="${o.id}">Refunded ✓</button></div>`).join('')}</div>`}
+function daySummary(){const t=istToday();const xs=S.orders.filter(o=>(o.created_at||'').slice(0,10)>=t.slice(0,10)&&o.delivery_date&&o.status!=='cancelled'&&o.paid);
+  const today=S.orders.filter(o=>o.delivery_date===t&&o.status!=='cancelled');const paidToday=today.filter(o=>o.paid);
+  const rev=paidToday.reduce((a,o)=>a+Number(o.amount||0),0),kg=today.reduce((a,o)=>a+Number(o.total_kg||0),0);
+  const left=today.filter(o=>o.status!=='delivered').length,ref=S.orders.filter(o=>o.refund_status==='pending').length;
+  return `<div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between"><div><div class="muted">Today's orders</div><b style="font-size:20px">${today.length}</b></div><div><div class="muted">Paid today</div><b style="font-size:20px">₹${Math.round(rev)}</b></div><div><div class="muted">Kg</div><b style="font-size:20px">${kg}</b></div><div><div class="muted">Left to deliver</div><b style="font-size:20px">${left}</b></div><div><div class="muted">Refund pending</div><b style="font-size:20px;color:${ref?'#d93025':'inherit'}">${ref}</b></div></div>`}
+function skey(o){return String(o.slot||'').replace(/^.*\)\s*/,'')}
+function prepView(){
+  const xs=S.orders.filter(o=>(o.status==='confirmed'||(o.status==='new'&&(o.paid||o.amount==null)))&&!o.ready);
+  const g={};xs.forEach(o=>{const k=o.delivery_date+'|'+skey(o);(g[k]=g[k]||[]).push(o)});
+  const keys=Object.keys(g).sort((a,b)=>{const ta=slotTimes(g[a][0]),tb=slotTimes(g[b][0]);return (ta?ta.start:0)-(tb?tb.start:0)});
+  app.innerHTML=`<div class="card" style="max-width:640px"><h2>🔪 Prep list</h2><p class="muted">What to cut for each slot (orders not yet marked ready).</p>
+  ${keys.length?keys.map(k=>{const os=g[k];const tot={};let eggs=0,big=0;os.forEach(o=>{(o.items||[]).forEach(i=>{const n=i.n+(i.opt?' – '+i.opt:'');tot[n]=(tot[n]||0)+Number(i.kg)});if(o.free_item){if(o.free_type==='egg')eggs++;else big++}});
+    const d=os[0].delivery_date===istToday()?'Today':'Tomorrow';
+    return `<div class="proof" style="margin-top:12px;background:#fff;font-size:15px"><b style="font-size:17px">⏰ ${d} ${esc(skey(os[0]))}</b> · ${os.length} order${os.length>1?'s':''} ${timeTag(os[0])}<ul style="margin:8px 0 0">${Object.keys(tot).sort().map(n=>`<li><b>${tot[n]} kg</b> ${esc(n)}</li>`).join('')}${big?`<li>🎁 <b>${big}</b> × FREE 500g Curry Cut</li>`:''}${eggs?`<li>🥚 <b>${eggs}</b> × FREE egg</li>`:''}</ul></div>`}).join(''):'<p>Nothing to prepare right now ✅</p>'}</div>`;
+}
+async function weeklyView(){
+  app.innerHTML='<div class="card">Loading…</div>';
+  const {data,error}=await sb.from('weekly').select('*').eq('active',true).order('weekday');
+  if(error)return app.innerHTML=`<div class="card">${esc(error.message)}</div>`;
+  const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const td=new Date(istToday()+'T00:00:00').getDay();
+  const site=location.origin+location.pathname.replace(/admin\/?$/,'');
+  const row=w=>{const it=(w.items||[]).map(i=>`${i.kg} kg ${i.n}${i.opt?' ('+i.opt+')':''}`).join(', ');
+    const msg=`Hello ${w.name}, it's ${D[w.weekday]}! 🐔 Your weekly TCM Fresh order (${it}) – tap to order again in 10 seconds: ${site}`;
+    return `<div class="proof" style="background:#fff;margin-top:8px"><b>${esc(w.name)}</b> · 📞 ${esc(w.phone)} · every <b>${D[w.weekday]}</b> ${esc(w.slot||'')}<br>${esc(it)}<br>${esc(w.flat||'')}, ${esc(w.apartment||'')}<div class="row" style="margin-top:6px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/91${esc(w.phone)}?text=${encodeURIComponent(msg)}">WhatsApp reminder</a></div></div>`};
+  const due=(data||[]).filter(w=>w.weekday===td),rest=(data||[]).filter(w=>w.weekday!==td);
+  app.innerHTML=`<div class="card" style="max-width:640px"><h2>🔁 Weekly customers (${(data||[]).length})</h2><p class="muted">Customers who asked for the same order every week. Send today's reminders – they reorder with one tap.</p>
+  <h3>Due today – ${D[td]} (${due.length})</h3>${due.map(row).join('')||'<p class="muted">None today.</p>'}
+  <h3>Other days</h3>${rest.map(row).join('')||'<p class="muted">None yet.</p>'}</div>`;
+}
 function ordersView(){
   const t=istToday();
   const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||o.delivery_date>=t).slice().sort((a,b)=>(a.delivery_date||'').localeCompare(b.delivery_date||'')||String(a.slot).localeCompare(String(b.slot)));
   const cols=[['new','New'],['confirmed','Confirmed'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
   const cancelled=list.filter(o=>o.status==='cancelled');
-  app.innerHTML=refundBox()+unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
+  app.innerHTML=daySummary()+refundBox()+unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
   <div class="board">${cols.map(([k,t])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}"><h3>${t}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}</div>
   ${cancelled.length?`<h3>Cancelled (${cancelled.length})</h3><div class="board">${cancelled.map(ticket).join('')}</div>`:''}`;
 }
@@ -330,7 +365,9 @@ app.addEventListener('click',async e=>{
   if(a==='paid')return patch(o,{paid:!o.paid});
   if(a==='out')return setStatus(o,'out_for_delivery');
   if(a==='delivered')return setStatus(o,'delivered');
-  if(a==='ready')return patch(o,{ready:true});
+  if(a==='ready'){const inp=app.querySelector(`[data-akg="${o.id}"]`);const ak=inp&&parseFloat(inp.value);const up={ready:true};
+    if(ak>0){up.actual_kg=ak;const kg=Number(o.total_kg)||0;if(o.paid&&o.amount&&ak<kg){const short=Math.round((kg-ak)*Number(o.amount)/kg);if(short>=10){up.refund_status='pending';up.refund_amount=short;toast('Less weight – ₹'+short+' added to Refund pending')}}}
+    return patch(o,up)}
   if(a==='cancel'||a==='cancelfee'){if(b.dataset.sure!=='1'){const t=b.textContent;b.dataset.sure='1';b.textContent='Tap again to cancel';setTimeout(()=>{b.dataset.sure='';b.textContent=t},4000);return}
     return setStatus(o,'cancelled',a==='cancelfee'?{cancel_fee:Math.min(19,Number(o.amount)||0),cancel_reason:'Customer asked to cancel'}:{cancel_reason:o.paid?'Cancelled by shop':null})}
   if(a==='photo'){const {data,error}=await sb.storage.from('delivery-photos').createSignedUrl(o.photo_path,3600);if(error)return toast(error.message);window.open(data.signedUrl,'_blank')}

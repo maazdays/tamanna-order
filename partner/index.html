@@ -176,11 +176,20 @@ function card(o,n,tot){
 function render(){
   app.innerHTML=`${window.matchMedia('(display-mode: standalone)').matches?'':'<div class="install">📲 Tip: open your browser menu and tap <b>Add to Home screen</b> to use this like an app.</div>'}
   <div class="muted" style="margin-bottom:10px">Hi ${esc(S.me.name)} 👋 Tap <b>🔕 Alerts off</b> once so new deliveries ring.</div>
-  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>⏰ ${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">🗺️ Open full route in Google Maps</a></div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
+  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>⏰ ${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">🗺️ Open full route in Google Maps</a>${g.seq.some(o=>o.status==='confirmed')?`<button class="btn big" style="width:100%;margin-top:8px;background:#fff;color:#0f7a3d" data-startall="${g.seq.filter(o=>o.status==='confirmed').map(o=>o.id).join(',')}">🛵 Start all ${g.seq.filter(o=>o.status==='confirmed').length} deliveries</button>`:''}</div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
   <h3>Delivered in last 24 hours (${S.done.length})</h3>
   ${S.done.map(o=>`<div class="card" style="padding:12px"><b>${esc(o.code)}</b> · ${esc(o.name)} · <span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}`;
 }
 app.addEventListener('click',async e=>{
+  const sa=e.target.closest('[data-startall]');
+  if(sa){const ids=sa.dataset.startall.split(',').map(Number);const os=S.orders.filter(o=>ids.includes(o.id));
+    if(os.some(o=>!o.ready)&&sa.dataset.sure!=='1'){sa.dataset.sure='1';sa.textContent='Some items are not ready yet – tap again to start anyway';return}
+    sa.disabled=true;sa.textContent='Starting…';
+    const {error}=await sb.from('orders').update({status:'out_for_delivery'}).in('id',ids);
+    if(error){sa.disabled=false;return toast(error.message)}
+    await load(true);render();
+    const box=document.createElement('div');box.className='card';box.innerHTML='<b>✅ Started '+os.length+' deliveries.</b><p class="muted">Tap each to send the "on the way" WhatsApp:</p>'+os.map(o=>`<a class="btn wa" style="display:block;margin-top:6px" target="_blank" rel="noopener" href="${wa(o,msgOut(o))}">📲 ${esc(o.name)} (${esc(o.code)})</a>`).join('');
+    app.prepend(box);window.scrollTo(0,0);return}
   const b=e.target.closest('[data-start]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.start);if(!o)return;
   b.disabled=true;
