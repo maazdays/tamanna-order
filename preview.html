@@ -297,7 +297,7 @@ h2.s b{display:none}
   <div class="pay"><div>
     <strong>Online payment only (UPI / GPay / PhonePe / Paytm)</strong>
     Pay right after you place the order — your UPI app opens with the amount filled in. Please pay within 6 minutes, otherwise the order is cancelled automatically.
-    <div class="no">No Cash on Delivery</div>
+    <div class="no">Cash on Delivery (COD) not available</div>
   </div></div>
 </section>
 
@@ -544,7 +544,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     var off = bulkOff();
     var sub = rs0;
-    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
+    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="r"><span>Payment</span><b>Online only · COD not available</b></div>' + '<div class="joke">' + JOKES[st.jk] + '</div>';
   };
   var drawSpecial = function drawSpecial() {
     var sp = $('special');
