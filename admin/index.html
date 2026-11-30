@@ -127,7 +127,20 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
 .tk a.btn,.tk a.btn:visited{color:#fff;text-decoration:none;text-align:center}.tk a.btn.alt{color:#0f7a3d}
 .amt{display:flex;gap:6px}.amt input{flex:1;min-width:0;width:auto}.amt .btn{flex:none}
 .tk .row .btn{flex:1 1 auto}
+
+.rgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.stat .muted{font-size:12px}
+@media(max-width:980px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .top{padding:10px 12px;gap:8px}.top h1{font-size:17px;flex-basis:100%}.top .who{display:none}.top button{padding:6px 11px;font-size:12px}
+  .tabs{position:static;padding:8px 10px}.tabs button{padding:7px 12px;font-size:13px}
+  main{padding:10px 10px 60px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card{padding:14px}
+  .ringc{padding:16px}.ringc .big{font-size:28px}
+}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <div class="top">
@@ -140,6 +153,7 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
 <nav class="tabs" id="tabs" hidden>
   <button data-t="orders" aria-selected="true">Orders</button>
   <button data-t="rates">Today's Rates</button>
+  <button data-t="riders">Riders</button>
   <button data-t="prep">Prep list</button>
   <button data-t="weekly">Weekly</button>
   <button data-t="customers">Customers</button>
@@ -151,6 +165,7 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
 <main id="app"><div class="center card">Loading…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 const CFG={url:'https://tefofeybcarizgbwngld.supabase.co',key:'sb_publishable_IxxjnGessIsCoh_nNEFZxA_JPDORiZR',shopWa:'919845860268'};
@@ -354,6 +369,7 @@ function render(){
   if(S.tab==='customers')return customersView();
   if(S.tab==='rates')return ratesView();
   if(S.tab==='prep')return prepView();
+  if(S.tab==='riders')return ridersView();
   if(S.tab==='weekly')return weeklyView();
   if(S.tab==='team')return teamView();
   if(S.tab==='reports')return reportsView();
@@ -364,7 +380,7 @@ function ticket(o){
   const maps=`https://maps.google.com/?q=${o.lat},${o.lng}`;
   let act='';
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
-  if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
+  if(o.status==='confirmed')act=`${o.partner_id?(o.rider_accepted_at?'<div class="tag paid" style="margin-top:6px">Rider accepted</div>':'<div class="tag unpaid" style="margin-top:6px">Waiting for rider to accept</div>'):'<div class="tag unpaid" style="margin-top:6px">No rider yet – choose below</div>'}<label>Delivery partner</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
     ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">ITEM READY · will be delivered soon · cannot cancel</div>':`<div class="amt" style="margin:6px 0"><input type="number" step="0.01" inputmode="decimal" placeholder="Actual kg (optional)" data-akg="${o.id}"><button class="btn" style="background:#b36b00" data-act="ready" data-id="${o.id}">Item ready</button></div>`}
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
@@ -417,6 +433,28 @@ async function weeklyView(){
   app.innerHTML=`<div class="card" style="max-width:640px"><h2>Weekly customers (${(data||[]).length})</h2><p class="muted">Customers who asked for the same order every week. Send today's reminders – they reorder with one tap.</p>
   <h3>Due today – ${D[td]} (${due.length})</h3>${due.map(row).join('')||'<p class="muted">None today.</p>'}
   <h3>Other days</h3>${rest.map(row).join('')||'<p class="muted">None yet.</p>'}</div>`;
+}
+let RMAP=null;
+function hm(m){m=m||0;return Math.floor(m/60)+'h '+(m%60)+'m'}
+function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+'h ago'}
+async function ridersView(){
+  app.innerHTML='<div class="card">Loading riders…</div>';
+  const {data,error}=await sb.rpc('rider_stats');if(error)return app.innerHTML=`<div class="card">${esc(error.message)}</div>`;
+  const rs=data||[];const on=rs.filter(r=>r.online);
+  const active=S.orders.filter(o=>o.status==='out_for_delivery'||o.status==='confirmed');
+  app.innerHTML=`<div class="stats"><div class="stat"><span class="muted">Riders online</span><b>${on.length}<span style="font-size:16px;color:#6b7a70"> / ${rs.length}</span></b></div><div class="stat"><span class="muted">Out for delivery</span><b>${S.orders.filter(o=>o.status==='out_for_delivery').length}</b></div><div class="stat"><span class="muted">Waiting for rider</span><b>${S.orders.filter(o=>o.status==='confirmed'&&(!o.partner_id||!o.rider_accepted_at)).length}</b></div><div class="stat"><span class="muted">Delivered today</span><b>${rs.reduce((a,r)=>a+(r.delivered||0),0)}</b></div></div>
+  <div class="rgrid"><div class="card" style="padding:0;overflow:hidden"><div id="rmap" style="height:420px"></div></div>
+  <div>${rs.length?rs.map(r=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:16px">${esc(r.name)}</b> <span class="tag ${r.online?'paid':'unpaid'}">${r.online?'Online':'Offline'}</span>${r.active?'':' <span class="tag unpaid">Access off</span>'}<div class="muted">${r.online&&r.online_since?'Online since '+new Date(r.online_since).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' · ':''}Location ${ago(r.last_seen)}</div></div>
+    <div class="row">${r.phone?`<a class="btn alt" href="tel:+91${esc(r.phone)}">Call</a>`:''}<button class="btn ${r.online?'red':''}" data-ron="${r.user_id}" data-on="${r.online?0:1}">${r.online?'Set offline':'Set online'}</button></div></div>
+    <div class="stats" style="margin:10px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat" style="padding:10px"><span class="muted">Online today</span><b style="font-size:20px">${hm(r.online_min)}</b></div><div class="stat" style="padding:10px"><span class="muted">Delivered</span><b style="font-size:20px">${r.delivered||0}</b></div><div class="stat" style="padding:10px"><span class="muted">Avg time</span><b style="font-size:20px">${r.avg_min!=null?r.avg_min+'m':'–'}</b></div><div class="stat" style="padding:10px"><span class="muted">Active</span><b style="font-size:20px">${r.active_orders||0}</b></div></div></div>`).join(''):'<div class="card">No delivery partners yet. Add one in the Team tab.</div>'}</div></div>`;
+  app.querySelectorAll('[data-ron]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('rider_set_online',{p_on:b.dataset.on==='1',p_user:b.dataset.ron});if(error)return toast(error.message);toast('Updated');ridersView()});
+  if(!window.L)return;if(RMAP){try{RMAP.remove()}catch(_){}}
+  const SHOPP=[12.9262399,77.7008139];RMAP=L.map('rmap',{attributionControl:false}).setView(SHOPP,14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RMAP);
+  const pts=[SHOPP];L.marker(SHOPP,{icon:L.divIcon({html:'<div style="background:#14201a;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
+  rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);L.marker([r.last_lat,r.last_lng],{icon:L.divIcon({html:`<div style="background:${r.online?'#0f7a3d':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
+  active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#0f7a3d',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
+  if(pts.length>1)RMAP.fitBounds(pts,{padding:[30,30]});
 }
 function ordersView(){
   const t=istToday();

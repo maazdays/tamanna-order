@@ -2,255 +2,268 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f7a3d">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TCM Fresh Delivery</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-/* VOICE: a rider's pocket tool — big buttons, one job at a time
-   IDEA: a delivery slip clipped to the handlebar
-   PICTURE: the current delivery card with its next action
-   COLOUR and TYPE: shop green #0f7a3d, white, red #d93025 for alerts; Baloo 2 + Inter
-   LAYOUT: single column, thumb-sized buttons, sticky header */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f4f7f2;color:#14201a;font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+html,body{height:100%}
+body{margin:0;background:#f3f5ee;color:#14201a;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input{font:inherit}
-.top{background:#0f7a3d;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px}
-.top h1{font:800 22px/1 "Baloo 2",sans-serif;margin:0;flex:1}
-.top button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 11px;font-size:14px}
-.top button[hidden]{display:none}
-main{padding:14px 14px 40px;max-width:560px;margin:0 auto}
-.card{background:#fff;border:1px solid #dfe7e1;border-radius:16px;padding:16px;margin-bottom:14px}
-h2{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 8px}
-h3{margin:18px 0 8px;font-size:15px;color:#5b6b62}
-label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select{width:100%;padding:12px;border:1px solid #dfe7e1;border-radius:12px;background:#f9fbf8;font-size:16px}
-.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;cursor:pointer;background:#0f7a3d;color:#fff;text-decoration:none;margin-top:10px;min-height:50px}
-.btn.alt{background:#fff;color:#0f7a3d;border:2px solid #0f7a3d}
-.btn.wa{background:#1fa855}
-.btn.big{font-size:18px;padding:16px}
+[hidden]{display:none!important}
+/* map always on */
+#map{position:fixed;top:0;left:0;right:0;height:46vh;z-index:1;background:#e7efe5}
+.mtop{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.brand{background:#fff;border-radius:999px;padding:8px 14px;font-weight:900;color:#0f7a3d;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:14px;letter-spacing:-.2px}
+.sp{flex:1}
+.sw{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 6px 5px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-weight:800;font-size:13px;border:0;cursor:pointer}
+.sw i{width:44px;height:26px;border-radius:999px;background:#c9d2cb;position:relative;transition:background .2s}
+.sw i:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on i{background:#0f7a3d}.sw.on i:after{left:21px}
+.sw.on span{color:#0f7a3d}.sw span{color:#6b7a70}
+.mbtn{background:#fff;border:0;border-radius:50%;width:38px;height:38px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-weight:900;color:#0f7a3d;cursor:pointer}
+.recenter{position:fixed;right:12px;top:calc(46vh - 52px);z-index:20}
+/* bottom sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;top:calc(46vh - 18px);z-index:10;background:#f3f5ee;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px calc(24px + env(safe-area-inset-bottom))}
+.grab{width:42px;height:5px;border-radius:9px;background:#cfd6cf;margin:4px auto 10px}
+.wrap{max-width:560px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.stats div{background:#fff;border-radius:14px;padding:8px 6px;text-align:center;box-shadow:0 1px 2px rgba(20,32,26,.06)}
+.stats b{display:block;font-size:17px;font-weight:900;color:#14201a;letter-spacing:-.3px}
+.stats span{font-size:11px;color:#6b7a70;font-weight:600}
+.offline{background:#fff;border-radius:18px;padding:18px;text-align:center;box-shadow:0 1px 2px rgba(20,32,26,.06);margin-bottom:10px}
+.offline b{display:block;font-size:17px;margin-bottom:4px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,32,26,.06),0 6px 18px rgba(20,32,26,.05)}
+.card.new{box-shadow:0 0 0 2px #0f7a3d,0 8px 22px rgba(15,122,61,.2)}
+h2{font-size:18px;font-weight:900;margin:0 0 6px;letter-spacing:-.2px}
+h3{margin:16px 2px 8px;font-size:12px;color:#6b7a70;text-transform:uppercase;letter-spacing:.6px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid #e3e8e0;border-radius:12px;background:#f6f8f4;font-size:16px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;cursor:pointer;background:#0f7a3d;color:#fff;text-decoration:none;margin-top:10px}
+.btn.alt{background:#f3fbf5;color:#0f7a3d;border:1.5px solid #0f7a3d}
+.btn.amber{background:#b35c00}
 .btn:disabled{opacity:.5}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{margin-top:10px}
-.muted{color:#5b6b62;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.muted{color:#6b7a70;font-size:13px}
 .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.code{font-weight:800;color:#0f7a3d;font-size:18px}
-.st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#e3f3e8;color:#0f7a3d;white-space:nowrap}
-.st.out{background:#fff4d6;color:#8a6100}
-.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin:6px 6px 0 0}
-.tag.paid{background:#e3f3e8;color:#0f7a3d}.tag.unpaid{background:#fde3e0;color:#d93025}.tag.free{background:#fff4d6;color:#8a6100}
-ul{margin:8px 0;padding-left:20px}
-.addr{background:#f4f7f2;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
-.warn{background:#fde3e0;color:#b3261e;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600;font-size:14px}
-.photo{margin-top:10px;border-radius:12px;max-width:100%;display:block}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600;max-width:90vw;text-align:center}
-.empty{text-align:center;padding:30px 10px;color:#5b6b62}
-.install{background:#e3f3e8;border:1px dashed #0f7a3d;border-radius:14px;padding:12px;font-size:14px;margin-bottom:14px}
-.tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
-.route{background:#0f7a3d;color:#fff;border-radius:14px;padding:12px 14px;margin:14px 0 10px}.route b{font-size:16px}.route a{display:block;margin-top:8px;background:#fff;color:#0f7a3d;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:11px}.stop{display:inline-block;background:#0f7a3d;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;margin-right:6px}
-
-/* ===== App design system (off-white + green, no emoji) ===== */
-body{background:#f3f5ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
-.top{background:#fff;color:#14201a;border-bottom:1px solid #e6eae2;box-shadow:0 1px 0 rgba(0,0,0,.02)}
-.top h1{font:900 20px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f7a3d;letter-spacing:-.4px}
-.top button{background:#fff;color:#0f7a3d;border:1px solid #cfe3d4;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
-.top button.on{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
-.top .who{color:#6b7a70}
-h2{font:800 19px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.2px}
-.card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,32,26,.06),0 6px 18px rgba(20,32,26,.05)}
-input,select,textarea{background:#f6f8f4;border:1px solid #e3e8e0;border-radius:12px}
-input:focus,select:focus,textarea:focus{outline:2px solid #bfe6cb;border-color:#0f7a3d;background:#fff}
-.btn{border-radius:12px;font-weight:800;letter-spacing:.1px}
-.btn.alt{border:1.5px solid #0f7a3d;background:#f3fbf5}
-.btn.wa{background:#0f7a3d}
-.tag{border-radius:999px;padding:2px 9px;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
-.proof{border-radius:12px}
-.toast{border-radius:999px;background:#14201a;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-
-main{max-width:560px}
-.card{padding:16px}
-.code{font-weight:900}
-.st{text-transform:uppercase;letter-spacing:.4px;font-size:11px}
-.route{background:#0f7a3d;border-radius:18px;box-shadow:0 8px 20px rgba(15,122,61,.25)}
-.route a{border-radius:12px}
-.addr{background:#f6f8f4}
-.install{background:#f3fbf5;border:1px solid #cfe3d4}
-.warn{border-radius:12px}
+.code{font-weight:900;color:#14201a;font-size:16px;letter-spacing:.2px}
+.stop{display:inline-block;background:#0f7a3d;color:#fff;border-radius:999px;width:24px;height:24px;line-height:24px;text-align:center;font-weight:900;font-size:12px;margin-right:6px}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;margin:6px 6px 0 0;text-transform:uppercase;letter-spacing:.3px}
+.tag.g{background:#e3f3e8;color:#0f7a3d}.tag.r{background:#fde3e0;color:#b3261e}.tag.y{background:#fff1cc;color:#8a5a00}.tag.n{background:#eef1ec;color:#4a5a50}
+ul{margin:8px 0;padding-left:18px}
+.addr{background:#f6f8f4;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.note{background:#fff7d6;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:13px;font-weight:600;color:#5a4500}
+.warn{background:#fde3e0;color:#b3261e;border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:700;font-size:13px}
+.route{background:#0f7a3d;color:#fff;border-radius:18px;padding:12px 14px;margin:6px 0 10px;box-shadow:0 8px 20px rgba(15,122,61,.25)}
+.route b{font-size:15px}.route .muted{color:#d8f5e0}
+.route a,.route button{display:block;margin-top:8px;background:#fff;color:#0f7a3d;text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:11px;border:0;width:100%;font-size:14px;cursor:pointer}
+.tt{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin:6px 6px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ec;color:#46564c}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:999px;z-index:50;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.empty{text-align:center;padding:22px 10px;color:#6b7a70}
+.menu{position:fixed;top:calc(56px + env(safe-area-inset-top));right:12px;z-index:30;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;min-width:180px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:12px 16px;font-weight:700;cursor:pointer;border-bottom:1px solid #eef1ec}
+.login{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:40;background:#f3f5ee;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 24px}
+.lmark{font-size:26px;font-weight:900;color:#0f7a3d;letter-spacing:-.6px;margin:10px 0 2px}
+.pin-s{background:#14201a;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pin-o{background:#0f7a3d;color:#fff;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:900;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pin-me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+@media (min-width:900px){#map{height:100vh;right:440px}.sheet{top:0;left:auto;width:440px;border-radius:0;padding-top:70px}.recenter{top:auto;bottom:16px;right:456px}.mtop{right:0}}
 </style>
 </head>
 <body>
-<div class="top"><h1>TCM Fresh Delivery</h1><button id="sound" type="button" hidden>Alerts off</button><button id="logout" type="button" hidden>Logout</button></div>
-<main id="app"><div class="card">Loading…</div></main>
+<div id="map"></div>
+<div class="mtop">
+  <div class="brand">TCM Fresh Delivery</div><div class="sp"></div>
+  <button class="sw" id="sw" type="button" hidden><span id="swt">Offline</span><i></i></button>
+  <button class="mbtn" id="mb" type="button" aria-label="Menu" hidden>⋮</button>
+</div>
+<button class="mbtn recenter" id="rc" type="button" aria-label="Show me">◎</button>
+<div class="menu" id="menu" hidden>
+  <button type="button" id="m_alert">Turn on alert sound</button>
+  <button type="button" id="m_refresh">Refresh</button>
+  <button type="button" id="m_out">Log out</button>
+</div>
+<div class="sheet"><div class="wrap"><div class="grab"></div><div id="app"></div></div></div>
+<div class="login" id="login" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 const CFG={url:'https://tefofeybcarizgbwngld.supabase.co',key:'sb_publishable_IxxjnGessIsCoh_nNEFZxA_JPDORiZR'};
-const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
-const app=document.getElementById('app');
-const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={me:null,orders:[],done:[],alerts:false,seen:new Set(),busy:false};
-
-function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;
-  const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();
-  return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
-function dur(ms){const m=Math.round(ms/6e4);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
-function timeTag(o){if(o.status==='delivered'||o.status==='cancelled')return '';const t=slotTimes(o);if(!t)return '';const now=Date.now();
-  if(now>t.end)return `<span class="tt late">LATE by ${dur(now-t.end)}</span>`;
-  if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">${dur(t.end-now)} left in slot</span>`;
-  return `<span class="tt soon">Slot starts in ${dur(t.start-now)}</span>`}
-
 const SHOP=[12.9262399,77.7008139];
-function km(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function routeGroups(list){
-  const g={};list.forEach(o=>{const k=o.delivery_date+'|'+String(o.slot||'').replace(/^.*\)\s*/,'');(g[k]=g[k]||[]).push(o)});
-  return Object.keys(g).map(k=>{let left=g[k].slice(),cur=SHOP,seq=[],dist=0;
-    while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=km(cur,[o.lat,o.lng]);if(d<bd){bd=d;bi=i}});dist+=bd;cur=[left[bi].lat,left[bi].lng];seq.push(left.splice(bi,1)[0])}
-    const t=slotTimes(seq[0]);return {seq,dist,start:t?t.start:0}}).sort((a,b)=>a.start-b.start)}
-function routeLink(seq){const pts=seq.map(o=>o.lat+','+o.lng);const dest=pts.pop();
-  return 'https://www.google.com/maps/dir/?api=1&origin='+SHOP.join(',')+'&destination='+dest+(pts.length?'&waypoints='+encodeURIComponent(pts.join('|')):'')+'&travelmode=driving'}
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
-function alertNew(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(_){}if(!S.alerts)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=988;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
+const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
+const app=document.getElementById('app');const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={me:null,orders:[],done:[],stats:null,online:false,alerts:false,seen:new Set(),busy:false,pos:null};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}return AC}
+document.addEventListener('click',()=>ac(),true);
+function beep(){try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(_){}if(!S.alerts)return;const a=ac();if(!a||a.state!=='running')return;
+  [0,0.3,0.6].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=988;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.25);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.26)})}
 const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
 const dayTag=o=>o.delivery_date===istToday()?'Today':'Tomorrow';
+const skey=o=>String(o.slot||'').replace(/^.*\)\s*/,'');
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
-const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way \nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
-const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code} Please come to the gate / share the way. — ${S.me.name}`;
-const msgDone=o=>`Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
+const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way.\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
+const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code}. Please come to the gate. — ${S.me.name}`;
+const msgDone=o=>`Your order ${o.code} has been delivered.\nThank you for ordering from TCM Fresh! Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
+const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
+function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
+function dur(ms){const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+function timeTag(o){const t=slotTimes(o);if(!t)return '';const now=Date.now();if(now>t.end)return `<span class="tt late">Late by ${dur(now-t.end)}</span>`;if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">${dur(t.end-now)} left</span>`;return `<span class="tt soon">Starts in ${dur(t.start-now)}</span>`}
+function km(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function routeGroups(list){const g={};list.forEach(o=>{const k=o.delivery_date+'|'+skey(o);(g[k]=g[k]||[]).push(o)});
+  return Object.keys(g).map(k=>{let left=g[k].slice(),cur=SHOP,seq=[],dist=0;while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=km(cur,[o.lat,o.lng]);if(d<bd){bd=d;bi=i}});dist+=bd;cur=[left[bi].lat,left[bi].lng];seq.push(left.splice(bi,1)[0])}
+    const t=slotTimes(seq[0]);return {seq,dist,start:t?t.start:0}}).sort((a,b)=>a.start-b.start)}
+function routeLink(seq){const pts=seq.map(o=>o.lat+','+o.lng);const dest=pts.pop();return 'https://www.google.com/maps/dir/?api=1&origin='+(S.pos||SHOP).join(',')+'&destination='+dest+(pts.length?'&waypoints='+encodeURIComponent(pts.join('|')):'')+'&travelmode=driving'}
+try{if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* ---------- map (always on) ---------- */
+const map=L.map('map',{zoomControl:false,attributionControl:false}).setView(SHOP,15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+L.marker(SHOP,{icon:L.divIcon({html:'<div class="pin-s">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map).bindTooltip('TCM Fresh shop');
+let meMk=null,layer=L.layerGroup().addTo(map),fitted=false;
+function drawMap(){layer.clearLayers();const pts=[SHOP];
+  const groups=routeGroups(S.orders);let n=0;
+  groups.forEach(g=>{const line=[S.pos||SHOP];g.seq.forEach(o=>{n++;line.push([o.lat,o.lng]);pts.push([o.lat,o.lng]);
+    L.marker([o.lat,o.lng],{icon:L.divIcon({html:'<div class="pin-o">'+n+'</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(layer).bindTooltip(o.code+' · '+o.name)});
+    L.polyline(line,{color:'#0f7a3d',weight:4,opacity:.8,dashArray:'6 8'}).addTo(layer)});
+  if(S.pos)pts.push(S.pos);
+  if(!fitted&&pts.length>1){map.fitBounds(pts,{padding:[40,40]});fitted=true}}
+function setMe(p){S.pos=p;if(!meMk)meMk=L.marker(p,{icon:L.divIcon({html:'<div class="pin-me"></div>',className:'',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map);else meMk.setLatLng(p)}
+$('rc').onclick=()=>{const pts=[SHOP].concat(S.orders.map(o=>[o.lat,o.lng]));if(S.pos)pts.push(S.pos);if(pts.length>1)map.fitBounds(pts,{padding:[40,40]});else map.setView(S.pos||SHOP,16)};
+if(navigator.geolocation)navigator.geolocation.watchPosition(p=>setMe([p.coords.latitude,p.coords.longitude]),()=>{},{enableHighAccuracy:true,maximumAge:15000});
 
 /* ---------- login ---------- */
-const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
-function loginView(){
-  app.innerHTML=`<div class="card"><h2>Partner login</h2><p class="muted">Log in with your phone number and the password the shop gave you.</p>
+function loginView(){const l=$('login');l.hidden=false;
+  l.innerHTML=`<div class="wrap"><div class="lmark">TCM Fresh</div><div class="muted" style="margin-bottom:18px">Delivery partner app</div>
+  <div class="card"><h2>Log in</h2><p class="muted">Use your phone number and the password the shop gave you.</p>
   <label for="em">Phone number</label><input id="em" inputmode="tel" autocomplete="username" placeholder="98XXXXXXXX">
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
-  <button class="btn" id="go">Login</button><p class="muted" id="lm"></p></div>`;
-  const lm=document.getElementById('lm');
-  document.getElementById('go').onclick=async()=>{
-    const id=loginId(document.getElementById('em').value),pw=document.getElementById('pw').value;
-    if(!id){lm.textContent='Enter your 10-digit phone number.';return}if(!pw){lm.textContent='Enter your password.';return}
-    document.getElementById('go').disabled=true;lm.textContent='Logging in…';
-    const {error}=await sb.auth.signInWithPassword({email:id,password:pw});
-    document.getElementById('go').disabled=false;lm.textContent=error?(/invalid/i.test(error.message)?'Wrong phone number or password. Ask the shop.':'Error: '+error.message):'';
-  };
-  document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')document.getElementById('go').click()};
-}
+  <button class="btn" id="go">Log in</button><p class="muted" id="lm"></p></div></div>`;
+  const lm=$('lm');
+  $('go').onclick=async()=>{const id=loginId($('em').value),pw=$('pw').value;if(!id){lm.textContent='Enter your 10-digit phone number.';return}if(!pw){lm.textContent='Enter your password.';return}
+    $('go').disabled=true;lm.textContent='Logging in…';const {error}=await sb.auth.signInWithPassword({email:id,password:pw});$('go').disabled=false;
+    lm.textContent=error?(/invalid/i.test(error.message)?'Wrong phone number or password. Ask the shop.':'Error: '+error.message):''};
+  $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()}}
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){document.getElementById('logout').hidden=true;document.getElementById('sound').hidden=true;return loginView()}
-  document.getElementById('logout').hidden=false;
+  if(!session){$('sw').hidden=true;$('mb').hidden=true;return loginView()}
+  $('login').hidden=true;$('mb').hidden=false;
   const {data:role}=await sb.rpc('claim_owner');
-  if(role!=='partner'&&role!=='owner'&&role!=='staff'){
-    app.innerHTML=`<div class="card"><h2>No access yet</h2><p>Your email (${esc(session.user.email)}) is not added as a delivery partner. Ask the shop owner to make your login in Dashboard → Team, then tap Check again.</p><button class="btn alt" onclick="location.reload()">Check again</button></div>`;return;
-  }
+  if(role!=='partner'&&role!=='owner'&&role!=='staff'){app.innerHTML=`<div class="card"><h2>No access yet</h2><p class="muted">Ask the shop to make your login in Dashboard → Team.</p><button class="btn alt" onclick="location.reload()">Check again</button></div>`;return}
   const {data:me}=await sb.from('staff').select('*').eq('user_id',session.user.id).maybeSingle();
-  S.me=Object.assign({id:session.user.id,name:'Partner',phone:''},me||{});
-  document.getElementById('sound').hidden=false;
+  S.me=Object.assign({id:session.user.id,name:'Partner',phone:''},me||{});S.online=!!(me&&me.online);
+  $('sw').hidden=false;drawSw();
   await load(true);listen();render();gpsLoop();
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(location.hash)history.replaceState(null,'',location.pathname);boot()}});
-document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-document.getElementById('sound').onclick=e=>{S.alerts=!S.alerts;e.target.textContent=S.alerts?'Alerts on':'Alerts off';if(S.alerts)alertNew()};
+
+/* ---------- online / offline ---------- */
+function drawSw(){$('sw').classList.toggle('on',S.online);$('swt').textContent=S.online?'Online':'Offline'}
+async function setOnline(on){const {error}=await sb.rpc('rider_set_online',{p_on:on});if(error)return toast(error.message);S.online=on;drawSw();if(on){ping();toast('You are online – new orders will come to you')}else toast('You are offline');await loadStats();render()}
+$('sw').onclick=()=>setOnline(!S.online);
+$('mb').onclick=()=>{$('menu').hidden=!$('menu').hidden};
+$('m_alert').onclick=()=>{S.alerts=!S.alerts;ac();$('m_alert').textContent=S.alerts?'Turn off alert sound':'Turn on alert sound';if(S.alerts)beep();$('menu').hidden=true};
+$('m_refresh').onclick=async()=>{$('menu').hidden=true;await load(false);render()};
+$('m_out').onclick=async()=>{if(S.online)await sb.rpc('rider_set_online',{p_on:false});await sb.auth.signOut();location.reload()};
 
 /* ---------- data ---------- */
+async function loadStats(){const {data}=await sb.rpc('rider_stats');S.stats=(data||[]).find(x=>x.user_id===S.me.id)||null;if(S.stats){S.online=!!S.stats.online;drawSw()}}
 async function load(first){
   const {data,error}=await sb.from('orders').select('*').eq('partner_id',S.me.id).in('status',['confirmed','out_for_delivery']).order('delivery_date').order('slot');
   if(error){toast(error.message);return}
   const fresh=(data||[]).filter(o=>!S.seen.has(o.id));
-  if(!first&&fresh.length){alertNew();toast('New delivery: '+fresh[0].code)}
+  if(!first&&fresh.length){beep();toast('New delivery: '+fresh[0].code)}
   S.orders=data||[];S.orders.forEach(o=>S.seen.add(o.id));
-  const {data:done}=await sb.from('orders').select('id,code,name,delivered_at').eq('partner_id',S.me.id).eq('status','delivered').gte('delivered_at',new Date(Date.now()-864e5).toISOString()).order('delivered_at',{ascending:false});
-  S.done=done||[];
+  const {data:done}=await sb.from('orders').select('id,code,name,delivered_at,picked_at,amount').eq('partner_id',S.me.id).eq('status','delivered').gte('delivered_at',new Date(Date.now()-864e5).toISOString()).order('delivered_at',{ascending:false});
+  S.done=done||[];await loadStats();
 }
-let ch=null,poll=null,gps=null;
-/* live location for customers' tracking page: sent every 75 seconds while a delivery is on the way */
-function sendGps(){const ids=S.orders.filter(o=>o.status==='out_for_delivery').map(o=>o.id);if(!ids.length||!navigator.geolocation)return;
-  navigator.geolocation.getCurrentPosition(async p=>{await sb.from('orders').update({rider_lat:p.coords.latitude,rider_lng:p.coords.longitude,rider_at:new Date().toISOString()}).in('id',ids);
-    const g=document.getElementById('gpsnote');if(g)g.textContent='Live location shared with customers · '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})},
-    ()=>{const g=document.getElementById('gpsnote');if(g)g.textContent='Turn on location so customers can track you'},{enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
-function gpsLoop(){if(gps)return;sendGps();gps=setInterval(sendGps,75000)}
+let ch=null,poll=null,gps=null,ring=null;
 function listen(){
   if(ch)sb.removeChannel(ch);
   ch=sb.channel('partner-'+S.me.id).on('postgres_changes',{event:'*',schema:'public',table:'orders'},async()=>{await load(false);if(!S.busy)render()}).subscribe();
   clearInterval(poll);poll=setInterval(async()=>{await load(false);if(!S.busy)render()},40000);
-  setInterval(()=>{if(!S.busy&&S.orders.length)render()},60000);
+  setInterval(()=>{if(!S.busy)render()},60000);
+  clearInterval(ring);ring=setInterval(()=>{if(S.orders.some(o=>!o.rider_accepted_at&&o.status==='confirmed'))beep()},4000);
 }
+function ping(){if(!S.online||!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(async p=>{setMe([p.coords.latitude,p.coords.longitude]);await sb.rpc('rider_ping',{p_lat:p.coords.latitude,p_lng:p.coords.longitude})},
+    ()=>toast('Turn on location so the shop and customers can track you'),{enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
+function gpsLoop(){if(gps)return;ping();gps=setInterval(ping,75000)}
 
-/* ---------- photo: shrink before upload ---------- */
-function shrink(file){return new Promise((res,rej)=>{
-  const img=new Image();const url=URL.createObjectURL(file);
+/* ---------- photo shrink ---------- */
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
   img.onload=()=>{const max=1280;let w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}
-    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-    c.toBlob(b=>b?res(b):rej(new Error('Photo failed')),'image/jpeg',0.7)};
-  img.onerror=()=>rej(new Error('Could not read photo'));img.src=url;
-})}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('Photo failed')),'image/jpeg',0.7)};
+  img.onerror=()=>rej(new Error('Could not read photo'));img.src=url})}
 
 /* ---------- view ---------- */
+function statsHTML(){const s=S.stats||{};const mins=s.online_min||0;
+  return `<div class="stats"><div><b>${Math.floor(mins/60)}h ${mins%60}m</b><span>Online today</span></div><div><b>${s.delivered||0}</b><span>Delivered</span></div><div><b>${s.avg_min!=null?s.avg_min+'m':'–'}</b><span>Avg time</span></div><div><b>${S.orders.length}</b><span>Active</span></div></div>`}
 function card(o,n,tot){
+  const out=o.status==='out_for_delivery',acc=!!o.rider_accepted_at;
   const maps=`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
-  const out=o.status==='out_for_delivery';
-  return `<div class="card" data-id="${o.id}">
-    <div class="h"><span>${n?`<span class="stop">Stop ${n}/${tot}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
-    <div class="muted">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
-    <div>${timeTag(o)}</div>
-    <div>${o.ready?'<span class="tag paid">Item ready – pick up</span>':'<span class="tag unpaid">Being prepared</span>'}${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?(o.free_type==='egg'?'<span class="tag free">+1 egg FREE</span>':'<span class="tag free">+500g FREE curry cut</span>'):''}</div>
-    ${o.note?`<div class="warn" style="background:#fff7d6;color:#5a4500">Note: ${esc(o.note)}</div>`:''}
+  let act='';
+  if(!acc&&o.status==='confirmed')act=`<button class="btn" data-accept="${o.id}">Accept order</button>`;
+  else if(!out)act=`<div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div><button class="btn ${o.ready?'':'amber'}" data-start="${o.id}">${o.ready?'Picked up – start delivery':'Not ready yet – start anyway'}</button>`;
+  else act=`<div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div>
+    <a class="btn alt" target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">Reached – tell customer</a>
+    <label class="btn" style="margin-top:10px">Take photo &amp; mark delivered<input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label>`;
+  return `<div class="card ${!acc&&o.status==='confirmed'?'new':''}">
+    <div class="h"><span>${n?`<span class="stop">${n}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="tag ${out?'y':acc?'g':'r'}">${out?'On the way':acc?'Accepted':'New'}</span></div>
+    <div><span class="tag ${o.ready?'g':'n'}">${o.ready?'Item ready':'Being prepared'}</span><span class="tag ${o.paid?'g':'r'}">${o.paid?'Paid':'Not paid'}</span>${o.free_item?`<span class="tag y">${o.free_type==='egg'?'+1 egg free':'+500g free'}</span>`:''}${timeTag(o)}</div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?(o.free_type==='egg'?'<li><b>1 egg FREE</b></li>':'<li>Chicken Curry Cut – <b>0.5 kg FREE</b></li>'):''}</ul>
-    <div class="addr"><b>${esc(o.name)}</b><br>${esc(o.apartment)}, ${esc(o.flat)}<br>${esc(o.address)}</div>
-    ${o.paid?'':'<div class="warn">Not paid yet. Call the shop before handing over.</div>'}
-    <div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div>
-    ${out?`<a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">Reached — tell customer</a>
-      <label class="btn big" style="display:block">Photo Take photo &amp; mark delivered<input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label>`
-    :`<button class="btn big" data-start="${o.id}">Start delivery</button>`}
-  </div>`;
-}
+    ${o.note?`<div class="note">Note: ${esc(o.note)}</div>`:''}
+    <div class="addr"><b>${esc(o.name)}</b> · ${esc(o.flat)}, ${esc(o.apartment)}<br><span class="muted">${esc(o.address)}</span></div>
+    ${o.paid?'':'<div class="warn">Not paid yet – call the shop before handing over.</div>'}
+    ${act}</div>`}
 function render(){
-  app.innerHTML=`${window.matchMedia('(display-mode: standalone)').matches?'':'<div class="install">Tip: open your browser menu and tap <b>Add to Home screen</b> to use this like an app.</div>'}
-  <div class="muted" id="gpsnote" style="margin-bottom:6px;font-weight:600"></div><div class="muted" style="margin-bottom:10px">Hi ${esc(S.me.name)} Tap <b>Alerts off</b> once so new deliveries ring.</div>
-  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">Open full route in Google Maps</a>${g.seq.some(o=>o.status==='confirmed')?`<button class="btn big" style="width:100%;margin-top:8px;background:#fff;color:#0f7a3d" data-startall="${g.seq.filter(o=>o.status==='confirmed').map(o=>o.id).join(',')}">Start all ${g.seq.filter(o=>o.status==='confirmed').length} deliveries</button>`:''}</div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
-  <h3>Delivered in last 24 hours (${S.done.length})</h3>
-  ${S.done.map(o=>`<div class="card" style="padding:12px"><b>${esc(o.code)}</b> · ${esc(o.name)} · <span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}`;
+  const groups=routeGroups(S.orders);
+  app.innerHTML=statsHTML()+
+   (S.online?'':`<div class="offline"><b>You are offline</b><span class="muted">Go online to get new orders. Orders already given to you still show below.</span><button class="btn" id="goon">Go online</button></div>`)+
+   (S.orders.length?groups.map(g=>{const nc=g.seq.filter(o=>o.status==='confirmed');
+     return `<div class="route"><b>${esc(dayTag(g.seq[0]))} · ${esc(skey(g.seq[0]))}</b><div class="muted">${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km ${timeTag(g.seq[0])}</div>
+      <a target="_blank" rel="noopener" href="${routeLink(g.seq)}">Open route in Google Maps</a>${nc.length>1&&nc.every(o=>o.rider_accepted_at)?`<button type="button" data-startall="${nc.map(o=>o.id).join(',')}">Start all ${nc.length} deliveries</button>`:''}</div>`+
+      g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')}).join(''):`<div class="card empty">${S.online?'Waiting for orders. Keep the app open.':'No orders right now.'}</div>`)+
+   `<h3>Delivered in last 24 hours (${S.done.length})</h3>`+
+   S.done.map(o=>`<div class="card" style="padding:12px"><div class="h"><b>${esc(o.code)}</b><span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${o.picked_at?' · '+dur(new Date(o.delivered_at)-new Date(o.picked_at)):''}</span></div><span class="muted">${esc(o.name)}</span></div>`).join('');
+  const g=$('goon');if(g)g.onclick=()=>setOnline(true);
+  drawMap();
 }
 app.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-accept]');
+  if(a){a.disabled=true;const {error}=await sb.from('orders').update({rider_accepted_at:new Date().toISOString()}).eq('id',a.dataset.accept);if(error){a.disabled=false;return toast(error.message)}toast('Order accepted');await load(true);return render()}
   const sa=e.target.closest('[data-startall]');
   if(sa){const ids=sa.dataset.startall.split(',').map(Number);const os=S.orders.filter(o=>ids.includes(o.id));
-    if(os.some(o=>!o.ready)&&sa.dataset.sure!=='1'){sa.dataset.sure='1';sa.textContent='Some items are not ready yet – tap again to start anyway';return}
-    sa.disabled=true;sa.textContent='Starting…';
-    const {error}=await sb.from('orders').update({status:'out_for_delivery'}).in('id',ids);
-    if(error){sa.disabled=false;return toast(error.message)}
-    await load(true);render();sendGps();
-    const box=document.createElement('div');box.className='card';box.innerHTML='<b>Started '+os.length+' deliveries.</b><p class="muted">Tap each to send the "on the way" WhatsApp:</p>'+os.map(o=>`<a class="btn wa" style="display:block;margin-top:6px" target="_blank" rel="noopener" href="${wa(o,msgOut(o))}">${esc(o.name)} (${esc(o.code)})</a>`).join('');
-    app.prepend(box);window.scrollTo(0,0);return}
+    if(os.some(o=>!o.ready)&&sa.dataset.sure!=='1'){sa.dataset.sure='1';sa.textContent='Some items not ready – tap again to start anyway';return}
+    sa.disabled=true;const {error}=await sb.from('orders').update({status:'out_for_delivery'}).in('id',ids);if(error){sa.disabled=false;return toast(error.message)}
+    await load(true);render();ping();
+    app.insertAdjacentHTML('afterbegin','<div class="card"><b>Started '+os.length+' deliveries.</b><p class="muted">Send "on the way" to each customer:</p>'+os.map(o=>`<a class="btn alt" target="_blank" rel="noopener" href="${wa(o,msgOut(o))}">${esc(o.name)} (${esc(o.code)})</a>`).join('')+'</div>');return}
   const b=e.target.closest('[data-start]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.start);if(!o)return;
-  b.disabled=true;
-  const {error}=await sb.from('orders').update({status:'out_for_delivery'}).eq('id',o.id);
-  if(error){b.disabled=false;return toast(error.message)}
-  window.open(wa(o,msgOut(o)),'_blank');
-  await load(true);render();sendGps();
+  if(!o.ready&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Item not ready – tap again to start';return}
+  b.disabled=true;const {error}=await sb.from('orders').update({status:'out_for_delivery'}).eq('id',o.id);if(error){b.disabled=false;return toast(error.message)}
+  window.open(wa(o,msgOut(o)),'_blank');await load(true);render();ping();
 });
 app.addEventListener('change',async e=>{
   const inp=e.target.closest('[data-photo]');if(!inp||!inp.files||!inp.files[0])return;
   const o=S.orders.find(x=>String(x.id)===inp.dataset.photo);if(!o)return;
   S.busy=true;toast('Uploading photo…');
-  try{
-    const blob=await shrink(inp.files[0]);
-    const path=`${o.delivery_date}/${o.code}-${Date.now()}.jpg`;
-    const up=await sb.storage.from('delivery-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-    if(up.error)throw up.error;
-    const {error}=await sb.from('orders').update({status:'delivered',photo_path:path}).eq('id',o.id);
-    if(error)throw error;
-    toast('Delivered — now send the WhatsApp message');
+  try{const blob=await shrink(inp.files[0]);const path=`${o.delivery_date}/${o.code}-${Date.now()}.jpg`;
+    const up=await sb.storage.from('delivery-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+    const {error}=await sb.from('orders').update({status:'delivered',photo_path:path}).eq('id',o.id);if(error)throw error;
     S.busy=false;await load(true);render();
-    app.insertAdjacentHTML('afterbegin',`<div class="card"><h2>${esc(o.code)} delivered</h2><a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgDone(o))}">Send "Delivered" on WhatsApp</a></div>`);
-    window.scrollTo(0,0);
-  }catch(err){S.busy=false;toast('Failed: '+(err.message||err)+' — try again')}
+    app.insertAdjacentHTML('afterbegin',`<div class="card"><h2>${esc(o.code)} delivered</h2><a class="btn" target="_blank" rel="noopener" href="${wa(o,msgDone(o))}">Send "Delivered" on WhatsApp</a></div>`);
+    document.querySelector('.sheet').scrollTop=0;
+  }catch(err){S.busy=false;toast('Failed: '+(err.message||err)+' – try again')}
 });
-
 boot();
 }
 </script>

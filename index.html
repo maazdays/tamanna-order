@@ -191,6 +191,19 @@ h2.s b{display:none}
 .item .noimg{font-size:26px;font-weight:900;color:#0f7a3d;letter-spacing:1px;background:linear-gradient(135deg,#eef7f0,#e1f0e5);display:flex;align-items:center;justify-content:center}
 .tick{background:#0f7a3d}
 .pay{font-size:14px}
+
+@media (min-width:1000px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-gap:20px;gap:20px;max-width:1200px;margin:0 auto;align-items:start}
+  #myo,#resume{grid-column:1/-1}
+  .rcol{position:-webkit-sticky;position:sticky;top:130px;max-height:calc(100vh - 150px);overflow:auto;padding-bottom:90px}
+  section{max-width:none}
+  .dbar .wrap,header .wrap{max-width:1200px}
+  .dbar .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:center}.srch{margin-top:0}.sugg{grid-column:2}
+  #items,#addons{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bar .wrap{max-width:1200px}
+  .foot,.err{grid-column:1/-1}
+}
+@media (min-width:1300px){#items,#addons{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -231,6 +244,7 @@ h2.s b{display:none}
 <main>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#fff7d6;border:2px solid #f2c94c;border-radius:14px;padding:14px;color:#5a4500;text-decoration:none;font-weight:700"></a>
+<div class="lcol">
 <section>
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="again" id="again" hidden></div>
@@ -247,6 +261,8 @@ h2.s b{display:none}
   <p class="hint" data-i="hxh">Add to your order – packed with your chicken.</p>
   <div id="addons"></div>
 </section>
+</div>
+<div class="rcol">
 
 <section>
   <h2 class="s"><span data-i="h2">Delivery details</span></h2>
@@ -285,6 +301,7 @@ h2.s b{display:none}
   </div></div>
 </section>
 
+</div>
 <p class="err" id="err" role="alert"></p>
 <p class="foot">Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103 · Open daily 7 AM – 10 PM · Call 99458 94378 · WhatsApp 98458 60268</p>
 </main>
