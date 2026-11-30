@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamanna Order</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: friendly local shop counter, quick and clear
+   IDEA: quick-commerce flow — location first, then a butcher's order slip
+   PICTURE: full-screen map with a centre pin and the delivery zone outlined
+   COLOUR and TYPE: shop-board green #0f7a3d, white, fresh red #d93025; Baloo 2 + Inter
+   LAYOUT: location sheet first; then sticky "Delivering to" bar, one calm column, sticky send bar */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f7f2;color:#14201a;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden;padding-bottom:110px}
+button{font-family:inherit}
+/* location sheet */
+#locsheet{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:50;display:flex;flex-direction:column}
+#locsheet[hidden]{display:none}
+.lshead{padding:16px 16px 10px;background:#0f7a3d;color:#fff}
+.lshead h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0}
+.lshead p{margin:4px 0 0;font-size:14px;opacity:.9}
+.mapwrap{position:relative;flex:1;min-height:240px;background:#e3f3e8}
+#map{position:absolute;top:0;left:0;right:0;bottom:0}
+.pin{position:absolute;left:50%;top:50%;width:36px;height:46px;margin:-46px 0 0 -18px;z-index:500;pointer-events:none}
+.pinlbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-78px);-webkit-transform:translate(-50%,-78px);background:#14201a;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;white-space:nowrap;z-index:500;pointer-events:none}
+.gps{position:absolute;right:12px;bottom:16px;z-index:600;background:#fff;color:#0f7a3d;border:2px solid #0f7a3d;border-radius:999px;padding:10px 14px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.mapfail{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#5b6b62;font-size:14px}
+.lsbody{padding:14px 16px 16px;border-top:1px solid #dfe7e1;background:#fff}
+.areas{white-space:nowrap;overflow-x:auto;padding-bottom:6px;margin:0 -4px 8px}
+.areas button{display:inline-block;margin:0 4px;border:1px solid #dfe7e1;background:#fff;color:#14201a;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.lsstatus{font-size:14px;margin:4px 0 10px;min-height:42px}
+.lsstatus.ok{color:#0f7a3d;font-weight:600}
+.lsstatus.no{color:#d93025}
+.lsstatus a{color:#d93025;font-weight:700}
+.confirm{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:#1fa855;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+.confirm:disabled{background:#9aa9a0;cursor:not-allowed}
+/* main page */
+.dbar{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dfe7e1;padding:10px max(4vw,12px)}
+.dbar .wrap{display:flex;align-items:center}
+.dbar .t{flex:1;margin-right:10px;line-height:1.25}
+.dbar small{display:block;font-size:12px;color:#5b6b62;font-weight:600}
+.dbar b{font-size:15px}
+.chg{border:1px solid #0f7a3d;color:#0f7a3d;background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+header{background:#0f7a3d;color:#fff;padding:22px max(5vw,16px) 24px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font:800 32px/1.05 "Baloo 2",sans-serif;margin:0 0 6px}
+.sub{margin:0;opacity:.92}
+.rules{margin-top:14px}
+.rules span{display:inline-block;margin:0 8px 8px 0;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+main{padding:0 max(4vw,12px)}
+section{background:#fff;border:1px solid #dfe7e1;border-radius:16px;padding:20px;margin:18px auto 0;max-width:640px}
+h2.s{font:700 22px/1.2 "Baloo 2",sans-serif;margin:0 0 4px;display:flex;align-items:center}
+h2.s b{background:#0f7a3d;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:16px;margin-right:10px;flex:none}
+.hint{color:#5b6b62;font-size:14px;margin:0 0 14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:10px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #dfe7e1}
+.item:first-of-type{border-top:0}
+.item .n{font-weight:600}.item .d{font-size:13px;color:#5b6b62}
+.item.off{opacity:.5}
+.step{display:flex;align-items:center;border:1px solid #dfe7e1;border-radius:12px;overflow:hidden}
+.step button{width:44px;height:44px;border:0;background:#e3f3e8;color:#14201a;font-size:22px;cursor:pointer}
+.step output{width:70px;text-align:center;font-weight:600;white-space:nowrap}
+.opt{grid-column:1/-1;margin-top:4px}.opt[hidden]{display:none}.opt .chip{margin:0 8px 6px 0}
+.chip{border:1px solid #dfe7e1;background:transparent;color:#14201a;border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:#0f7a3d;border-color:#0f7a3d;color:#fff}
+.meter{height:10px;background:#e3f3e8;border-radius:99px;overflow:hidden;margin-top:14px}
+.meter i{display:block;height:100%;width:0;background:#d93025;transition:width .3s}
+.meter.ok i{background:#0f7a3d}
+.mtxt{font-size:14px;margin-top:6px;color:#5b6b62}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input,textarea{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid #dfe7e1;border-radius:12px;background:#f4f7f2;color:#14201a}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-gap:10px;gap:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:8px;gap:8px}
+.slots .chip{border-radius:12px;min-height:48px;margin:0}
+.slots .chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.pay{display:flex;align-items:flex-start;background:#e3f3e8;border-radius:12px;padding:14px}
+.pay>div:first-child{margin-right:12px}.pay strong{display:block}
+.no{color:#d93025;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dfe7e1;padding:12px max(4vw,12px);z-index:30}
+.bar .wrap{display:flex;align-items:center}
+.bar .sum{flex:1;margin-right:12px;font-size:14px;color:#5b6b62}
+.bar .sum b{display:block;color:#14201a;font-size:17px}
+.send{background:#1fa855;color:#fff;border:0;border-radius:14px;padding:14px 20px;font:700 16px Inter,sans-serif;text-decoration:none;white-space:nowrap;min-height:48px;display:inline-block}
+.send[aria-disabled=true]{background:#9aa9a0}
+.err{color:#d93025;font-size:14px;margin:8px auto 0;max-width:640px}
+.foot{text-align:center;color:#5b6b62;font-size:13px;margin:22px auto}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.bar .sum b{font-size:15px}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="locsheet">
+  <div class="lshead">
+    <h2>Where should we deliver?</h2>
+    <p>Move the map to put the pin on your building, or use your current location.</p>
+  </div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="pinlbl" id="pinlbl">Your order will be delivered here</div>
+    <svg class="pin" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 45C18 45 34 28 34 17A16 16 0 0 0 2 17C2 28 18 45 18 45Z" fill="#d93025" stroke="#fff" stroke-width="2"/><circle cx="18" cy="17" r="6" fill="#fff"/></svg>
+    <button class="gps" id="gps" type="button">◎ Use current location</button>
+  </div>
+  <div class="lsbody">
+    <div class="areas" id="areas"></div>
+    <div class="lsstatus" id="lsstatus">Checking…</div>
+    <button class="confirm" id="confirm" type="button" disabled>Confirm location</button>
+  </div>
+</div>
+
+<div class="dbar"><div class="wrap">
+  <div class="t"><small>Delivering to</small><b id="dto">Choose your location</b></div>
+  <button class="chg" id="chg" type="button">Change</button>
+</div></div>
+
+<header><div class="wrap">
+  <h1>Tamanna Chicken &amp; Mutton Center</h1>
+  <p class="sub">Fresh chicken, cut daily. Delivered same day in Bhoganahalli.</p>
+  <div class="rules"><span>Minimum order 1 kg</span><span>Same-day slots</span><span>Online payment only</span></div>
+</div></header>
+
+<main>
+<section>
+  <h2 class="s"><b>1</b>Choose your items</h2>
+  <p class="hint">Pick quantity in 0.5 kg steps. Total must be at least 1 kg.</p>
+  <div id="items"></div>
+  <div class="meter" id="meter"><i></i></div>
+  <div class="mtxt" id="mtxt">0 kg selected — add at least 1 kg</div>
+</section>
+
+<section>
+  <h2 class="s"><b>2</b>Your details &amp; address</h2>
+  <div class="row2">
+    <div><label for="nm">Name</label><input id="nm" autocomplete="name" placeholder="Your name"></div>
+    <div><label for="ph">Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></div>
+  </div>
+  <div class="row2">
+    <div><label for="ap">Apartment / Society</label><input id="ap" placeholder="e.g. Adarsh Palm Retreat"></div>
+    <div><label for="fl">Tower &amp; Flat no.</label><input id="fl" placeholder="e.g. Tower B, 1204"></div>
+  </div>
+  <label for="ad">Full address &amp; landmark</label>
+  <textarea id="ad" autocomplete="street-address" placeholder="Street, area, landmark"></textarea>
+</section>
+
+<section>
+  <h2 class="s"><b>3</b>Pick a delivery slot (today)</h2>
+  <p class="hint" id="slothint">Slots close 30 minutes before they start.</p>
+  <div class="slots" id="slots"></div>
+</section>
+
+<section>
+  <h2 class="s"><b>4</b>Payment</h2>
+  <div class="pay"><div>💳</div><div>
+    <strong>Online payment only (UPI / GPay / PhonePe / Paytm)</strong>
+    After we weigh your order, we send the exact total and payment link on WhatsApp. Your slot is confirmed once payment is done.
+    <div class="no">No Cash on Delivery</div>
+  </div></div>
+</section>
+
+<p class="err" id="err" role="alert"></p>
+<p class="foot">Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103 · Open daily 7 AM – 10 PM · Call 99458 94378 · WhatsApp 98458 60268</p>
+</main>
+
+<div class="bar"><div class="wrap">
+  <div class="sum" id="sum"><b>0 kg</b>Add items to continue</div>
+  <a class="send" id="send" href="#" aria-disabled="true" target="_blank" rel="noopener">Send order on WhatsApp</a>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* polyfills for old phones */
+if(!Object.values)Object.values=function(o){return Object.keys(o).map(function(k){return o[k]})};
+if(!Array.from)Array.from=function(a){return Array.prototype.slice.call(a)};
+if(!Array.prototype.find)Array.prototype.find=function(f){for(var i=0;i<this.length;i++)if(f(this[i],i,this))return this[i]};
+if(!String.prototype.includes)String.prototype.includes=function(s){return this.indexOf(s)!==-1};
+if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=Array.prototype.forEach;
+if(window.Element&&!Element.prototype.matches)Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector;
+if(window.Element&&!Element.prototype.closest)Element.prototype.closest=function(s){var e=this;while(e&&e.nodeType===1){if(e.matches(s))return e;e=e.parentNode}return null};
+if(window.Element&&!Element.prototype.append)Element.prototype.append=function(){for(var i=0;i<arguments.length;i++){var n=arguments[i];this.appendChild(typeof n==='string'?document.createTextNode(n):n)}};
+
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+{
+  var inZone = function inZone(lat, lng) {
+    var c = false;
+    for (var i = 0, j = ZONE.length - 1; i < ZONE.length; j = i++) {
+      var xi = ZONE[i][0],
+        yi = ZONE[i][1],
+        xj = ZONE[j][0],
+        yj = ZONE[j][1];
+      if (yi > lat !== yj > lat && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  var nearest = function nearest(lat, lng) {
+    var best = '',
+      bd = 1e9;
+    AREAS.forEach(function (a) {
+      var d = Math.pow(a.p[0] - lat, 2) + Math.pow((a.p[1] - lng) * 0.975, 2);
+      if (d < bd) {
+        bd = d;
+        best = a.n;
+      }
+    });
+    return best;
+  };
+  var store = function store(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch (_) {}
+  };
+  var load = function load(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (_) {
+      return null;
+    }
+  };
+  /* ---------- location sheet ---------- */
+  var judge = function judge(lat, lng) {
+    pending = {
+      lat: lat,
+      lng: lng,
+      zone: inZone(lat, lng) ? 'in' : 'out',
+      near: nearest(lat, lng)
+    };
+    var s = $('lsstatus');
+    if (pending.zone === 'in') {
+      s.className = 'lsstatus ok';
+      s.textContent = '✓ We deliver here — near ' + pending.near;
+      $('confirm').disabled = false;
+      $('pinlbl').textContent = 'Your order will be delivered here';
+    } else {
+      s.className = 'lsstatus no';
+      s.innerHTML = '<b>Sorry, we don\'t deliver to this location yet.</b> You can visit our shop on Bhoganahalli Main Road (7 AM – 10 PM), or call <a href="tel:+919945894378">99458 94378</a> for a custom order.';
+      $('confirm').disabled = true;
+      $('pinlbl').textContent = 'Outside delivery area';
+    }
+  };
+  var openSheet = function openSheet() {
+    $('locsheet').hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (map) {
+      setTimeout(function () {
+        map.invalidateSize();
+        var c = map.getCenter();
+        judge(c.lat, c.lng);
+      }, 50);
+      return;
+    }
+    var start = st.pt || SHOP_PT;
+    if (window.L) {
+      try {
+        map = L.map('map', {
+          zoomControl: true,
+          attributionControl: true
+        }).setView(start, 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          subdomains: 'abc',
+          attribution: '© OpenStreetMap'
+        }).addTo(map);
+        L.polygon(ZONE.map(function (p) {
+          return [p[1], p[0]];
+        }), {
+          color: '#0f7a3d',
+          weight: 3,
+          fillColor: '#1fa855',
+          fillOpacity: 0.08,
+          dashArray: '6 6',
+          interactive: false
+        }).addTo(map);
+        map.on('moveend', function () {
+          var c = map.getCenter();
+          judge(c.lat, c.lng);
+        });
+        judge(start[0], start[1]);
+        if (!st.pt) useGps(true);
+      } catch (_) {
+        mapFail();
+      }
+    } else mapFail();
+  };
+  var mapFail = function mapFail() {
+    $('map').innerHTML = '<div class="mapfail">Map could not load on this phone. Tap your area below, or use current location.</div>';
+    judge(SHOP_PT[0], SHOP_PT[1]);
+  };
+  var goTo = function goTo(lat, lng) {
+    if (map) {
+      map.setView([lat, lng], 17);
+    } else {
+      judge(lat, lng);
+    }
+  };
+  var useGps = function useGps(silent) {
+    var s = $('lsstatus');
+    if (!navigator.geolocation) {
+      if (!silent) {
+        s.className = 'lsstatus no';
+        s.textContent = 'Location is not available on this phone. Move the map or tap your area.';
+      }
+      return;
+    }
+    if (!silent) {
+      s.className = 'lsstatus';
+      s.textContent = 'Finding your location…';
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        return goTo(p.coords.latitude, p.coords.longitude);
+      }, function () {
+        if (!silent) {
+          s.className = 'lsstatus no';
+          s.textContent = 'Could not get your location. Please allow location, or move the map / tap your area.';
+        } else if (map) {
+          var c = map.getCenter();
+          judge(c.lat, c.lng);
+        }
+      }, {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 60000
+      });
+    } catch (_) {}
+  };
+  var renderSlots = function renderSlots() {
+    var now = new Date(),
+      mins = now.getHours() * 60 + now.getMinutes();
+    var any = false;
+    $('slots').innerHTML = SLOTS.map(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 2),
+        a = _ref2[0],
+        b = _ref2[1];
+      var ok = a * 60 - CUTOFF >= mins;
+      if (ok) any = true;
+      var k = a + '-' + b;
+      return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "</button>");
+    }).join('');
+    $('slothint').textContent = any ? 'Slots close ' + CUTOFF + ' minutes before they start.' : 'Today\'s slots are over. Send your order now and we will deliver tomorrow from 7 AM.';
+    if (!any) st.slot = 'Tomorrow 7–9 AM';
+  };
+  var total = function total() {
+    return Object.values(st.q).reduce(function (a, b) {
+      return a + b;
+    }, 0);
+  };
+  var update = function update() {
+    var t = total();
+    ITEMS.forEach(function (it) {
+      if (it.off) return;
+      var q = st.q[it.id] || 0;
+      $('q-' + it.id).textContent = q + ' kg';
+      var o = $('o-' + it.id);
+      if (o) o.hidden = !q;
+    });
+    var m = $('meter');
+    m.querySelector('i').style.width = Math.min(t, 1) * 100 + '%';
+    m.classList.toggle('ok', t >= 1);
+    $('mtxt').textContent = t >= 1 ? t + ' kg selected ✓' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
+    var need = [];
+    if (st.zone !== 'in') need.push('delivery location');
+    if (t < 1) need.push('minimum 1 kg');
+    if (!$('nm').value.trim()) need.push('name');
+    if (!/^\d{10}$/.test($('ph').value.replace(/\D/g, '').slice(-10))) need.push('phone');
+    if (!$('ap').value.trim() && !$('ad').value.trim()) need.push('address');
+    if (!$('fl').value.trim()) need.push('flat no.');
+    if (!st.slot) need.push('delivery slot');
+    $('sum').innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = t + ' kg';
+    $('sum').append(b, need.length ? 'Add: ' + need.join(', ') : 'Ready to send ✓');
+    var s = $('send');
+    if (need.length) {
+      s.setAttribute('aria-disabled', 'true');
+      s.href = '#';
+    } else {
+      s.setAttribute('aria-disabled', 'false');
+      s.href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message());
+    }
+  };
+  var message = function message() {
+    var id = 'T' + Date.now().toString().slice(-6);
+    var lines = ITEMS.filter(function (it) {
+      return st.q[it.id];
+    }).map(function (it) {
+      return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id], " kg").concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
+    });
+    var slot = st.slot;
+    if (slot && slot.indexOf('-') > 0 && slot.indexOf('Tomorrow') < 0) {
+      var _slot$split$map = slot.split('-').map(Number),
+        _slot$split$map2 = _slicedToArray(_slot$split$map, 2),
+        a = _slot$split$map2[0],
+        b = _slot$split$map2[1];
+      slot = 'Today ' + fmt(a) + ' – ' + fmt(b);
+    }
+    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online (send me the payment link)"]).join('\n');
+  };
+  var SHOP = '919845860268';
+  var ITEMS = [{
+    id: 'curry',
+    n: 'Chicken Curry Cut',
+    d: 'Small, medium or big pieces',
+    opts: ['With skin', 'Skinless']
+  }, {
+    id: 'biryani',
+    n: 'Chicken Biryani Cut',
+    d: 'Big pieces for biryani',
+    opts: ['With skin', 'Skinless']
+  }, {
+    id: 'boneless',
+    n: 'Chicken Boneless',
+    d: 'Clean boneless pieces'
+  }, {
+    id: 'legs',
+    n: 'Chicken Drumsticks / Legs',
+    d: 'Whole legs'
+  }, {
+    id: 'whole',
+    n: 'Whole Chicken (skinless)',
+    d: 'Cleaned, cut on request'
+  }, {
+    id: 'mutton',
+    n: 'Mutton',
+    d: 'Coming soon',
+    off: true
+  }];
+  var SLOTS = [[7, 9], [9, 11], [11, 13], [13, 15], [15, 17], [17, 19], [19, 21], [21, 22]];
+  var CUTOFF = 30;
+  var ZONE = [[77.698684, 12.943511], [77.697115, 12.940915], [77.694675, 12.937799], [77.691539, 12.935722], [77.688053, 12.933298], [77.684916, 12.929836], [77.684568, 12.927067], [77.683871, 12.92222], [77.683871, 12.918066], [77.685962, 12.917027], [77.68875, 12.914257], [77.696767, 12.915296], [77.703737, 12.914257], [77.705131, 12.917719], [77.706525, 12.92222], [77.707397, 12.925336], [77.711405, 12.925682], [77.713148, 12.926374], [77.715065, 12.92949], [77.712102, 12.933645], [77.711928, 12.936068], [77.712799, 12.940223], [77.705828, 12.940223], [77.700949, 12.941261], [77.698684, 12.943511]];
+  var AREAS = [{
+    n: 'Bhoganahalli',
+    p: [12.9262, 77.7008]
+  }, {
+    n: 'Panathur',
+    p: [12.9350, 77.7060]
+  }, {
+    n: 'Kadubeesanahalli',
+    p: [12.9380, 77.6975]
+  }, {
+    n: 'Cessna Business Park',
+    p: [12.9345, 77.6930]
+  }, {
+    n: 'Embassy TechVillage',
+    p: [12.9305, 77.6895]
+  }, {
+    n: 'Devarabeesanahalli',
+    p: [12.9250, 77.6880]
+  }, {
+    n: 'Adarsh Palm Retreat',
+    p: [12.9190, 77.6960]
+  }, {
+    n: 'Doddakannelli Road',
+    p: [12.9165, 77.6950]
+  }];
+  var SHOP_PT = [12.9262399, 77.7008139];
+  var st = {
+    q: {},
+    o: {},
+    slot: null,
+    pt: null,
+    zone: null,
+    near: ''
+  };
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var fmt = function fmt(h) {
+    var s = h >= 12 ? 'PM' : 'AM';
+    var x = h % 12 || 12;
+    return x + ' ' + s;
+  };
+  var map = null,
+    pending = null;
+  $('areas').innerHTML = AREAS.map(function (a, i) {
+    return "<button type=\"button\" data-a=\"".concat(i, "\">").concat(a.n, "</button>");
+  }).join('');
+  $('gps').addEventListener('click', function () {
+    return useGps(false);
+  });
+  $('confirm').addEventListener('click', function () {
+    if (!pending || pending.zone !== 'in') return;
+    st.pt = [pending.lat, pending.lng];
+    st.zone = 'in';
+    st.near = pending.near;
+    store('tm_loc', JSON.stringify(st.pt));
+    $('dto').textContent = 'near ' + st.near + ', Bhoganahalli zone';
+    $('locsheet').hidden = true;
+    document.body.style.overflow = '';
+    update();
+  });
+  $('chg').addEventListener('click', openSheet);
+
+  /* ---------- order form ---------- */
+  $('items').innerHTML = ITEMS.map(function (it) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\">\n    <div><div class=\"n\">").concat(it.n, "</div><div class=\"d\">").concat(it.d, "</div></div>\n    ").concat(it.off ? '<div class="d">Not available</div>' : "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+      return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
+    }).join(''), "</div>") : '', "\n  </div>");
+  }).join('');
+  ITEMS.forEach(function (it) {
+    if (it.opts) st.o[it.id] = it.opts[0];
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.a !== undefined) {
+      var a = AREAS[+t.dataset.a];
+      goTo(a.p[0], a.p[1]);
+      return;
+    }
+    if (t.dataset.p) {
+      st.q[t.dataset.p] = (st.q[t.dataset.p] || 0) + 0.5;
+    } else if (t.dataset.m) {
+      st.q[t.dataset.m] = Math.max(0, (st.q[t.dataset.m] || 0) - 0.5);
+    } else if (t.dataset.o) {
+      st.o[t.dataset.o] = t.dataset.v;
+      t.parentNode.querySelectorAll('.chip').forEach(function (c) {
+        return c.setAttribute('aria-pressed', c === t);
+      });
+    } else if (t.dataset.s) {
+      st.slot = t.dataset.s;
+      $('slots').querySelectorAll('.chip').forEach(function (c) {
+        return c.setAttribute('aria-pressed', c === t);
+      });
+    } else return;
+    update();
+  });
+  ['nm', 'ph', 'ap', 'fl', 'ad'].forEach(function (id) {
+    return $(id).addEventListener('input', update);
+  });
+  $('send').addEventListener('click', function (e) {
+    if ($('send').getAttribute('aria-disabled') === 'true') {
+      e.preventDefault();
+      if (st.zone !== 'in') {
+        openSheet();
+        return;
+      }
+      $('err').textContent = 'Please complete: ' + $('sum').textContent.replace(/^[\d.]+ kg/, '').replace('Add: ', '');
+    } else {
+      $('err').textContent = '';
+      $('send').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message());
+    }
+  });
+
+  /* start: remembered location if still in zone, else ask first */
+  var saved = load('tm_loc');
+  if (saved) {
+    try {
+      var p = JSON.parse(saved);
+      if (inZone(p[0], p[1])) {
+        st.pt = p;
+        st.zone = 'in';
+        st.near = nearest(p[0], p[1]);
+        $('dto').textContent = 'near ' + st.near + ', Bhoganahalli zone';
+      }
+    } catch (_) {}
+  }
+  renderSlots();
+  update();
+  if (st.zone === 'in') {
+    $('locsheet').hidden = true;
+  } else openSheet();
+  setInterval(function () {
+    var keep = st.slot;
+    renderSlots();
+    if (keep && document.querySelector('[data-s="' + keep + '"]:disabled')) st.slot = null;
+    update();
+  }, 60000);
+}
+</script>
+</body>
+</html>

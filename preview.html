@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tamanna Order</title>
+<title>TCM Fresh – Order fresh chicken</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -133,7 +133,8 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 </div></div>
 
 <header><div class="wrap">
-  <h1>Tamanna Chicken &amp; Mutton Center</h1>
+  <h1>TCM Fresh</h1>
+  <p class="sub" style="margin-top:-4px;font-weight:600">Tamanna Chicken &amp; Mutton Center</p>
   <p class="sub">Fresh chicken, cut daily. Delivered same day in Bhoganahalli.</p>
   <div class="rules"><span>Minimum order 1 kg</span><span>Same-day slots</span><span>Online payment only</span><span>🎁 Every 6 orders: 500g curry cut FREE</span></div>
 </div></header>
@@ -390,6 +391,19 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       });
     } catch (_) {}
   };
+  var loadFull = function loadFull() {
+    [0, 1].forEach(function (dd) {
+      var ds = istDate(dd);
+      rpc('slot_counts', {
+        p_date: ds
+      }, function (e, d) {
+        if (!e && d) {
+          st.full[ds] = d;
+          renderSlots();
+        }
+      });
+    });
+  };
   var renderSlots = function renderSlots() {
     var now = new Date(),
       mins = now.getHours() * 60 + now.getMinutes();
@@ -412,9 +426,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var _ref4 = _slicedToArray(_ref3, 2),
         a = _ref4[0],
         b = _ref4[1];
-      var ok = st.day === 1 || a * 60 - CUTOFF >= mins;
-      var k = a + '-' + b;
-      return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "</button>");
+      var k = a + '-' + b,
+        full = (st.full[istDate(st.day)] || {})[fmt(a) + ' – ' + fmt(b)] >= 25;
+      var ok = (st.day === 1 || a * 60 - CUTOFF >= mins) && !full;
+      if (full && st.slot == k) st.slot = null;
+      return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b)).concat(full ? ' · Full' : '', "</button>");
     }).join('');
     $('slothint').textContent = st.day === 1 ? 'Booking for tomorrow — pick any slot.' : 'Slots close ' + CUTOFF + ' minutes before they start.';
     if (!todayOk) $('slothint').textContent = (st.closed ? 'Store is closed for today. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
@@ -498,7 +514,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id], " kg").concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
     });
     var slot = slotText();
-    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 Tamanna Chicken & Mutton Center"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
+    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
     store('tm_ph', $('ph').value);
@@ -517,7 +533,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
       $('dpay').textContent = 'Pay ₹' + (a % 1 ? a.toFixed(2) : a) + ' now';
       $('dpay').hidden = false;
-      $('dpaytxt').textContent = 'Pay now to confirm your order. Your UPI app opens with the amount filled in. Online payment only, no COD.';
+      $('dpaytxt').textContent = 'Pay within 6 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in. Online payment only, no COD.';
     } else {
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.';
@@ -623,6 +639,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   }];
   var SHOP_PT = [12.9262399, 77.7008139];
   var st = {
+    full: {},
     rates: {},
     q: {},
     o: {},
@@ -772,6 +789,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           $('err').textContent = 'Minimum order is 1 kg.';
           return;
         }
+        if (/Slot full/i.test(err)) {
+          $('err').textContent = 'Sorry, this slot just got full. Please pick another slot.';
+          st.slot = null;
+          loadFull();
+          return;
+        }
         // server not reachable: fall back to WhatsApp so the order is never lost
         var code = 'T' + Date.now().toString().slice(-6);
         showDone(code, false, null);
@@ -834,6 +857,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       }
     });
   })();
+  loadFull();
+  setInterval(loadFull, 120000);
   rpc('today_prices', {}, function (e, d) {
     if (!e && d) {
       st.rates = d;

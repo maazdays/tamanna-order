@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f7a3d">
-<title>Pay – Tamanna Chicken &amp; Mutton Center</title>
+<title>Pay – TCM Fresh</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f7f2;color:#16301f}
@@ -62,7 +62,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
 </style>
 </head>
 <body>
-<header>Tamanna Chicken &amp; Mutton Center<small>Online payment</small></header>
+<header>TCM Fresh<small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
 <main>
   <div id="msg" class="card"><div class="note">Loading your order…</div></div>
 
@@ -77,6 +77,7 @@ main{max-width:440px;margin:0 auto;padding:16px}
       <div class="lbl">Amount to pay</div>
       <div class="amt" id="amt"></div>
       <div class="code" id="code"></div>
+      <div id="timer" style="margin-top:6px;font-weight:800;color:#b3261e"></div>
       <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
       <div class="apps">
         <a id="gpay" href="#">GPay</a><a id="phonepe" href="#">PhonePe</a><a id="paytm" href="#">Paytm</a>
@@ -152,12 +153,12 @@ function track(o){
 }
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
-  if(o.status==='cancelled'){show('<div class="note">Order '+o.code+' was cancelled. For help, call '+(o.shop_phone||'99458 94378')+'.</div>');return}
+  if(o.status==='cancelled'){show('<div class="ok">⌛</div><div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(o.cancel_reason?' because the <b>payment was not received within 6 minutes</b>':'')+'.<br>Please place a new order. If money was deducted, call '+(o.shop_phone||'99458 94378')+'.</div><a class="btn main" href="../">Order again</a>');return}
   if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
   if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
   var amt=Number(o.amount).toFixed(2);
-  var params='pa='+encodeURIComponent(o.upi_id)+'&pn='+encodeURIComponent('Tamanna Chicken and Mutton Center')+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Order '+o.code);
+  var params='pa='+encodeURIComponent(o.upi_id)+'&pn='+encodeURIComponent('TCM Fresh')+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Order '+o.code);
   $('amt').innerHTML='₹'+(amt.slice(-3)==='.00'?amt.slice(0,-3):amt);
   $('code').innerHTML='Order '+o.code+(o.slot?' · '+o.slot:'');
   $('upiBtn').href='upi://pay?'+params;
@@ -169,6 +170,8 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
   $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
   $('msg').hidden=true;
+  var dl=new Date(o.created_at).getTime()+6*60000;
+  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';load();return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='⏱ Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
   var KEY='tcm_try_'+o.code;
   function tried(){var t=0;try{t=+localStorage.getItem(KEY)||0}catch(e){}return t}
   function waitView(){$('pay').hidden=true;$('wait').hidden=false;var left=180000-(Date.now()-tried());$('retry').hidden=left>0;if(left>0)setTimeout(function(){$('retry').hidden=false},left)}

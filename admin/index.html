@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Tamanna Store</title>
+<title>TCM Fresh Store</title>
 <meta name="theme-color" content="#0f7a3d">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tamanna Store">
+<meta name="apple-mobile-web-app-title" content="TCM Fresh Store">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: busy shop counter — fast, legible, nothing decorative
@@ -88,7 +88,7 @@ td.n{text-align:right;white-space:nowrap}
 </head>
 <body>
 <div class="top">
-  <h1>Tamanna Admin</h1>
+  <h1>TCM Fresh Store</h1>
   <span class="who" id="who"></span>
   <button id="store" type="button" hidden>…</button>
   <button id="sound" type="button" class="on" hidden>🔔 Sound on</button>
@@ -236,6 +236,7 @@ function ratesView(){
 }
 async function loadStaff(){const {data}=await sb.from('staff').select('*').order('created_at');S.staff=data||[]}
 async function loadOrders(first){
+  try{await sb.rpc('expire_unpaid')}catch(_){}
   const since=new Date(Date.now()-30*864e5).toISOString();
   const {data,error}=await sb.from('orders').select('*').gte('created_at',since).order('created_at',{ascending:false}).limit(500);
   if(error){toast(error.message);return}
@@ -264,10 +265,10 @@ function waText(o,kind){
   const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?'\n• 🎁 FREE 500g Chicken Curry Cut':'');
   const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
-  if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from Tamanna Chicken & Mutton Center is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received ✅ Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
+  if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received ✅ Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery 🛵${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
-  if(kind==='delivered')return `Your order ${o.code} has been delivered ✓\nThank you for ordering from Tamanna Chicken & Mutton Center! Every 6th order gets 500g curry cut FREE 🎁`;
-  if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled. For help, call ${S.settings.shop_phone||'99458 94378'}.`;
+  if(kind==='delivered')return `Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! Every 6th order gets 500g curry cut FREE 🎁`;
+  if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled${o.cancel_reason?' because the payment was not received in time':''}.${o.paid?' Your money ₹'+o.amount+' will be refunded to your UPI.':''} For help, call ${S.settings.shop_phone||'99458 94378'}.`;
   return '';
 }
 const waLink=(o,kind)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(waText(o,kind));
@@ -290,7 +291,7 @@ function ticket(o){
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
-  if(o.status==='cancelled')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
+  if(o.status==='cancelled')act=`${o.cancel_reason?`<div class="muted" style="color:#b3261e;font-weight:700">❌ ${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#b3261e;font-weight:700">💸 Refund pending</div>':o.refund_status==='done'?'<div class="muted">💸 Refunded ✓</div>':''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
   const cancel=['new','confirmed','out_for_delivery'].includes(o.status)?`<button class="btn red" data-act="cancel" data-id="${o.id}">Cancel</button>`:'';
   return `<div class="tk ${o.status==='new'&&(o.paid||o.amount==null)?'fresh':''}" ${o.status==='new'&&!o.paid&&o.amount!=null?'style="opacity:.6"':''}>${o.status==='new'&&!o.paid&&o.amount!=null?'<div class="muted" style="font-weight:700">⏳ Waiting for customer payment</div>':''}
     <div class="h"><span class="code">${esc(o.code)}</span><span class="muted">${time(o.created_at)}</span></div>
@@ -307,17 +308,20 @@ function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code==
   return `<div class="proof">💰 <b>UPI payment received ₹${esc(p.amount)}</b> · ${new Date(p.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`}
 function unmatched(){const xs=(S.pays||[]).filter(p=>p.result==='no matching order'||p.result==='more than one order with this amount');if(!xs.length)return '';
   return `<div class="card" style="border:2px solid #f2c94c;background:#fffbea;margin-bottom:12px"><b>⚠️ Payment received but not matched to an order (${xs.length})</b><div class="muted">Maybe paid twice or wrong amount. Check and refund or mark the right order paid.</div>${xs.slice(0,5).map(p=>`<div class="proof" style="margin-top:6px">₹${esc(p.amount)} · ${new Date(p.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`).join('')}</div>`}
+function refundBox(){const xs=S.orders.filter(o=>o.refund_status==='pending');if(!xs.length)return '';
+  return `<div class="card" style="border:2px solid #d93025;background:#fff4f3;margin-bottom:12px"><b>💸 Refund pending (${xs.length})</b><div class="muted">These orders were paid and then cancelled. Send the money back by UPI, then tap Refunded.</div>${xs.map(o=>`<div class="proof" style="background:#fff;border-color:#f3c2bd">${esc(o.code)} · ${esc(o.name)} · 📞 ${esc(o.phone)} · <b>₹${esc(o.amount)}</b> <button class="btn" style="margin-left:6px;padding:6px 10px" data-refund="${o.id}">Refunded ✓</button></div>`).join('')}</div>`}
 function ordersView(){
   const t=istToday();
   const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||o.delivery_date>=t).slice().sort((a,b)=>(a.delivery_date||'').localeCompare(b.delivery_date||'')||String(a.slot).localeCompare(String(b.slot)));
   const cols=[['new','New'],['confirmed','Confirmed'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
   const cancelled=list.filter(o=>o.status==='cancelled');
-  app.innerHTML=unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
+  app.innerHTML=refundBox()+unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
   <div class="board">${cols.map(([k,t])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}"><h3>${t}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}</div>
   ${cancelled.length?`<h3>Cancelled (${cancelled.length})</h3><div class="board">${cancelled.map(ticket).join('')}</div>`:''}`;
 }
 app.addEventListener('click',async e=>{
   const f=e.target.closest('[data-f]');if(f){S.filter=f.dataset.f;return render()}
+  const rf=e.target.closest('[data-refund]');if(rf){rf.disabled=true;const {error}=await sb.from('orders').update({refund_status:'done',refunded_at:new Date().toISOString()}).eq('id',rf.dataset.refund);if(error)return toast(error.message);toast('Refund marked ✓');await loadOrders(true);return render()}
   const b=e.target.closest('[data-act]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.id);if(!o)return;
   const a=b.dataset.act;
@@ -374,7 +378,7 @@ async function teamView(){
       if(!su.data.session)throw new Error('Login made but needs email confirmation — turn off "Confirm email" in Supabase.');
       const c=await tmp.rpc('claim_owner');if(c.error)throw c.error;
       await tmp.auth.signOut({scope:'local'});
-      prompt('Login created ✓ Send this to '+n+':','Tamanna '+(role==='partner'?'Delivery app: https://maazdays.github.io/tamanna-order/partner/':'Store app: https://maazdays.github.io/tamanna-order/admin/')+'  Phone: '+ph+'  Password: '+pw);
+      prompt('Login created ✓ Send this to '+n+':','TCM Fresh '+(role==='partner'?'Delivery app: https://maazdays.github.io/tamanna-order/partner/':'Store app: https://maazdays.github.io/tamanna-order/admin/')+'  Phone: '+ph+'  Password: '+pw);
     }catch(err){toast(err.message||String(err))}
     btn.disabled=false;btn.textContent='Create login';teamView();
   };
