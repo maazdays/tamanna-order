@@ -170,6 +170,27 @@ h2.s b{width:24px;height:24px;line-height:24px;font-size:12px;margin-right:8px}
 .send{background:#fff;color:#0f7a3d;border-radius:12px;padding:12px 16px;font-weight:800;min-height:44px}
 .send[aria-disabled=true]{background:#e3efe6;color:#7c9a86}
 .bar.empty .wrap{background:#5f7a68;box-shadow:none}
+
+/* ===== top bar + search + trust (no emoji) ===== */
+.dbar .wrap{display:block}
+.dbar .top{display:flex;align-items:center}
+.dbar small{font-size:16px;font-weight:900;color:#14201a;letter-spacing:-.3px}
+.dbar b{display:block;font-size:13px;font-weight:500;color:#5b6b62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srch{display:flex;align-items:center;gap:8px;margin-top:10px;background:#f3f5f1;border:1px solid #e6eae2;border-radius:12px;padding:0 12px;height:44px}
+.srch input{flex:1;border:0;background:transparent;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;outline:none;height:42px;color:#14201a;-webkit-appearance:none}
+.srch button{border:0;background:#dfe5dc;color:#3b4a40;border-radius:50%;width:24px;height:24px;font-size:16px;line-height:22px;cursor:pointer}
+.sugg{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.sugg .lbl{width:100%;color:#6b7a70;font-size:12px;font-weight:600}
+.sugg button{border:1px solid #dfe7e1;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;color:#14201a;cursor:pointer}
+.sugg .none{width:100%;color:#b35c00;font-weight:600}
+header h1{font-size:22px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.trust div{background:#f3fbf5;border:1px solid #e1f0e5;border-radius:12px;padding:8px 10px;line-height:1.2}
+.trust b{display:block;font-size:13px;color:#0f7a3d;font-weight:800}.trust span{font-size:11px;color:#5b6b62}
+h2.s b{display:none}
+.item .noimg{font-size:26px;font-weight:900;color:#0f7a3d;letter-spacing:1px;background:linear-gradient(135deg,#eef7f0,#e1f0e5);display:flex;align-items:center;justify-content:center}
+.tick{background:#0f7a3d}
+.pay{font-size:14px}
 </style>
 </head>
 <body>
@@ -192,41 +213,43 @@ h2.s b{width:24px;height:24px;line-height:24px;font-size:12px;margin-right:8px}
   </div>
 </div>
 
-<div class="closedbar" id="closedbar" hidden>🔥 High demand right now — today's online slots are fully booked. Book for tomorrow, or visit our shop on Bhoganahalli Main Road.</div>
+<div class="closedbar" id="closedbar" hidden>High demand right now — today's online slots are fully booked. Book for tomorrow, or visit our shop on Bhoganahalli Main Road.</div>
 <div class="dbar"><div class="wrap">
-  <div class="t"><small>⚡ Same-day delivery to</small><b id="dto">Choose your location</b></div>
-  <button class="chg" id="chg" type="button">Change</button>
+  <div class="top"><div class="t"><small>Delivery today</small><b id="dto">Choose your location</b></div>
+  <button class="chg" id="chg" type="button">Change</button></div>
+  <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7a70" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder='Search "curry cut"'><button type="button" id="qx" hidden aria-label="Clear">×</button></div>
+  <div class="sugg" id="sugg" hidden></div>
 </div></div>
 
 <header><div class="wrap">
-  <div class="lang"><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ್ನಡ</button><button type="button" data-lang="hi">हिंदी</button></div>
+  <div class="lang"><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ</button><button type="button" data-lang="hi">हि</button></div>
   <h1>TCM Fresh</h1>
-  <p class="sub" style="font-weight:600;margin:0">Tamanna Chicken &amp; Mutton Center · Bhoganahalli</p>
-  <div class="rules"><span data-i="b1">🔪 Cut fresh after you order</span><span data-i="b2">❄️ Never frozen · never pre-cut</span><span data-i="b3">✅ 100% Halal</span><span data-i="b4">All cuts: medium size pieces</span><span>Minimum order 1 kg</span><span>Same-day delivery</span><span>Online payment</span><span>🎁 6 orders: 500g curry cut FREE (once)</span><span>🥚 Then 1 egg FREE every 2 orders</span></div>
+  <p class="sub" style="margin:0">Tamanna Chicken &amp; Mutton Center · Bhoganahalli</p>
+  <div class="trust"><div><b data-i="b1">Cut after you order</b><span data-i="b1s">Never pre-cut</span></div><div><b data-i="b2">Never frozen</b><span data-i="b2s">Farm fresh daily</span></div><div><b data-i="b3">100% Halal</b><span data-i="b3s">Medium size cuts</span></div></div>
 </div></header>
 
 <main>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#fff7d6;border:2px solid #f2c94c;border-radius:14px;padding:14px;color:#5a4500;text-decoration:none;font-weight:700"></a>
 <section>
-  <h2 class="s"><b>1</b><span data-i="h1">Choose your items</span></h2>
+  <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="again" id="again" hidden></div>
   <div class="special" id="special" hidden></div>
   <div class="packs" id="packs"></div>
-  <p class="hint">Or pick quantity in 0.5 kg steps. Total must be at least 1 kg.</p>
+  <p class="hint">Quantity in 0.5 kg steps · Minimum order 1 kg</p>
   <div id="items"></div>
   <div class="meter" id="meter"><i></i></div>
   <div class="mtxt" id="mtxt">0 kg selected — add at least 1 kg</div>
 </section>
 
 <section>
-  <h2 class="s"><b>+</b><span data-i="hx">Add masala &amp; extras</span></h2>
-  <p class="hint" data-i="hxh">Optional – packed fresh with your order.</p>
+  <h2 class="s" id="sec-masala"><span data-i="hx">Masalas</span></h2>
+  <p class="hint" data-i="hxh">Add to your order – packed with your chicken.</p>
   <div id="addons"></div>
 </section>
 
 <section>
-  <h2 class="s"><b>2</b><span data-i="h2">Your details &amp; address</span></h2>
+  <h2 class="s"><span data-i="h2">Delivery details</span></h2>
   <div class="saved" id="dsaved" hidden><div><b id="dsn"></b><span id="dsa"></span></div><button type="button" class="chg" id="dedit">Change</button></div>
   <div class="loyal" id="loyal"></div>
   <div id="dform">
@@ -246,16 +269,16 @@ h2.s b{width:24px;height:24px;line-height:24px;font-size:12px;margin-right:8px}
 </section>
 
 <section>
-  <h2 class="s"><b>3</b><span data-i="h3">Pick delivery day &amp; slot</span></h2>
+  <h2 class="s"><span data-i="h3">Delivery slot</span></h2>
   <div class="days" id="days"><button type="button" class="chip" data-day="0" aria-pressed="true">Today</button><button type="button" class="chip" data-day="1" aria-pressed="false">Tomorrow</button></div>
   <p class="hint" id="slothint">Slots close 30 minutes before they start.</p>
   <div class="slots" id="slots"></div>
 </section>
 
 <section>
-  <h2 class="s"><b>4</b><span data-i="h4">Bill &amp; payment</span></h2>
+  <h2 class="s"><span data-i="h4">Bill details</span></h2>
   <div class="bill" id="bill"></div>
-  <div class="pay"><div>💳</div><div>
+  <div class="pay"><div>
     <strong>Online payment only (UPI / GPay / PhonePe / Paytm)</strong>
     Pay right after you place the order — your UPI app opens with the amount filled in. Please pay within 6 minutes, otherwise the order is cancelled automatically.
     <div class="no">No Cash on Delivery</div>
@@ -267,18 +290,18 @@ h2.s b{width:24px;height:24px;line-height:24px;font-size:12px;margin-right:8px}
 </main>
 
 <div id="done" hidden><div class="dcard">
-  <div class="tick">✓</div>
+  <div class="tick" style="display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
   <h2>Order placed!</h2>
   <div>Your order ID</div>
   <div class="code" id="dcode"></div>
   <p id="dfree"></p>
   <a class="payb" id="dpay" href="#" hidden></a>
   <p id="dpaytxt">We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.</p>
-  <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">📲 Get order updates on WhatsApp</a>
+  <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">Get order updates on WhatsApp</a>
   <p class="dsmall">Tap the green button and press Send in WhatsApp so we can message you updates.</p>
   <p class="dsmall" id="dloyal"></p>
-  <a class="refb" id="refb" href="#" target="_blank" rel="noopener">🎁 Invite a friend – you both get 1 egg FREE</a>
-  <button class="inst" id="inst" type="button" hidden>📲 Add TCM Fresh to your home screen</button>
+  <a class="refb" id="refb" href="#" target="_blank" rel="noopener">Invite a friend – you both get 1 egg FREE</a>
+  <button class="inst" id="inst" type="button" hidden>Add TCM Fresh to your home screen</button>
   <button class="chg" id="dnew" type="button" style="margin-top:12px">Place another order</button>
 </div></div>
 
@@ -383,7 +406,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var s = $('lsstatus');
     if (pending.zone === 'in') {
       s.className = 'lsstatus ok';
-      s.textContent = '✓ We deliver here — near ' + pending.near;
+      s.textContent = 'We deliver here — near ' + pending.near;
       $('confirm').disabled = false;
       $('pinlbl').textContent = 'Your order will be delivered here';
     } else {
@@ -504,7 +527,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     var off = bulkOff();
     var sub = rs0;
-    b.innerHTML = (sub != null ? '<div class="r"><span>Items (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Items (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>🎉 Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery fee</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling fee</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>To pay</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
+    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
   };
   var drawSpecial = function drawSpecial() {
     var sp = $('special');
@@ -512,7 +535,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       sp.hidden = true;
       return;
     }
-    sp.innerHTML = '<b>🎉 Special Booking – 6 kg or more</b>Planning a party, function or family get-together?<ul><li>₹' + st.bulk + ' less on every kg</li><li>Priority cutting, packed fresh</li><li>Free delivery, no extra charges</li><li>Book today, tomorrow' + (st.spLabel ? ' or for ' + st.spLabel : '') + '</li></ul>';
+    sp.innerHTML = '<b>Special Booking – 6 kg or more</b>Planning a party, function or family get-together?<ul><li>₹' + st.bulk + ' less on every kg</li><li>Priority cutting, packed fresh</li><li>Free delivery, no extra charges</li><li>Book today, tomorrow' + (st.spLabel ? ' or for ' + st.spLabel : '') + '</li></ul>';
     sp.hidden = false;
   };
   var myOrders = function myOrders() {
@@ -528,7 +551,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       box.hidden = true;
       return;
     }
-    box.innerHTML = '<b>📦 My orders</b>' + L.map(function (x) {
+    box.innerHTML = '<b>My orders</b>' + L.map(function (x) {
       return '<a href="pay/?o=' + encodeURIComponent(x.c) + '&t=' + x.t + '" id="mo-' + x.c + '"><span>' + x.c + (x.a ? ' · ₹' + x.a : '') + '</span><span>Track ›</span></a>';
     }).join('');
     box.hidden = false;
@@ -540,7 +563,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         if (e || !o) return;
         var a = $('mo-' + x.c);
         if (!a) return;
-        var s = o.status === 'cancelled' ? '❌ Cancelled' : o.status === 'delivered' ? '✅ Delivered' : o.status === 'out_for_delivery' ? '🛵 On the way' : o.ready ? '📦 Ready' : o.paid ? '✅ Paid' : '⏳ Pay now';
+        var s = o.status === 'cancelled' ? 'Cancelled' : o.status === 'delivered' ? 'Delivered' : o.status === 'out_for_delivery' ? 'On the way' : o.ready ? 'Ready' : o.paid ? 'Paid' : 'Pay now';
         a.lastChild.textContent = s + ' ›';
       });
     });
@@ -555,6 +578,65 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return b.setAttribute('aria-pressed', b.dataset.lang === l);
     });
     store('tcm_lang', l);
+  };
+  var tagsOf = function tagsOf(it) {
+    return (it.n + ' ' + (it.d || '') + ' ' + (SYN[it.id] || '')).toLowerCase();
+  };
+  var doSearch = function doSearch() {
+    var q = $('q').value.trim().toLowerCase();
+    $('qx').hidden = !q;
+    var words = q.split(/\s+/).filter(Boolean);
+    var hit = 0;
+    ITEMS.forEach(function (it) {
+      var row = $('row-' + it.id);
+      if (!row) return;
+      var tg = tagsOf(it);
+      var ok = !words.length || words.every(function (w) {
+        return tg.indexOf(w) >= 0;
+      });
+      row.hidden = !ok;
+      if (ok && words.length) hit++;
+    });
+    var none = words.length && !hit;
+    if (none) ITEMS.forEach(function (it) {
+      var r = $('row-' + it.id);
+      if (r) r.hidden = false;
+    });
+    ['packs', 'again', 'special'].forEach(function (id) {
+      var e = $(id);
+      if (e) e.style.display = words.length ? 'none' : '';
+    });
+    var ms = $('addons').closest('section');
+    ms.hidden = !!words.length && !none && !ITEMS.some(function (it) {
+      return isPc(it) && $('row-' + it.id) && !$('row-' + it.id).hidden;
+    });
+    var fs = $('items').closest('section');
+    var anyMeat = ITEMS.some(function (it) {
+      return !isPc(it) && $('row-' + it.id) && !$('row-' + it.id).hidden;
+    });
+    $('items').style.display = anyMeat ? '' : 'none';
+    var sg = $('sugg');
+    if (!words.length) {
+      sg.hidden = true;
+      return;
+    }
+    var last = words[words.length - 1];
+    var vocab = {};
+    ITEMS.forEach(function (it) {
+      return tagsOf(it).split(/[^a-z0-9]+/).forEach(function (w) {
+        if (w.length > 2 && w.indexOf(last) === 0 && w !== last) vocab[w] = 1;
+      });
+    });
+    var rel = ITEMS.filter(function (it) {
+      return !$('row-' + it.id) || !$('row-' + it.id).hidden;
+    }).slice(0, 4).map(function (it) {
+      return it.n;
+    });
+    var chips = Object.keys(vocab).slice(0, 4).concat(none ? [] : rel);
+    sg.innerHTML = (none ? '<div class="none">No results for "' + q.replace(/[<>&"]/g, '') + '". Showing everything we have.</div>' : '') + (chips.length ? '<div class="lbl">Related searches</div>' + chips.map(function (c) {
+      return '<button type="button" data-sq="' + c.replace(/"/g, '') + '">' + c + '</button>';
+    }).join('') : '');
+    sg.hidden = false;
   };
   var syncOpts = function syncOpts() {
     ITEMS.forEach(function (it) {
@@ -606,7 +688,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return lastCart.q[it.id] + (isPc(it) ? ' × ' : ' kg ') + it.n.replace('Chicken ', '') + (lastCart.o && lastCart.o[it.id] && it.opts ? ' (' + lastCart.o[it.id] + ')' : '');
     }).join(', ');
     var r = priceOf(lastCart.q);
-    a.innerHTML = '<b>' + (nm ? 'Hi ' + nm + ' 👋 ' : '') + 'Order again?</b>Last time: ' + txt + '<button type="button" class="go" data-again="1">🔁 Same as last time' + (r ? ' · ₹' + r : '') + '</button>';
+    a.innerHTML = '<b>' + (nm ? 'Hi ' + nm + ' ' : '') + 'Order again?</b>Last time: ' + txt + '<button type="button" class="go" data-again="1">Same as last time' + (r ? ' · ₹' + r : '') + '</button>';
     a.hidden = false;
   };
   var drawSaved = function drawSaved() {
@@ -672,7 +754,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "<button type=\"button\" class=\"chip\" data-s=\"".concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b)).concat(full ? ' · Full' : '', "</button>");
     }).join('');
     $('slothint').textContent = st.day >= 1 ? 'Booking for ' + (st.day === 1 ? 'tomorrow' : st.spLabel || 'special day') + ' — pick any slot.' : 'Slots close ' + CUTOFF + ' minutes before they start.';
-    if (!todayOk) $('slothint').textContent = (st.closed ? '🔥 High demand – today\'s slots are fully booked. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
+    if (!todayOk) $('slothint').textContent = (st.closed ? 'High demand – today\'s slots are fully booked. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
   };
   var istDate = function istDate(add) {
     var d = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000 + add * 864e5);
@@ -745,7 +827,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var m = $('meter');
     m.querySelector('i').style.width = Math.min(t, 1) * 100 + '%';
     m.classList.toggle('ok', t >= 1);
-    $('mtxt').textContent = t >= 1 ? t + ' kg selected ✓' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
+    $('mtxt').textContent = t >= 1 ? t + ' kg selected ' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
     if (st.closed && st.day === 0) need.unshift('choose Tomorrow (today is fully booked)');
     if (st.zone !== 'in') need.push('delivery location');
@@ -759,9 +841,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var rs0 = rupees();
     var rs = rs0 != null ? Math.round(rs0 - bulkOff()) : null;
     drawBill(rs0);
+    var nIt = ITEMS.filter(function (it) {
+      return st.q[it.id];
+    }).length;
     var b = document.createElement('b');
-    b.textContent = t + ' kg' + (rs ? ' · ₹' + rs : '');
-    $('sum').append(b, need.length ? 'Add: ' + need.join(', ') : 'Ready to send ✓');
+    b.textContent = (nIt ? nIt + ' item' + (nIt > 1 ? 's' : '') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs ? ' · ₹' + rs : '');
+    $('sum').append(b, need.length ? 'Add: ' + need.join(', ') : 'Ready to send ');
     document.querySelector('.bar').classList.toggle('empty', !t);
     var s = $('send');
     s.setAttribute('aria-disabled', need.length ? 'true' : 'false');
@@ -773,7 +858,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id]).concat(isPc(it) ? ' pack' : ' kg').concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
     });
     var slot = slotText();
-    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• 🥚 FREE 1 egg (loyalty reward)' : '• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
+    return ["*New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• FREE 1 egg (loyalty reward)' : '• FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "".concat($('nm').value.trim()), "".concat($('ph').value.trim()), "".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "".concat($('ad').value.trim()), "https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (inside delivery zone, near ").concat(st.near, ")"), "Slot: ".concat(slot), "Payment: Online UPI"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
     if (d && d.pay_token) {
@@ -797,7 +882,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       q: Object.assign({}, st.q),
       o: Object.assign({}, st.o)
     };
-    $('refb').href = 'https://wa.me/?text=' + encodeURIComponent('I order fresh chicken from TCM Fresh 🐔 Order with my link and we both get 1 egg FREE: ' + location.origin + location.pathname + '?ref=' + $('ph').value.replace(/\D/g, '').slice(-10));
+    $('refb').href = 'https://wa.me/?text=' + encodeURIComponent('I order fresh chicken from TCM Fresh Order with my link and we both get 1 egg FREE: ' + location.origin + location.pathname + '?ref=' + $('ph').value.replace(/\D/g, '').slice(-10));
     $('inst').hidden = !instEv;
     store('tm_ph', $('ph').value);
     store('tm_nm', $('nm').value);
@@ -820,9 +905,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.';
     }
-    $('dfree').textContent = !d ? '⚠️ Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? '🎉 Your FREE egg is added to this order!' : '🎉 Your FREE 500g Chicken Curry Cut is added to this order!' : '';
+    $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? 'Your FREE egg is added to this order!' : 'Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
-    $('dloyal').textContent = d ? '🎁 Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
+    $('dloyal').textContent = d ? 'Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
     $('done').hidden = false;
     window.scrollTo(0, 0);
   };
@@ -845,7 +930,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       if (d.rewards > 0) {
         box.className = 'loyal on win';
-        box.textContent = d.reward === 'egg' ? '🎉 You have a FREE egg! It will be added to this order.' : '🎉 You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
+        box.textContent = d.reward === 'egg' ? 'You have a FREE egg! It will be added to this order.' : 'You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
         return;
       }
       var T = d.target || 6;
@@ -853,7 +938,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       for (var i = 0; i < T; i++) dots += i < d.stamps ? '●' : '○';
       box.className = 'loyal on';
       box.innerHTML = '';
-      box.append((T === 2 ? '🥚 ' : '🎁 ') + d.stamps + '/' + T + ' orders', function () {
+      box.append((T === 2 ? '' : '') + d.stamps + '/' + T + ' orders', function () {
         var sp = document.createElement('span');
         sp.className = 'dots';
         sp.textContent = dots;
@@ -868,73 +953,96 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     id: 'curry',
     n: 'Chicken Curry Cut',
     d: 'Medium size pieces',
-    opts: ['With skin', 'Skinless'],
-    e: '🍗'
+    opts: ['With skin', 'Skinless']
   }, {
     id: 'biryani',
     n: 'Chicken Biryani Cut',
     d: 'Medium size pieces for biryani',
-    opts: ['With skin', 'Skinless'],
-    e: '🍛'
+    opts: ['With skin', 'Skinless']
   }, {
     id: 'boneless',
     n: 'Chicken Boneless',
-    d: 'Clean boneless, medium pieces',
-    e: '🥩'
+    d: 'Clean boneless, medium pieces'
   }, {
     id: 'kabab',
     n: 'Chicken Kabab Cut',
-    d: 'Boneless cubes for kabab & tikka',
-    e: '🍢'
+    d: 'Boneless cubes for kabab & tikka'
   }, {
     id: 'legs',
     n: 'Chicken Drumsticks / Legs',
-    d: 'Whole legs',
-    e: '🍗'
+    d: 'Whole legs'
   }, {
     id: 'whole',
     n: 'Whole Chicken (skinless)',
-    d: 'Cleaned, medium cut',
-    e: '🐔'
+    d: 'Cleaned, medium cut'
   }, {
     id: 'mutton',
     n: 'Mutton',
     d: 'Coming soon',
-    off: true,
-    e: '🥩'
+    off: true
   }, {
     id: 'm_chicken',
     n: 'Chicken Masala',
-    d: '1 pack',
-    u: 'pc',
-    e: '🌶️'
+    d: 'For chicken curry',
+    u: 'pc'
   }, {
     id: 'm_biryani',
     n: 'Biryani Masala',
-    d: '1 pack',
-    u: 'pc',
-    e: '🌶️'
+    d: 'For dum biryani',
+    u: 'pc'
   }, {
     id: 'm_kabab',
-    n: 'Kabab / Tandoori Masala',
-    d: '1 pack',
-    u: 'pc',
-    e: '🔥'
+    n: 'Kabab Masala',
+    d: 'For kabab & tikka',
+    u: 'pc'
   }, {
-    id: 'm_gg',
-    n: 'Ginger Garlic Paste',
-    d: '1 pack',
-    u: 'pc',
-    e: '🧄'
+    id: 'm_tandoori',
+    n: 'Tandoori Masala',
+    d: 'For tandoori & grill',
+    u: 'pc'
   }, {
-    id: 'm_lemon',
-    n: 'Lemon',
-    d: '3 pieces',
-    u: 'pc',
-    e: '🍋'
+    id: 'm_65',
+    n: 'Chicken 65 Masala',
+    d: 'Crispy Chicken 65',
+    u: 'pc'
+  }, {
+    id: 'm_chilli',
+    n: 'Chilli Chicken Masala',
+    d: 'Spicy chilli chicken',
+    u: 'pc'
+  }, {
+    id: 'm_pepper',
+    n: 'Pepper Chicken Masala',
+    d: 'Black pepper fry',
+    u: 'pc'
+  }, {
+    id: 'm_butter',
+    n: 'Butter Chicken Masala',
+    d: 'Rich butter chicken gravy',
+    u: 'pc'
+  }, {
+    id: 'm_fry',
+    n: 'Chicken Fry Masala',
+    d: 'Dry fry / sukka',
+    u: 'pc'
+  }, {
+    id: 'm_ghee',
+    n: 'Ghee Roast Masala',
+    d: 'Mangalore style ghee roast',
+    u: 'pc'
+  }, {
+    id: 'm_garam',
+    n: 'Garam Masala',
+    d: 'Whole-spice blend',
+    u: 'pc'
   }];
   var isPc = function isPc(it) {
     return it.u === 'pc';
+  };
+  var initials = function initials(n) {
+    return String(n || '').replace(/chicken|masala|\(.*?\)/gi, '').trim().split(/[\s\/]+/).filter(Boolean).slice(0, 2).map(function (w) {
+      return w[0].toUpperCase();
+    }).join('') || 'TCM';
   };
   var unit = function unit(it) {
     return isPc(it) ? '' : ' kg';
@@ -1011,7 +1119,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 
   /* ---------- order form ---------- */
   var rowHTML = function rowHTML(it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(it.e || '🍗', "</div>'\">\n    <div><div class=\"n\">").concat(it.n, "</div><div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">\n    <div><div class=\"n\">").concat(it.n, "</div><div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   };
@@ -1044,35 +1152,41 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     drawAgain();
     update();
   });
-  var JOKES = ['Other apps charge delivery fee, handling fee, platform fee, small-cart fee, rain fee… We only charge for chicken. 🐔', 'Handling fee? Our butcher handles the chicken, not your wallet. 🔪', 'No "small cart fee" here – even 1 kg gets VIP treatment. 👑', 'Platform fee ₹0 – our only platform is the chopping board. 😄'];
+  var JOKES = ['Other apps charge delivery fee, handling fee, platform fee, small-cart fee, rain fee… We only charge for chicken. ', 'Handling fee? Our butcher handles the chicken, not your wallet. ', 'No "small cart fee" here – even 1 kg gets VIP treatment. ', 'Platform fee ₹0 – our only platform is the chopping board. '];
   st.jk = Math.floor(Math.random() * 4);
   var T = {
     kn: {
-      b1: '🔪 ಆರ್ಡರ್ ನಂತರ ಫ್ರೆಶ್ ಕಟ್',
-      b2: '❄️ ಫ್ರೋಜನ್ ಇಲ್ಲ · ಮೊದಲೇ ಕಟ್ ಮಾಡಿಲ್ಲ',
-      b3: '✅ 100% ಹಲಾಲ್',
+      b1: 'ಆರ್ಡರ್ ನಂತರ ಕಟ್',
+      b1s: 'ಮೊದಲೇ ಕಟ್ ಇಲ್ಲ',
+      b2s: 'ಪ್ರತಿದಿನ ಫ್ರೆಶ್',
+      b3s: 'ಮೀಡಿಯಂ ಸೈಜ್ ಕಟ್',
+      b2: 'ಫ್ರೋಜನ್ ಇಲ್ಲ',
+      b3: '100% ಹಲಾಲ್',
       b4: 'ಎಲ್ಲಾ ಕಟ್ ಮೀಡಿಯಂ ಸೈಜ್',
-      h1: 'ಐಟಂ ಆಯ್ಕೆ ಮಾಡಿ',
-      hx: 'ಮಸಾಲಾ & ಎಕ್ಸ್ಟ್ರಾ ಸೇರಿಸಿ',
+      h1: 'ಫ್ರೆಶ್ ಚಿಕನ್',
+      hx: 'ಮಸಾಲಾ',
       hxh: 'ಆಯ್ಕೆ – ನಿಮ್ಮ ಆರ್ಡರ್ ಜೊತೆ ಪ್ಯಾಕ್',
-      h2: 'ನಿಮ್ಮ ವಿವರ & ವಿಳಾಸ',
+      h2: 'ಡೆಲಿವರಿ ವಿವರ',
       nl: 'ಅಂಗಡಿಗೆ ಸೂಚನೆ (ಐಚ್ಛಿಕ)',
-      h3: 'ಡೆಲಿವರಿ ದಿನ & ಸ್ಲಾಟ್',
-      h4: 'ಬಿಲ್ & ಪೇಮೆಂಟ್',
+      h3: 'ಡೆಲಿವರಿ ಸ್ಲಾಟ್',
+      h4: 'ಬಿಲ್ ವಿವರ',
       send: 'ಆರ್ಡರ್ ಮಾಡಿ'
     },
     hi: {
-      b1: '🔪 ऑर्डर के बाद ताज़ा कटाई',
-      b2: '❄️ फ्रोज़न नहीं · पहले से कटा नहीं',
-      b3: '✅ 100% हलाल',
+      b1: 'ऑर्डर के बाद कटाई',
+      b1s: 'पहले से कटा नहीं',
+      b2s: 'रोज़ ताज़ा',
+      b3s: 'मीडियम साइज़ कट',
+      b2: 'फ्रोज़न नहीं',
+      b3: '100% हलाल',
       b4: 'सभी कट मीडियम साइज़',
-      h1: 'आइटम चुनें',
-      hx: 'मसाला और एक्स्ट्रा जोड़ें',
+      h1: 'ताज़ा चिकन',
+      hx: 'मसाले',
       hxh: 'वैकल्पिक – आपके ऑर्डर के साथ पैक',
-      h2: 'आपकी जानकारी और पता',
+      h2: 'डिलीवरी जानकारी',
       nl: 'दुकान के लिए नोट (वैकल्पिक)',
-      h3: 'डिलीवरी दिन और स्लॉट',
-      h4: 'बिल और पेमेंट',
+      h3: 'डिलीवरी स्लॉट',
+      h4: 'बिल विवरण',
       send: 'ऑर्डर करें'
     }
   };
@@ -1081,6 +1195,41 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return EN[e.dataset.i] = e.textContent;
   });
   EN.send = 'Place order';
+  var SYN = {
+    curry: 'curry gravy pieces murga murgi koli kozhi nonveg',
+    biryani: 'biryani dum pulao rice',
+    boneless: 'boneless breast keema mince cutlet',
+    kabab: 'kabab kebab tikka bbq grill tandoori cubes starter',
+    legs: 'leg legs drumstick tangdi lollipop tandoori fry',
+    whole: 'whole full bird roast',
+    mutton: 'mutton goat lamb',
+    m_chicken: 'masala curry spice',
+    m_biryani: 'masala biryani spice',
+    m_kabab: 'masala kabab kebab tikka',
+    m_tandoori: 'masala tandoori grill bbq',
+    m_65: 'masala 65 fry starter',
+    m_chilli: 'masala chilli spicy',
+    m_pepper: 'masala pepper fry',
+    m_butter: 'masala butter gravy',
+    m_fry: 'masala fry sukka dry',
+    m_ghee: 'masala ghee roast mangalore',
+    m_garam: 'masala garam spice'
+  };
+  var PH = ['curry cut', 'biryani', 'kabab', 'boneless', 'masala', 'legs', 'tandoori'];
+  var phi = 0;
+  setInterval(function () {
+    var i = $('q');
+    if (i && !i.value && document.activeElement !== i) {
+      phi = (phi + 1) % PH.length;
+      i.placeholder = 'Search "' + PH[phi] + '"';
+    }
+  }, 2500);
+  $('q').addEventListener('input', doSearch);
+  $('qx').addEventListener('click', function () {
+    $('q').value = '';
+    doSearch();
+    $('q').focus();
+  });
   var PACKS = [{
     n: 'Family Pack',
     d: '2 kg Curry Cut',
@@ -1165,6 +1314,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     if (t.dataset.lang) {
       setLang(t.dataset.lang);
+      return;
+    }
+    if (t.dataset.sq) {
+      $('q').value = t.dataset.sq;
+      doSearch();
+      var f = ITEMS.find(function (it) {
+        return $('row-' + it.id) && !$('row-' + it.id).hidden;
+      });
+      if (f) $('row-' + f.id).scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
       return;
     }
     if (t.dataset.pk !== undefined) {
@@ -1346,10 +1507,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var r = $('resume');
       r.href = 'pay/?o=' + encodeURIComponent(L.c) + '&t=' + L.t;
       if (!o.paid && o.amount) {
-        r.textContent = '⏳ Your order ' + L.c + ' (₹' + +o.amount + ') is waiting for payment — tap to pay now';
+        r.textContent = 'Your order ' + L.c + ' (₹' + +o.amount + ') is waiting for payment — tap to pay now';
         r.hidden = false;
       } else if (o.paid && o.status !== 'delivered') {
-        r.textContent = '✅ Order ' + L.c + ' is paid — tap to track it';
+        r.textContent = 'Order ' + L.c + ' is paid — tap to track it';
         r.hidden = false;
       }
     });
@@ -1382,7 +1543,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         b.className = 'chip';
         b.dataset.day = off;
         b.setAttribute('aria-pressed', 'false');
-        b.textContent = '🌙 ' + (st.spLabel || 'Special') + ' (' + new Date(d.special_day + 'T00:00:00').toLocaleDateString('en-IN', {
+        b.textContent = '' + (st.spLabel || 'Special') + ' (' + new Date(d.special_day + 'T00:00:00').toLocaleDateString('en-IN', {
           day: 'numeric',
           month: 'short'
         }) + ')';

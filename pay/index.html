@@ -152,14 +152,14 @@ function drawRider(o){var el=$('rmap');if(!el)return;if(!window.L){el.style.disp
   RM=L.map(el,{zoomControl:false,attributionControl:false}).setView(rider,15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RM);
   L.circleMarker(home,{radius:9,color:'#0f7a3d',fillColor:'#0f7a3d',fillOpacity:1}).addTo(RM).bindTooltip('Your home');
-  L.marker(rider,{icon:L.divIcon({html:'<div style="font-size:28px">🛵</div>',className:'',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(RM);
+  L.marker(rider,{icon:L.divIcon({html:'<div style="font-size:28px"></div>',className:'',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(RM);
   RM.fitBounds([home,rider],{padding:[30,30]});
   var d=km(rider[0],rider[1],home[0],home[1]),mins=Math.max(2,Math.round(d/0.33));
   var ago=has?Math.round((Date.now()-new Date(o.rider_at).getTime())/60000):null;
-  $('reta').innerHTML=has?('🛵 Rider is about '+(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km')+' away · ~'+mins+' min · updated '+(ago<1?'just now':ago+' min ago')):'🛵 Rider has left the shop – live location will show shortly'}
+  $('reta').innerHTML=has?('Rider is about '+(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km')+' away · ~'+mins+' min · updated '+(ago<1?'just now':ago+' min ago')):'Rider has left the shop – live location will show shortly'}
 var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],WK=null;
 function bindWeekly(o){var b=$('wk');if(!b)return;
-  function draw(){b.hidden=false;b.innerHTML=WK&&WK.on?'✅ Weekly reminder ON – every '+DAYS[WK.weekday]+' (tap to stop)':'🔁 Get this same order every week';}
+  function draw(){b.hidden=false;b.innerHTML=WK&&WK.on?'Weekly reminder ON – every '+DAYS[WK.weekday]+' (tap to stop)':'Get this same order every week';}
   if(WK)draw();else rpc('weekly_status',{p_code:code,p_token:token},function(w){WK=w||{on:false};draw()});
   b.onclick=function(e){e.preventDefault();b.innerHTML='Saving…';rpc('weekly_set',{p_code:code,p_token:token,p_on:!(WK&&WK.on)},function(r){if(r){WK={on:r.weekly,weekday:r.weekday}}draw()})}}
 function cancelBtn(o){if(o.ready||(o.status!=='new'&&o.status!=='confirmed'))return '';
@@ -171,7 +171,7 @@ function bindCancel(o){var c=$('cxl');if(!c)return;c.onclick=function(e){e.preve
 function track(o){
   var st=o.status,lv=st==='delivered'?4:st==='out_for_delivery'?3:o.ready?2:st==='confirmed'?1:0;
   var steps=['Payment received','Order confirmed','Item ready – will be delivered soon','Out for delivery','Delivered'];
-  var h='<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
+  var h='<div class="ok" style="width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#0f7a3d;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
   for(var i=0;i<5;i++)h+='<div class="'+(i<=lv?'on':'')+'">'+steps[i]+'</div>';
   h+='</div>'+(st==='out_for_delivery'?'<div id="rmap" style="height:220px;border-radius:14px;margin-top:12px;background:#eef4ef"></div><div id="reta" class="note" style="margin-top:6px;font-weight:700;color:#0f7a3d"></div>':'')+(cancelBtn(o))+'<a href="#" id="wk" class="btn" style="display:block;margin-top:14px;border:2px solid #0f7a3d;color:#0f7a3d;background:#fff" hidden></a>'+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
   show(h);
@@ -181,7 +181,7 @@ function track(o){
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
   if(o.status==='cancelled'){var late=/Payment not received/.test(o.cancel_reason||'');var rf=o.paid?(+o.amount-(+o.cancel_fee||0)):0;
-    show('<div class="ok">'+(late?'⌛':'❌')+'</div><div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 6 minutes</b>':'')+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ✅':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
+    show('<div class="ok">'+(late?'⌛':'')+'</div><div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 6 minutes</b>':'')+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
   if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
   if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
@@ -200,7 +200,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+6*60000;
-  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';load();return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='⏱ Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
+  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';load();return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
   var KEY='tcm_try_'+o.code;
   function tried(){var t=0;try{t=+localStorage.getItem(KEY)||0}catch(e){}return t}
   function waitView(){$('pay').hidden=true;$('wait').hidden=false;var left=180000-(Date.now()-tried());$('retry').hidden=left>0;if(left>0)setTimeout(function(){$('retry').hidden=false},left)}
