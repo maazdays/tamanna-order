@@ -136,7 +136,7 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
   <h1>TCM Fresh</h1>
   <p class="sub" style="margin-top:-4px;font-weight:600">Tamanna Chicken &amp; Mutton Center</p>
   <p class="sub">Fresh chicken, cut daily. Delivered same day in Bhoganahalli.</p>
-  <div class="rules"><span>Minimum order 1 kg</span><span>Same-day slots</span><span>Online payment only</span><span>🎁 Every 6 orders: 500g curry cut FREE</span></div>
+  <div class="rules"><span>Minimum order 1 kg</span><span>Same-day slots</span><span>Online payment only</span><span>🎁 6 orders: 500g curry cut FREE (once)</span><span>🥚 Then 1 egg FREE every 2 orders</span></div>
 </div></header>
 
 <main>
@@ -514,7 +514,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id], " kg").concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
     });
     var slot = slotText();
-    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
+    return ["\uD83D\uDED2 *New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• 🥚 FREE 1 egg (loyalty reward)' : '• 🎁 FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "\uD83D\uDC64 ".concat($('nm').value.trim()), "\uD83D\uDCDE ".concat($('ph').value.trim()), "\uD83C\uDFE2 ".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "\uD83D\uDCCD ".concat($('ad').value.trim()), "\uD83D\uDDFA\uFE0F https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (\u2705 inside delivery zone, near ").concat(st.near, ")"), "\u23F0 Slot: ".concat(slot), "\uD83D\uDCB3 Payment: Online UPI"]).join('\n');
   };
   var showDone = function showDone(code, free, d) {
     store('tm_ph', $('ph').value);
@@ -538,9 +538,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.';
     }
-    $('dfree').textContent = !d ? '⚠️ Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? '🎉 Your FREE 500g Chicken Curry Cut is added to this order!' : '';
+    $('dfree').textContent = !d ? '⚠️ Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? '🎉 Your FREE egg is added to this order!' : '🎉 Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
-    $('dloyal').textContent = d ? '🎁 Loyalty: ' + d.stamps + '/6 delivered orders — every 6th gets 500g curry cut free (1 order counted per day).' : '';
+    $('dloyal').textContent = d ? '🎁 Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
     $('done').hidden = false;
     window.scrollTo(0, 0);
   };
@@ -563,19 +563,20 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       }
       if (d.rewards > 0) {
         box.className = 'loyal on win';
-        box.textContent = '🎉 You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
+        box.textContent = d.reward === 'egg' ? '🎉 You have a FREE egg! It will be added to this order.' : '🎉 You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
         return;
       }
+      var T = d.target || 6;
       var dots = '';
-      for (var i = 0; i < 6; i++) dots += i < d.stamps ? '●' : '○';
+      for (var i = 0; i < T; i++) dots += i < d.stamps ? '●' : '○';
       box.className = 'loyal on';
       box.innerHTML = '';
-      box.append('🎁 ' + d.stamps + '/6 orders', function () {
+      box.append((T === 2 ? '🥚 ' : '🎁 ') + d.stamps + '/' + T + ' orders', function () {
         var sp = document.createElement('span');
         sp.className = 'dots';
         sp.textContent = dots;
         return sp;
-      }(), ' — ' + (6 - d.stamps) + ' more for 500g curry cut FREE');
+      }(), ' — ' + (T - d.stamps) + ' more for ' + (T === 2 ? '1 egg FREE' : '500g curry cut FREE'));
     });
   };
   var SHOP = '919845860268';
@@ -800,7 +801,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         showDone(code, false, null);
         return;
       }
-      showDone(d.code, d.free_item, d);
+      showDone(d.code, d.free_item ? d.free_type || '500g' : false, d);
     });
   });
   $('dnew').addEventListener('click', function () {

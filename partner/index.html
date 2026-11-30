@@ -90,7 +90,7 @@ const dayTag=o=>o.delivery_date===istToday()?'Today':'Tomorrow';
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
 const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way 🛵\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
 const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code} 📍 Please come to the gate / share the way. — ${S.me.name}`;
-const msgDone=o=>`Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! Every 6th order gets 500g curry cut FREE 🎁`;
+const msgDone=o=>`Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! 🎁 Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
@@ -163,8 +163,8 @@ function card(o,n,tot){
     <div class="h"><span>${n?`<span class="stop">Stop ${n}/${tot}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
     <div class="muted">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
     <div>${timeTag(o)}</div>
-    <div>${o.ready?'<span class="tag paid">✅ PACKED – pick up</span>':'<span class="tag unpaid">⏳ Being cut</span>'}${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?'<span class="tag free">🎁 +500g FREE curry cut</span>':''}</div>
-    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?'<li>🎁 Chicken Curry Cut – <b>0.5 kg FREE</b></li>':''}</ul>
+    <div>${o.ready?'<span class="tag paid">✅ Item ready – pick up</span>':'<span class="tag unpaid">⏳ Being prepared</span>'}${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?(o.free_type==='egg'?'<span class="tag free">🥚 +1 egg FREE</span>':'<span class="tag free">🎁 +500g FREE curry cut</span>'):''}</div>
+    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?(o.free_type==='egg'?'<li>🥚 <b>1 egg FREE</b></li>':'<li>🎁 Chicken Curry Cut – <b>0.5 kg FREE</b></li>'):''}</ul>
     <div class="addr"><b>${esc(o.name)}</b><br>${esc(o.apartment)}, ${esc(o.flat)}<br>${esc(o.address)}</div>
     ${o.paid?'':'<div class="warn">⚠️ Not paid yet. Call the shop before handing over.</div>'}
     <div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">📞 Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">🧭 Navigate</a></div>

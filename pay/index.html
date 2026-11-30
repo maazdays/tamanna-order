@@ -148,10 +148,10 @@ function cancelBtn(o){if(o.ready||(o.status!=='new'&&o.status!=='confirmed'))ret
   return '<a href="#" id="cxl" style="display:block;margin-top:14px;color:#b3261e;font-weight:700;font-size:14px">Cancel this order'+(fee?' (₹19 charge – refund ₹'+(+o.amount-fee)+', free 500g offer will be lost)':'')+'</a>'}
 function bindCancel(o){var c=$('cxl');if(!c)return;c.onclick=function(e){e.preventDefault();
   if(c.getAttribute('data-sure')!=='1'){c.setAttribute('data-sure','1');c.innerHTML='Tap again to confirm cancel';return}
-  c.innerHTML='Cancelling…';rpc('cancel_order',{p_code:code,p_token:token},function(r){if(!r){c.innerHTML='Could not cancel – the chicken may already be cut. Please call us.';return}load()})}}
+  c.innerHTML='Cancelling…';rpc('cancel_order',{p_code:code,p_token:token},function(r){if(!r){c.innerHTML='Could not cancel – your item may already be ready. Please call us.';return}load()})}}
 function track(o){
   var st=o.status,lv=st==='delivered'?4:st==='out_for_delivery'?3:o.ready?2:st==='confirmed'?1:0;
-  var steps=['Payment received','Order confirmed','Chicken cut & packed','Out for delivery','Delivered'];
+  var steps=['Payment received','Order confirmed','Item ready – will be delivered soon','Out for delivery','Delivered'];
   var h='<div class="ok">✅</div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
   for(var i=0;i<5;i++)h+='<div class="'+(i<=lv?'on':'')+'">'+steps[i]+'</div>';
   h+='</div>'+(cancelBtn(o))+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';

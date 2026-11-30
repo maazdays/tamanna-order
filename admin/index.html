@@ -129,7 +129,7 @@ function checkRing(){
   const p=(S.orders||[]).filter(o=>o.paid&&o.status==='new').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   if(!p.length||(S.role!=='owner'&&S.role!=='staff')){box.hidden=true;clearInterval(ringT);ringT=null;return}
   const o=p[0];
-  const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?'<li>🎁 FREE 500g Curry Cut</li>':'');
+  const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)} kg${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?(o.free_type==='egg'?'<li>🥚 FREE 1 egg</li>':'<li>🎁 FREE 500g Curry Cut</li>'):'');
   box.innerHTML=`<div class="ringc"><h2>💰 New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
   <ul>${items}</ul>${proof(o)}<div class="meta">👤 ${esc(o.name)} · 📞 ${esc(o.phone)}<br>⏰ ${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>📍 ${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
   <button class="go" id="ringok" type="button">✅ Confirm order</button>
@@ -262,12 +262,12 @@ async function patch(o,fields){const {error}=await sb.from('orders').update(fiel
 /* ---------- WhatsApp one-tap messages ---------- */
 function partnerOf(o){return S.staff.find(s=>s.user_id===o.partner_id)}
 function waText(o,kind){
-  const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?'\n• 🎁 FREE 500g Chicken Curry Cut':'');
+  const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg} kg${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?(o.free_type==='egg'?'\n• 🥚 FREE 1 egg':'\n• 🎁 FREE 500g Chicken Curry Cut'):'');
   const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed ✅\n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received ✅ Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery 🛵${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
-  if(kind==='delivered')return `Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! Every 6th order gets 500g curry cut FREE 🎁`;
+  if(kind==='delivered')return `Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! 🎁 Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
   if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled${o.cancel_reason?' because the payment was not received in time':''}.${o.paid?' Your money ₹'+(Number(o.amount)-Number(o.cancel_fee||0))+(o.cancel_fee?' (after ₹'+o.cancel_fee+' cancellation charge)':'')+' will be refunded to your UPI.':''} For help, call ${S.settings.shop_phone||'99458 94378'}.`;
   return '';
 }
@@ -288,7 +288,7 @@ function ticket(o){
   let act='';
   if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
   if(o.status==='confirmed')act=`<label>Delivery partner (optional)</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
-    ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">✅ CHICKEN READY · cannot cancel</div>':`<button class="btn" style="width:100%;margin:6px 0;background:#b36b00" data-act="ready" data-id="${o.id}">🔪 Chicken cut &amp; ready</button>`}
+    ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">✅ ITEM READY · will be delivered soon · cannot cancel</div>':`<button class="btn" style="width:100%;margin:6px 0;background:#b36b00" data-act="ready" data-id="${o.id}">✅ Item ready</button>`}
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">WhatsApp: confirmed + pay</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
@@ -296,7 +296,7 @@ function ticket(o){
   const cancel=(['new','confirmed'].includes(o.status)&&!o.ready)?(o.paid?`<div class="row"><button class="btn red" data-act="cancelfee" data-id="${o.id}">Cancel – customer asked (₹19 fee)</button><button class="btn red" style="opacity:.85" data-act="cancel" data-id="${o.id}">Cancel – shop issue (full refund)</button></div>`:`<button class="btn red" data-act="cancel" data-id="${o.id}">Cancel</button>`):'';
   return `<div class="tk ${o.status==='new'&&(o.paid||o.amount==null)?'fresh':''}" ${o.status==='new'&&!o.paid&&o.amount!=null?'style="opacity:.6"':''}>${o.status==='new'&&!o.paid&&o.amount!=null?'<div class="muted" style="font-weight:700">⏳ Waiting for customer payment</div>':''}
     <div class="h"><span class="code">${esc(o.code)}</span><span class="muted">${time(o.created_at)}</span></div>
-    <div>${o.free_item?'<span class="tag free">🎁 FREE 500g</span>':''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">✅ READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
+    <div>${o.free_item?(o.free_type==='egg'?'<span class="tag free">🥚 FREE 1 egg</span>':'<span class="tag free">🎁 FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">✅ READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)} kg</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
     <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
