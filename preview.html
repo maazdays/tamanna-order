@@ -139,6 +139,7 @@ input:focus,textarea:focus,button:focus{outline:3px solid #7fd0a0;outline-offset
 </div></header>
 
 <main>
+<a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#fff7d6;border:2px solid #f2c94c;border-radius:14px;padding:14px;color:#5a4500;text-decoration:none;font-weight:700"></a>
 <section>
   <h2 class="s"><b>1</b>Choose your items</h2>
   <p class="hint">Pick quantity in 0.5 kg steps. Total must be at least 1 kg.</p>
@@ -508,6 +509,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     $('dcode').textContent = code;
     if (d && d.amount && d.pay_token) {
       var a = +d.amount;
+      store('tcm_last', JSON.stringify({
+        c: code,
+        t: d.pay_token,
+        at: Date.now()
+      }));
       $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
       $('dpay').textContent = 'Pay ₹' + (a % 1 ? a.toFixed(2) : a) + ' now';
       $('dpay').hidden = false;
@@ -806,6 +812,28 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   checkLoyal();
   renderSlots();
   update();
+  (function () {
+    var L = null;
+    try {
+      L = JSON.parse(load('tcm_last') || 'null');
+    } catch (_) {}
+    if (!L || !L.c || Date.now() - L.at > 6 * 36e5) return;
+    rpc('order_payment', {
+      p_code: L.c,
+      p_token: L.t
+    }, function (e, o) {
+      if (e || !o || o.status === 'cancelled') return;
+      var r = $('resume');
+      r.href = 'pay/?o=' + encodeURIComponent(L.c) + '&t=' + L.t;
+      if (!o.paid && o.amount) {
+        r.textContent = '⏳ Your order ' + L.c + ' (₹' + +o.amount + ') is waiting for payment — tap to pay now';
+        r.hidden = false;
+      } else if (o.paid && o.status !== 'delivered') {
+        r.textContent = '✅ Order ' + L.c + ' is paid — tap to track it';
+        r.hidden = false;
+      }
+    });
+  })();
   rpc('today_prices', {}, function (e, d) {
     if (!e && d) {
       st.rates = d;
