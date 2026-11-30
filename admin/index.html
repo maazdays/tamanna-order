@@ -108,6 +108,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #bfe6cb;border-color:#
 .tabs{background:#fff;padding:8px max(3vw,12px);gap:6px;border-bottom:1px solid #e6eae2;position:sticky;top:58px;z-index:19}
 .tabs button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:#4a5a50;background:#f3f5ee}
 .tabs button[aria-selected=true]{background:#0f7a3d;color:#fff}
+.tabs button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}th,td{white-space:nowrap}}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 main{max-width:1280px;margin:0 auto}
 .col{background:#eef2ea;border-radius:18px;padding:10px}
 .col h3{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#4a5a50;padding:4px 4px 8px}
@@ -139,6 +141,7 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
   .card{padding:14px}
   .ringc{padding:16px}.ringc .big{font-size:28px}
 }
+.toast{left:12px!important;right:12px;margin:0 auto;transform:none!important;width:fit-content;max-width:calc(100% - 24px);text-align:center;border-radius:14px!important;line-height:1.35}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
@@ -396,7 +399,7 @@ function ticket(o){
     <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
     <div>${timeTag(o)}</div>${o.paid?proof(o):''}
     <div class="meta">${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
-    <div class="meta"><a target="_blank" rel="noopener" href="${maps}">Map (near ${esc(o.near)})</a>${p?` · ${esc(p.name)}`:''}</div>
+    <div class="meta"><a target="_blank" rel="noopener" href="${maps}">${o.near?'Map (near '+esc(o.near)+')':'Open map'}</a>${p?` · ${esc(p.name)}`:''}</div>
     ${act}<div class="row">${cancel}</div></div>`;
 }
 function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code===o.code);if(!p)return o.paid?'<div class="proof">Marked paid by hand</div>':'';
@@ -410,7 +413,7 @@ function daySummary(){const t=istToday();const xs=S.orders.filter(o=>(o.created_
   const rev=paidToday.reduce((a,o)=>a+Number(o.amount||0),0),kg=today.reduce((a,o)=>a+Number(o.total_kg||0),0);
   const left=today.filter(o=>o.status!=='delivered').length,ref=S.orders.filter(o=>o.refund_status==='pending').length;
   return `<div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between"><div><div class="muted">Today's orders</div><b style="font-size:20px">${today.length}</b></div><div><div class="muted">Paid today</div><b style="font-size:20px">₹${Math.round(rev)}</b></div><div><div class="muted">Kg</div><b style="font-size:20px">${kg}</b></div><div><div class="muted">Left to deliver</div><b style="font-size:20px">${left}</b></div><div><div class="muted">Refund pending</div><b style="font-size:20px;color:${ref?'#d93025':'inherit'}">${ref}</b></div></div>`}
-function skey(o){return String(o.slot||'').replace(/^.*\)\s*/,'')}
+function skey(o){return String(o.slot||'').replace(/^.*\)\s*/,'').replace(/^(Today|Tomorrow)\s+/,'')}
 function prepView(){
   const xs=S.orders.filter(o=>(o.status==='confirmed'||(o.status==='new'&&(o.paid||o.amount==null)))&&!o.ready);
   const g={};xs.forEach(o=>{const k=o.delivery_date+'|'+skey(o);(g[k]=g[k]||[]).push(o)});

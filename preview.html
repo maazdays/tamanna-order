@@ -204,6 +204,10 @@ h2.s b{display:none}
   .foot,.err{grid-column:1/-1}
 }
 @media (min-width:1300px){#items,#addons{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.slots .chip[aria-pressed=true]{background:#0f7a3d;border-color:#0f7a3d;color:#fff}
+.saved>div{flex:1;min-width:0;overflow-wrap:anywhere}.saved .chg{flex-shrink:0}
+.bar.empty{display:none}
+.codpill{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fdecea;color:#b3261e;font-weight:800;font-size:12px;letter-spacing:.3px;text-align:center}
 </style>
 </head>
 <body>
@@ -304,7 +308,8 @@ h2.s b{display:none}
   <div class="code" id="dcode"></div>
   <p id="dfree"></p>
   <a class="payb" id="dpay" href="#" hidden></a>
-  <p id="dpaytxt">We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.</p>
+  <div class="codpill">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
+  <p id="dpaytxt">We will confirm your order and send the exact total and payment link on WhatsApp.</p>
   <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">Get order updates on WhatsApp</a>
   <p class="dsmall">Tap the green button and press Send in WhatsApp so we can message you updates.</p>
   <p class="dsmall" id="dloyal"></p>
@@ -535,7 +540,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     var off = bulkOff();
     var sub = rs0;
-    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="r"><span>Payment</span><b>Online only · COD not available</b></div>' + '<div class="joke">' + JOKES[st.jk] + '</div>';
+    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
   };
   var drawSpecial = function drawSpecial() {
     var sp = $('special');
@@ -837,6 +842,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     m.classList.toggle('ok', t >= 1);
     $('mtxt').textContent = t >= 1 ? t + ' kg selected ' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
+    st.need = need;
     if (st.closed && st.day === 0) need.unshift('choose Tomorrow (today is fully booked)');
     if (st.zone !== 'in') need.push('delivery location');
     if (t < 1) need.push('minimum 1 kg');
@@ -908,14 +914,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
       $('dpay').textContent = 'Pay ₹' + (a % 1 ? a.toFixed(2) : a) + ' now';
       $('dpay').hidden = false;
-      $('dpaytxt').textContent = 'Pay within 6 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in. Online payment only, no COD.';
+      $('dpaytxt').textContent = 'Pay within 6 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in.';
     } else {
       $('dpay').hidden = true;
-      $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp. Online payment only, no COD.';
+      $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp.';
     }
     $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? 'Your FREE egg is added to this order!' : 'Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
-    $('dloyal').textContent = d ? 'Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
+    $('dloyal').textContent = d && d.stamps != null ? 'Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
     $('done').hidden = false;
     window.scrollTo(0, 0);
   };
@@ -1118,7 +1124,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     st.zone = 'in';
     st.near = pending.near;
     store('tm_loc', JSON.stringify(st.pt));
-    $('dto').textContent = 'near ' + st.near + ', Bhoganahalli zone';
+    $('dto').textContent = st.near === 'Bhoganahalli' ? 'Bhoganahalli zone' : 'near ' + st.near + ', Bhoganahalli zone';
     $('locsheet').hidden = true;
     document.body.style.overflow = '';
     update();
@@ -1386,7 +1392,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         openSheet();
         return;
       }
-      $('err').textContent = 'Please complete: ' + $('sum').textContent.replace(/^[\d.]+ kg/, '').replace('Add: ', '');
+      $('err').textContent = 'Please add: ' + (st.need || []).join(', ');
       return;
     }
     if (busy) return;
@@ -1486,7 +1492,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         st.pt = p;
         st.zone = 'in';
         st.near = nearest(p[0], p[1]);
-        $('dto').textContent = 'near ' + st.near + ', Bhoganahalli zone';
+        $('dto').textContent = st.near === 'Bhoganahalli' ? 'Bhoganahalli zone' : 'near ' + st.near + ', Bhoganahalli zone';
       }
     } catch (_) {}
   }

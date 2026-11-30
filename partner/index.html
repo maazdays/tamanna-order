@@ -73,6 +73,7 @@ ul{margin:8px 0;padding-left:18px}
 .pin-o{background:#0f7a3d;color:#fff;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:900;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .pin-me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 @media (min-width:900px){#map{height:100vh;right:440px}.sheet{top:0;left:auto;width:440px;border-radius:0;padding-top:70px}.recenter{top:auto;bottom:16px;right:456px}.mtop{right:0}}
+.toast{left:12px!important;right:12px;margin:0 auto;transform:none!important;width:fit-content;max-width:calc(100% - 24px);text-align:center;border-radius:14px!important;line-height:1.35}
 </style>
 </head>
 <body>
@@ -108,7 +109,7 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(_)
   [0,0.3,0.6].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=988;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.25);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.26)})}
 const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
 const dayTag=o=>o.delivery_date===istToday()?'Today':'Tomorrow';
-const skey=o=>String(o.slot||'').replace(/^.*\)\s*/,'');
+const skey=o=>String(o.slot||'').replace(/^.*\)\s*/,'').replace(/^(Today|Tomorrow)\s+/,'');
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
 const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way.\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
 const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code}. Please come to the gate. — ${S.me.name}`;
@@ -119,7 +120,7 @@ function dur(ms){const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(
 function timeTag(o){const t=slotTimes(o);if(!t)return '';const now=Date.now();if(now>t.end)return `<span class="tt late">Late by ${dur(now-t.end)}</span>`;if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">${dur(t.end-now)} left</span>`;return `<span class="tt soon">Starts in ${dur(t.start-now)}</span>`}
 function km(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function routeGroups(list){const g={};list.forEach(o=>{const k=o.delivery_date+'|'+skey(o);(g[k]=g[k]||[]).push(o)});
-  return Object.keys(g).map(k=>{let left=g[k].slice(),cur=SHOP,seq=[],dist=0;while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=km(cur,[o.lat,o.lng]);if(d<bd){bd=d;bi=i}});dist+=bd;cur=[left[bi].lat,left[bi].lng];seq.push(left.splice(bi,1)[0])}
+  return Object.keys(g).map(k=>{let left=g[k].slice(),cur=SHOP,seq=[],dist=0;while(left.length){let bi=0,bd=1e9;left.forEach((o,i)=>{const d=o.lat==null?9999:km(cur,[o.lat,o.lng]);if(d<bd){bd=d;bi=i}});if(bd<9999){dist+=bd;cur=[left[bi].lat,left[bi].lng]}seq.push(left.splice(bi,1)[0])}
     const t=slotTimes(seq[0]);return {seq,dist,start:t?t.start:0}}).sort((a,b)=>a.start-b.start)}
 function routeLink(seq){const pts=seq.map(o=>o.lat+','+o.lng);const dest=pts.pop();return 'https://www.google.com/maps/dir/?api=1&origin='+(S.pos||SHOP).join(',')+'&destination='+dest+(pts.length?'&waypoints='+encodeURIComponent(pts.join('|')):'')+'&travelmode=driving'}
 try{if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
@@ -131,13 +132,13 @@ L.marker(SHOP,{icon:L.divIcon({html:'<div class="pin-s">S</div>',className:'',ic
 let meMk=null,layer=L.layerGroup().addTo(map),fitted=false;
 function drawMap(){layer.clearLayers();const pts=[SHOP];
   const groups=routeGroups(S.orders);let n=0;
-  groups.forEach(g=>{const line=[S.pos||SHOP];g.seq.forEach(o=>{n++;line.push([o.lat,o.lng]);pts.push([o.lat,o.lng]);
+  groups.forEach(g=>{const line=[S.pos||SHOP];g.seq.forEach(o=>{n++;if(o.lat==null||o.lng==null)return;line.push([o.lat,o.lng]);pts.push([o.lat,o.lng]);
     L.marker([o.lat,o.lng],{icon:L.divIcon({html:'<div class="pin-o">'+n+'</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(layer).bindTooltip(o.code+' · '+o.name)});
     L.polyline(line,{color:'#0f7a3d',weight:4,opacity:.8,dashArray:'6 8'}).addTo(layer)});
   if(S.pos)pts.push(S.pos);
   if(!fitted&&pts.length>1){map.fitBounds(pts,{padding:[40,40]});fitted=true}}
 function setMe(p){S.pos=p;if(!meMk)meMk=L.marker(p,{icon:L.divIcon({html:'<div class="pin-me"></div>',className:'',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map);else meMk.setLatLng(p)}
-$('rc').onclick=()=>{const pts=[SHOP].concat(S.orders.map(o=>[o.lat,o.lng]));if(S.pos)pts.push(S.pos);if(pts.length>1)map.fitBounds(pts,{padding:[40,40]});else map.setView(S.pos||SHOP,16)};
+$('rc').onclick=()=>{const pts=[SHOP].concat(S.orders.filter(o=>o.lat!=null).map(o=>[o.lat,o.lng]));if(S.pos)pts.push(S.pos);if(pts.length>1)map.fitBounds(pts,{padding:[40,40]});else map.setView(S.pos||SHOP,16)};
 if(navigator.geolocation)navigator.geolocation.watchPosition(p=>setMe([p.coords.latitude,p.coords.longitude]),()=>{},{enableHighAccuracy:true,maximumAge:15000});
 
 /* ---------- login ---------- */
