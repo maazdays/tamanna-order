@@ -50,10 +50,38 @@ ul{margin:8px 0;padding-left:20px}
 .install{background:#e3f3e8;border:1px dashed #0f7a3d;border-radius:14px;padding:12px;font-size:14px;margin-bottom:14px}
 .tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
 .route{background:#0f7a3d;color:#fff;border-radius:14px;padding:12px 14px;margin:14px 0 10px}.route b{font-size:16px}.route a{display:block;margin-top:8px;background:#fff;color:#0f7a3d;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:11px}.stop{display:inline-block;background:#0f7a3d;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;margin-right:6px}
+
+/* ===== App design system (off-white + green, no emoji) ===== */
+body{background:#f3f5ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:#fff;color:#14201a;border-bottom:1px solid #e6eae2;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.top h1{font:900 20px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f7a3d;letter-spacing:-.4px}
+.top button{background:#fff;color:#0f7a3d;border:1px solid #cfe3d4;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.top button.on{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
+.top .who{color:#6b7a70}
+h2{font:800 19px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.2px}
+.card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,32,26,.06),0 6px 18px rgba(20,32,26,.05)}
+input,select,textarea{background:#f6f8f4;border:1px solid #e3e8e0;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #bfe6cb;border-color:#0f7a3d;background:#fff}
+.btn{border-radius:12px;font-weight:800;letter-spacing:.1px}
+.btn.alt{border:1.5px solid #0f7a3d;background:#f3fbf5}
+.btn.wa{background:#0f7a3d}
+.tag{border-radius:999px;padding:2px 9px;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
+.proof{border-radius:12px}
+.toast{border-radius:999px;background:#14201a;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+main{max-width:560px}
+.card{padding:16px}
+.code{font-weight:900}
+.st{text-transform:uppercase;letter-spacing:.4px;font-size:11px}
+.route{background:#0f7a3d;border-radius:18px;box-shadow:0 8px 20px rgba(15,122,61,.25)}
+.route a{border-radius:12px}
+.addr{background:#f6f8f4}
+.install{background:#f3fbf5;border:1px solid #cfe3d4}
+.warn{border-radius:12px}
 </style>
 </head>
 <body>
-<div class="top"><h1>TCM Fresh Delivery</h1><button id="sound" type="button" hidden>🔕 Alerts off</button><button id="logout" type="button" hidden>Logout</button></div>
+<div class="top"><h1>TCM Fresh Delivery</h1><button id="sound" type="button" hidden>Alerts off</button><button id="logout" type="button" hidden>Logout</button></div>
 <main id="app"><div class="card">Loading…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -70,9 +98,9 @@ function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM
   return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
 function dur(ms){const m=Math.round(ms/6e4);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
 function timeTag(o){if(o.status==='delivered'||o.status==='cancelled')return '';const t=slotTimes(o);if(!t)return '';const now=Date.now();
-  if(now>t.end)return `<span class="tt late">🔴 LATE by ${dur(now-t.end)}</span>`;
-  if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">⏳ ${dur(t.end-now)} left in slot</span>`;
-  return `<span class="tt soon">🕒 Slot starts in ${dur(t.start-now)}</span>`}
+  if(now>t.end)return `<span class="tt late">LATE by ${dur(now-t.end)}</span>`;
+  if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">${dur(t.end-now)} left in slot</span>`;
+  return `<span class="tt soon">Slot starts in ${dur(t.start-now)}</span>`}
 
 const SHOP=[12.9262399,77.7008139];
 function km(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -88,9 +116,9 @@ function alertNew(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catc
 const istToday=()=>{const d=new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
 const dayTag=o=>o.delivery_date===istToday()?'Today':'Tomorrow';
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
-const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way 🛵\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
-const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code} 📍 Please come to the gate / share the way. — ${S.me.name}`;
-const msgDone=o=>`Your order ${o.code} has been delivered ✓\nThank you for ordering from TCM Fresh! 🎁 Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
+const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way \nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
+const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code} Please come to the gate / share the way. — ${S.me.name}`;
+const msgDone=o=>`Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
@@ -126,14 +154,14 @@ async function boot(){
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(location.hash)history.replaceState(null,'',location.pathname);boot()}});
 document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-document.getElementById('sound').onclick=e=>{S.alerts=!S.alerts;e.target.textContent=S.alerts?'🔔 Alerts on':'🔕 Alerts off';if(S.alerts)alertNew()};
+document.getElementById('sound').onclick=e=>{S.alerts=!S.alerts;e.target.textContent=S.alerts?'Alerts on':'Alerts off';if(S.alerts)alertNew()};
 
 /* ---------- data ---------- */
 async function load(first){
   const {data,error}=await sb.from('orders').select('*').eq('partner_id',S.me.id).in('status',['confirmed','out_for_delivery']).order('delivery_date').order('slot');
   if(error){toast(error.message);return}
   const fresh=(data||[]).filter(o=>!S.seen.has(o.id));
-  if(!first&&fresh.length){alertNew();toast('🛵 New delivery: '+fresh[0].code)}
+  if(!first&&fresh.length){alertNew();toast('New delivery: '+fresh[0].code)}
   S.orders=data||[];S.orders.forEach(o=>S.seen.add(o.id));
   const {data:done}=await sb.from('orders').select('id,code,name,delivered_at').eq('partner_id',S.me.id).eq('status','delivered').gte('delivered_at',new Date(Date.now()-864e5).toISOString()).order('delivered_at',{ascending:false});
   S.done=done||[];
@@ -142,8 +170,8 @@ let ch=null,poll=null,gps=null;
 /* live location for customers' tracking page: sent every 75 seconds while a delivery is on the way */
 function sendGps(){const ids=S.orders.filter(o=>o.status==='out_for_delivery').map(o=>o.id);if(!ids.length||!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(async p=>{await sb.from('orders').update({rider_lat:p.coords.latitude,rider_lng:p.coords.longitude,rider_at:new Date().toISOString()}).in('id',ids);
-    const g=document.getElementById('gpsnote');if(g)g.textContent='📍 Live location shared with customers · '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})},
-    ()=>{const g=document.getElementById('gpsnote');if(g)g.textContent='⚠️ Turn on location so customers can track you'},{enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
+    const g=document.getElementById('gpsnote');if(g)g.textContent='Live location shared with customers · '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})},
+    ()=>{const g=document.getElementById('gpsnote');if(g)g.textContent='Turn on location so customers can track you'},{enableHighAccuracy:true,timeout:20000,maximumAge:30000})}
 function gpsLoop(){if(gps)return;sendGps();gps=setInterval(sendGps,75000)}
 function listen(){
   if(ch)sb.removeChannel(ch);
@@ -167,23 +195,23 @@ function card(o,n,tot){
   const out=o.status==='out_for_delivery';
   return `<div class="card" data-id="${o.id}">
     <div class="h"><span>${n?`<span class="stop">Stop ${n}/${tot}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="st ${out?'out':''}">${out?'On the way':'Ready to pick'}</span></div>
-    <div class="muted">⏰ ${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
+    <div class="muted">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</div>
     <div>${timeTag(o)}</div>
-    <div>${o.ready?'<span class="tag paid">✅ Item ready – pick up</span>':'<span class="tag unpaid">⏳ Being prepared</span>'}${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?(o.free_type==='egg'?'<span class="tag free">🥚 +1 egg FREE</span>':'<span class="tag free">🎁 +500g FREE curry cut</span>'):''}</div>
-    ${o.note?`<div class="warn" style="background:#fff7d6;color:#5a4500">📝 ${esc(o.note)}</div>`:''}
-    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?(o.free_type==='egg'?'<li>🥚 <b>1 egg FREE</b></li>':'<li>🎁 Chicken Curry Cut – <b>0.5 kg FREE</b></li>'):''}</ul>
+    <div>${o.ready?'<span class="tag paid">Item ready – pick up</span>':'<span class="tag unpaid">Being prepared</span>'}${o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'}${o.free_item?(o.free_type==='egg'?'<span class="tag free">+1 egg FREE</span>':'<span class="tag free">+500g FREE curry cut</span>'):''}</div>
+    ${o.note?`<div class="warn" style="background:#fff7d6;color:#5a4500">Note: ${esc(o.note)}</div>`:''}
+    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}${o.free_item?(o.free_type==='egg'?'<li><b>1 egg FREE</b></li>':'<li>Chicken Curry Cut – <b>0.5 kg FREE</b></li>'):''}</ul>
     <div class="addr"><b>${esc(o.name)}</b><br>${esc(o.apartment)}, ${esc(o.flat)}<br>${esc(o.address)}</div>
-    ${o.paid?'':'<div class="warn">⚠️ Not paid yet. Call the shop before handing over.</div>'}
-    <div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">📞 Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">🧭 Navigate</a></div>
-    ${out?`<a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">📍 Reached — tell customer</a>
-      <label class="btn big" style="display:block">📷 Take photo &amp; mark delivered<input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label>`
-    :`<button class="btn big" data-start="${o.id}">🛵 Start delivery</button>`}
+    ${o.paid?'':'<div class="warn">Not paid yet. Call the shop before handing over.</div>'}
+    <div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div>
+    ${out?`<a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">Reached — tell customer</a>
+      <label class="btn big" style="display:block">Photo Take photo &amp; mark delivered<input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label>`
+    :`<button class="btn big" data-start="${o.id}">Start delivery</button>`}
   </div>`;
 }
 function render(){
-  app.innerHTML=`${window.matchMedia('(display-mode: standalone)').matches?'':'<div class="install">📲 Tip: open your browser menu and tap <b>Add to Home screen</b> to use this like an app.</div>'}
-  <div class="muted" id="gpsnote" style="margin-bottom:6px;font-weight:600"></div><div class="muted" style="margin-bottom:10px">Hi ${esc(S.me.name)} 👋 Tap <b>🔕 Alerts off</b> once so new deliveries ring.</div>
-  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>⏰ ${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">🗺️ Open full route in Google Maps</a>${g.seq.some(o=>o.status==='confirmed')?`<button class="btn big" style="width:100%;margin-top:8px;background:#fff;color:#0f7a3d" data-startall="${g.seq.filter(o=>o.status==='confirmed').map(o=>o.id).join(',')}">🛵 Start all ${g.seq.filter(o=>o.status==='confirmed').length} deliveries</button>`:''}</div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
+  app.innerHTML=`${window.matchMedia('(display-mode: standalone)').matches?'':'<div class="install">Tip: open your browser menu and tap <b>Add to Home screen</b> to use this like an app.</div>'}
+  <div class="muted" id="gpsnote" style="margin-bottom:6px;font-weight:600"></div><div class="muted" style="margin-bottom:10px">Hi ${esc(S.me.name)} Tap <b>Alerts off</b> once so new deliveries ring.</div>
+  ${S.orders.length?routeGroups(S.orders).map(g=>`<div class="route"><b>${esc(g.seq[0].slot)}</b> · ${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km<br>${timeTag(g.seq[0])}<a target="_blank" rel="noopener" href="${routeLink(g.seq)}">Open full route in Google Maps</a>${g.seq.some(o=>o.status==='confirmed')?`<button class="btn big" style="width:100%;margin-top:8px;background:#fff;color:#0f7a3d" data-startall="${g.seq.filter(o=>o.status==='confirmed').map(o=>o.id).join(',')}">Start all ${g.seq.filter(o=>o.status==='confirmed').length} deliveries</button>`:''}</div>`+g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')).join(''):'<div class="card empty">No deliveries assigned right now.<br>New ones will appear here automatically.</div>'}
   <h3>Delivered in last 24 hours (${S.done.length})</h3>
   ${S.done.map(o=>`<div class="card" style="padding:12px"><b>${esc(o.code)}</b> · ${esc(o.name)} · <span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}`;
 }
@@ -195,7 +223,7 @@ app.addEventListener('click',async e=>{
     const {error}=await sb.from('orders').update({status:'out_for_delivery'}).in('id',ids);
     if(error){sa.disabled=false;return toast(error.message)}
     await load(true);render();sendGps();
-    const box=document.createElement('div');box.className='card';box.innerHTML='<b>✅ Started '+os.length+' deliveries.</b><p class="muted">Tap each to send the "on the way" WhatsApp:</p>'+os.map(o=>`<a class="btn wa" style="display:block;margin-top:6px" target="_blank" rel="noopener" href="${wa(o,msgOut(o))}">📲 ${esc(o.name)} (${esc(o.code)})</a>`).join('');
+    const box=document.createElement('div');box.className='card';box.innerHTML='<b>Started '+os.length+' deliveries.</b><p class="muted">Tap each to send the "on the way" WhatsApp:</p>'+os.map(o=>`<a class="btn wa" style="display:block;margin-top:6px" target="_blank" rel="noopener" href="${wa(o,msgOut(o))}">${esc(o.name)} (${esc(o.code)})</a>`).join('');
     app.prepend(box);window.scrollTo(0,0);return}
   const b=e.target.closest('[data-start]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.start);if(!o)return;
@@ -216,9 +244,9 @@ app.addEventListener('change',async e=>{
     if(up.error)throw up.error;
     const {error}=await sb.from('orders').update({status:'delivered',photo_path:path}).eq('id',o.id);
     if(error)throw error;
-    toast('✓ Delivered — now send the WhatsApp message');
+    toast('Delivered — now send the WhatsApp message');
     S.busy=false;await load(true);render();
-    app.insertAdjacentHTML('afterbegin',`<div class="card"><h2>✓ ${esc(o.code)} delivered</h2><a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgDone(o))}">Send "Delivered" on WhatsApp</a></div>`);
+    app.insertAdjacentHTML('afterbegin',`<div class="card"><h2>${esc(o.code)} delivered</h2><a class="btn wa" target="_blank" rel="noopener" href="${wa(o,msgDone(o))}">Send "Delivered" on WhatsApp</a></div>`);
     window.scrollTo(0,0);
   }catch(err){S.busy=false;toast('Failed: '+(err.message||err)+' — try again')}
 });
