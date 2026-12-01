@@ -373,6 +373,28 @@ section.combos h2.s .bdg{background:var(--yellow);color:#1B3A0E;font-size:11px;f
 .cmb button{margin-top:auto;min-height:38px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:700 13px Poppins,sans-serif;cursor:pointer}
 .cmb button.done{background:var(--card-soft);color:var(--brand-deep)}
 .cmbs.clp .cmb:nth-child(n+5){display:none}
+
+/* ===== sticky category tabs + category page ===== */
+.cats{position:-webkit-sticky;position:sticky;top:var(--dbh,120px);z-index:19;background:var(--bg);margin:0 -12px;padding:10px 12px 8px;box-shadow:0 6px 8px -8px rgba(30,107,18,.25)}
+.cats button[data-cat=sec-combo]{background:#FFF6CC;border-color:var(--yellow);color:#1B3A0E}
+.cats button[data-cat=sec-combo][aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#1B3A0E}
+.tabhide{display:none!important}
+body.searching .tabhide{display:block!important}
+.catpg{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:55;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:110px}
+.catpg[hidden]{display:none}
+.cphead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:var(--hdr);color:#fff;padding:12px 12px 14px;border-radius:0 0 20px 20px}
+.cphead button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.cphead b{font:700 18px Poppins,sans-serif}.cphead span{font-size:12px;opacity:.85;display:block;font-weight:500}
+.cpbody{max-width:1100px;margin:0 auto;padding:14px 12px}
+.cpbody #cpslot>div{display:grid}
+.cpbody h4{font:700 16px Poppins,sans-serif;margin:22px 0 10px;color:var(--ink)}
+.cpmore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.cpmore{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cpt{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.cpt img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--card-soft)}
+.cpt b{display:block;font-size:14px}.cpt span{font-size:12px;color:var(--ink-muted)}
+.cpt.cmb-t{background:#FFF6CC;border-color:var(--yellow)}
+body.cpopen{overflow:hidden}
 </style>
 </head>
 <body>
@@ -722,7 +744,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         el.parentNode.insertBefore(vb, el.nextSibling);
       }
       vb.hidden = xs.length <= 3;
-      vb.textContent = el.classList.contains('clp') ? 'View all ' + xs.length + ' items ›' : 'Show less';
+      vb.textContent = 'View all ' + xs.length + ' items ›';
     });
     ITEMS.forEach(function (it) {
       if (it.opts && !st.o[it.id]) st.o[it.id] = it.opts[0];
@@ -1176,6 +1198,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return A && B && okToAdd(A) && okToAdd(B) && st.rates[a] && st.rates[b];
     });
     $('sec-combo').hidden = !xs.length;
+    {
+      var pb = document.querySelector('[data-cat=sec-combo]');
+      if (pb) pb.hidden = !xs.length;
+    }
     $('cmbmore').hidden = xs.length <= 4;
     box.innerHTML = xs.map(function (_ref8) {
       var _ref9 = _slicedToArray(_ref8, 3),
@@ -1190,6 +1216,98 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var has = (st.q[a] || 0) > 0 && (st.q[b] || 0) > 0;
       return "<div class=\"cmb\"><div class=\"pics\" data-open=\"".concat(a, "\"><img src=\"").concat(imgOf(A), "\" alt=\"\" loading=\"lazy\"><span class=\"pl\">+</span><img src=\"").concat(imgOf(B), "\" alt=\"\" loading=\"lazy\"></div><b>").concat(t, "</b><div class=\"cq\">").concat(A.n.replace(/^Chicken /, ''), " 1 kg + ").concat(B.n.replace(/ \(.*\)$/, ''), "</div><div class=\"cp\">\u20B9").concat(pr, "</div><button type=\"button\" data-combo=\"").concat(a, "|").concat(b, "\" class=\"").concat(has ? 'done' : '', "\">").concat(has ? 'Added ✓' : 'Add combo', "</button></div>");
     }).join('');
+  };
+  var tabSec = function tabSec(h) {
+    var e = $(h);
+    return e ? e.closest('section') : null;
+  };
+  var showTab = function showTab(h, keepPos) {
+    CUR_TAB = h;
+    TABS.forEach(function (_ref0) {
+      var _ref1 = _slicedToArray(_ref0, 1),
+        k = _ref1[0];
+      var sec = tabSec(k);
+      if (sec) sec.classList.toggle('tabhide', k !== h);
+    });
+    document.querySelectorAll('[data-cat]').forEach(function (b) {
+      return b.setAttribute('aria-pressed', b.dataset.cat === h);
+    });
+    if (keepPos) return;
+    var cats = $('cats'),
+      dbh = $('dbar0') ? $('dbar0').offsetHeight : 0;
+    var sec = tabSec(h);
+    if (!sec) return;
+    var stuck = cats.getBoundingClientRect().top <= dbh + 2;
+    if (stuck) {
+      window.scrollTo(0, sec.getBoundingClientRect().top + window.pageYOffset - (dbh + cats.offsetHeight + 6));
+    }
+  };
+  var setDbh = function setDbh() {
+    var d = document.querySelector('.dbar');
+    if (d) {
+      d.id = d.id || 'dbar0';
+      document.documentElement.style.setProperty('--dbh', d.offsetHeight + 'px');
+    }
+  };
+  var catCount = function catCount(box) {
+    var el = $(box);
+    return el ? el.children.length : 0;
+  };
+  var openCat = function openCat(box) {
+    if (CP) restoreCat();
+    var el = $(box);
+    if (!el) return;
+    var t = TABS.find(function (x) {
+      return x[1] === box;
+    });
+    CPmark = document.createComment('cp');
+    el.parentNode.insertBefore(CPmark, el);
+    $('cpslot').appendChild(el);
+    el.classList.remove('clp');
+    CP = box;
+    $('cptitle').textContent = t ? t[2] : '';
+    $('cpsub').textContent = el.children.length + (box === 'cmbs' ? ' combos' : ' items');
+    $('cpmore').innerHTML = TABS.filter(function (x) {
+      return x[1] !== box && catCount(x[1]);
+    }).map(function (_ref10) {
+      var _ref11 = _slicedToArray(_ref10, 3),
+        k = _ref11[0],
+        b = _ref11[1],
+        n = _ref11[2];
+      var first = $(b).querySelector('img.pimg,.pics img');
+      return "<button type=\"button\" class=\"cpt".concat(b === 'cmbs' ? ' cmb-t' : '', "\" data-cp=\"").concat(b, "\"><img src=\"").concat(first ? first.getAttribute('src') : 'icon-192.png', "\" alt=\"\" onerror=\"this.src='icon-192.png'\"><div><b>").concat(n, "</b><span>").concat(catCount(b), " ").concat(b === 'cmbs' ? 'combos' : 'items', " \u203A</span></div></button>");
+    }).join('');
+    if ($('catpg').hidden) {
+      $('catpg').hidden = false;
+      document.body.classList.add('cpopen');
+      try {
+        history.pushState({
+          cp: 1
+        }, '');
+      } catch (_) {}
+    }
+    $('catpg').scrollTop = 0;
+  };
+  var restoreCat = function restoreCat() {
+    if (!CP) return;
+    var el = $(CP);
+    if (CPmark && CPmark.parentNode) {
+      CPmark.parentNode.insertBefore(el, CPmark);
+      CPmark.remove();
+    }
+    if (!el.dataset.open) el.classList.add('clp');
+    CP = null;
+  };
+  var closeCat = function closeCat(fromPop) {
+    if (!CP && $('catpg').hidden) return;
+    restoreCat();
+    $('catpg').hidden = true;
+    document.body.classList.remove('cpopen');
+    if (!fromPop) {
+      try {
+        if (history.state && history.state.cp) history.back();
+      } catch (_) {}
+    }
   };
   var toast2 = function toast2(m) {
     var t = document.getElementById('tt2');
@@ -1921,14 +2039,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   document.addEventListener('click', function (e) {
     var va = e.target.closest('[data-vall]');
     if (va) {
-      var el = $(va.dataset.vall);
-      var open = el.classList.toggle('clp') === false;
-      el.dataset.open = open ? '1' : '';
-      va.textContent = open ? 'Show less' : 'View all ' + el.children.length + ' items ›';
-      if (!open) el.closest('section').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      openCat(va.dataset.vall);
       return;
     }
     var x = e.target.closest('#pdx,#pdback');
@@ -1957,7 +2068,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   });
   window.addEventListener('popstate', function () {
-    if (SHEET) closePd(true);
+    if (SHEET) {
+      closePd(true);
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closePd();
@@ -1966,10 +2079,43 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   document.addEventListener('click', function (e) {
     var m = e.target.closest('#cmbmore');
     if (!m) return;
-    var b = $('cmbs');
-    var open = b.classList.toggle('clp') === false;
-    m.textContent = open ? 'Show less' : 'View all combos ›';
+    openCat('cmbs');
   });
+
+  /* ---------- category tabs (fixed in one place) + full category page ---------- */
+  var TABS = [['sec-combo', 'cmbs', 'Best combos'], ['sec-items', 'items', 'Fresh chicken'], ['sec-mutton', 'mutton', 'Fresh mutton'], ['sec-eggs', 'eggs', 'Eggs'], ['sec-masala', 'addons', 'Masalas']];
+  var CUR_TAB = 'sec-items';
+  setDbh();
+  window.addEventListener('resize', setDbh);
+  setTimeout(setDbh, 800);
+  var CP = null,
+    CPmark = null;
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cat]');
+    if (c) {
+      showTab(c.dataset.cat);
+      try {
+        c.scrollIntoView({
+          inline: 'center',
+          block: 'nearest'
+        });
+      } catch (_) {}
+      return;
+    }
+    var cp = e.target.closest('[data-cp]');
+    if (cp) {
+      openCat(cp.dataset.cp);
+      return;
+    }
+    if (e.target.closest('#cpback')) {
+      closeCat();
+      return;
+    }
+  }, true);
+  window.addEventListener('popstate', function () {
+    if (CP && !(history.state && history.state.cp) && !SHEET) closeCat(true);
+  });
+  showTab('sec-items', true);
   var busy = false;
   $('send').addEventListener('click', function () {
     if ($('send').getAttribute('aria-disabled') === 'true') {
@@ -2118,18 +2264,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   setInterval(loadFull, 120000);
   openPill();
   setInterval(openPill, 60000);
-  document.querySelectorAll('[data-cat]').forEach(function (b) {
-    return b.addEventListener('click', function () {
-      document.querySelectorAll('[data-cat]').forEach(function (x) {
-        return x.setAttribute('aria-pressed', x === b);
-      });
-      var t = $(b.dataset.cat);
-      if (t) window.scrollTo({
-        top: t.getBoundingClientRect().top + window.pageYOffset - 150,
-        behavior: 'smooth'
-      });
-    });
-  });
   rpc('today_prices', {}, function (e, d) {
     if (!e && d) {
       st.rates = Object.assign(st.rates, d);
@@ -2188,5 +2322,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 </script>
 <div class="pdback" id="pdback" hidden></div>
 <div class="pd" id="pd" hidden role="dialog" aria-modal="true" aria-label="Product details"></div>
+<div class="catpg" id="catpg" hidden><div class="cphead"><button type="button" id="cpback" aria-label="Back">‹</button><div><b id="cptitle"></b><span id="cpsub"></span></div></div><div class="cpbody"><div id="cpslot"></div><h4>Explore more</h4><div class="cpmore" id="cpmore"></div></div></div>
 </body>
 </html>
