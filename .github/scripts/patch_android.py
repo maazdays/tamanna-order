@@ -13,5 +13,5 @@ for d,px in sizes.items():
     for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
         out=f'{root}/res/mipmap-{d}/{name}'
         if os.path.exists(out) or name!='ic_launcher_foreground.png':
-            subprocess.check_call(['convert','../icon-512.png','-resize',f'{px}x{px}',out])
+            shutil.copyfile(f'icons/{d}.png',out)
 print('patched')
