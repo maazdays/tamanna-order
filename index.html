@@ -473,12 +473,17 @@ header .openpill{margin-top:8px!important}
 .item .kn,.pd .kn{display:none!important}
 .exmore{display:none!important}
 .hchips .halal{background:var(--yellow);color:#1B3A0E}
+
+.lshead{position:relative}.lsx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.lshead h2{padding-right:44px}
+.item .n{min-height:2.5em}
 </style>
 </head>
 <body>
 
 <div id="locsheet">
   <div class="lshead">
+    <button type="button" class="lsx" id="lsx" aria-label="Close">×</button>
     <h2>Where should we deliver?</h2>
     <p>Move the map to put the pin on your building, or use your current location.</p>
   </div>
@@ -1294,14 +1299,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       mob = isMob();
     var b = document.createElement('b');
     b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs ? ' · ₹' + rs : '');
-    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? 'Add: ' + need.join(', ') : 'Ready to send';
+    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? 'Almost done – add your details below' : 'Ready to place';
     var sp = document.createElement('span');
     sp.textContent = tail;
     $('sum').append(b, sp);
     document.querySelector('.bar').classList.toggle('empty', !t);
+    $('chg').textContent = st.zone === 'in' ? 'Change' : 'Set';
     var s = $('send');
     if (!busy) s.textContent = mob && !inCo ? 'Checkout ›' : 'Place order' + (rs ? ' · ₹' + rs : '');
-    s.setAttribute('aria-disabled', mob && !inCo ? t < 1 ? 'true' : 'false' : need.length ? 'true' : 'false');
+    s.setAttribute('aria-disabled', t < 1 ? 'true' : 'false');
     if ((inCo || !mob) && t && typeof drawCo === 'function') drawCo();
     if (typeof syncOpts === 'function') syncOpts();
     if (typeof SHEET !== 'undefined' && SHEET) drawPd();
@@ -2006,6 +2012,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var map = null,
     pending = null;
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#lsx')) {
+      $('locsheet').hidden = true;
+      document.body.style.overflow = '';
+      window._wantCo = false;
+    }
+  });
   $('areas').innerHTML = AREAS.map(function (a, i) {
     return "<button type=\"button\" data-a=\"".concat(i, "\">").concat(a.n, "</button>");
   }).join('');
@@ -2338,9 +2351,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return x.id === t.dataset.p;
       });
       if (isPc(it0) && !st.rates[it0.id]) return;
-      var st1 = isPc(ITEMS.find(function (x) {
-        return x.id === t.dataset.p;
-      })) ? 1 : 0.5;
+      var pc = isPc(it0);
+      var st1 = pc ? 1 : 0.5;
+      if (!pc && !selQ(it0.id) && t.classList.contains('addb')) {
+        var tt = total();
+        if (tt < 1) st1 = Math.max(0.5, Math.ceil((1 - tt) * 2) / 2);
+      }
       addQ(t.dataset.p, st1);
     } else if (t.dataset.m) {
       var _st = isPc(ITEMS.find(function (x) {
