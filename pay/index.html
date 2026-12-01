@@ -81,6 +81,7 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
 .loycard{background:#FFF6CC;border:1px solid var(--yellow);color:#1B3A0E;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;font-size:14px;text-align:left}
 .plang{position:absolute;top:10px;right:10px;display:flex;gap:4px}.plang button{border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700}.plang button[aria-pressed=true]{background:#F5C518;color:#1B3A0E;border-color:#F5C518}header{position:relative}
 .pm{margin:14px 0 4px;text-align:left}.pm h4{margin:0 0 8px;font-size:14px}.pm .o{display:flex;align-items:center;gap:10px;border:1.5px solid #CFE3C2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.pm .o.on{border-color:#2F8A17;background:#F2FAEC}.pm .o b{display:block;font-size:14px;color:#1A1F17}.pm .o small{display:block;font-size:12px;color:#55604F}.pm .o div{flex:1;min-width:0}.pm .r{width:18px;height:18px;border-radius:50%;border:2px solid #9DB58F;flex:0 0 auto}.pm .on .r{border:5px solid #2F8A17}.pm .o.na{opacity:.55;background:#F6F6F4;border-color:#E3E3DE}.pm .na em{font-style:normal;font-size:11px;font-weight:700;color:#7A7F76}
+.rv{margin-top:16px;padding:14px;border-radius:16px;background:#FFF8D6;border:1px solid #F5D86A;text-align:center}.rv b{display:block;font-size:16px}.rv p{margin:4px 0 8px;font-size:13px;color:#55604F}.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}.stars button,.stars span{font-size:34px;line-height:1;border:0;background:none;color:#D6D6CF;cursor:pointer;padding:0}.stars .f{color:#F5B700}.rv textarea{width:100%;min-height:70px;border:1px solid #DDE6D2;border-radius:12px;padding:10px;font:inherit;margin-bottom:8px;box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -196,6 +197,17 @@ function cancelBtn(o){if(o.ready||(o.status!=='new'&&o.status!=='confirmed'))ret
 function bindCancel(o){var c=$('cxl');if(!c)return;c.onclick=function(e){e.preventDefault();
   if(c.getAttribute('data-sure')!=='1'){c.setAttribute('data-sure','1');c.innerHTML='Tap again to confirm cancel';return}
   c.innerHTML='Cancelling…';rpc('cancel_order',{p_code:code,p_token:token},function(r){if(!r){c.innerHTML='Could not cancel – your item may already be ready. Please call us.';return}load()})}}
+
+function drawReview(){var box=document.getElementById('rvbox');if(!box){box=document.createElement('div');box.id='rvbox';box.className='rv';document.getElementById('msg').appendChild(box)}
+  rpc('order_review',{p_code:code,p_token:token},function(r){
+    if(r&&r.rating){box.innerHTML='<b>Thank you for your review!</b><div class="stars on">'+stars(r.rating,true)+'</div>';return}
+    var sel=0;box.innerHTML='<b>How was your order?</b><p>Your rating helps other families choose us.</p><div class="stars" id="rvst">'+stars(0)+'</div><textarea id="rvtx" maxlength="500" placeholder="Tell us what you liked, or what we can do better (optional)"></textarea><button type="button" class="btn main" id="rvgo">Submit review</button><div class="note" id="rver"></div>';
+    var st=document.getElementById('rvst');
+    st.onclick=function(e){var b=e.target.closest('[data-st]');if(!b)return;sel=+b.getAttribute('data-st');st.innerHTML=stars(sel)};
+    document.getElementById('rvgo').onclick=function(){if(!sel){document.getElementById('rver').textContent='Please tap the stars to rate';return}
+      this.textContent='Sending…';rpc('submit_review',{p_code:code,p_token:token,p_rating:sel,p_text:document.getElementById('rvtx').value},function(ok){if(!ok){document.getElementById('rver').textContent='Could not send. Please try again.';document.getElementById('rvgo').textContent='Submit review';return}
+        box.innerHTML='<b>Thank you for your review!</b><div class="stars on">'+stars(sel,true)+'</div>'+(sel>=4?'<p>Loved it? Share TCM Fresh with a friend – you both get 1 egg FREE.</p>':'<p>Sorry it was not perfect. We read every review and will fix it.</p>')})}})}
+function stars(n,ro){var h='';for(var i=1;i<=5;i++)h+=(ro?'<span':'<button type="button" data-st="'+i+'"')+' class="'+(i<=n?'f':'')+'">★'+(ro?'</span>':'</button>');return h}
 function track(o){
   var st=o.status,lv=st==='delivered'?4:st==='out_for_delivery'?3:o.ready?2:st==='confirmed'?1:0;
   var steps=['Payment received','Order confirmed','Item ready – will be delivered soon','Out for delivery','Delivered'];
@@ -204,6 +216,7 @@ function track(o){
   h+='</div>'+(st==='out_for_delivery'?'<div id="rmap" style="height:220px;border-radius:14px;margin-top:12px;background:#DDF2CC"></div><div id="reta" class="note" style="margin-top:6px;font-weight:700;color:#2F8A17"></div>':'')+(cancelBtn(o))+'<a href="#" id="wk" class="btn" style="display:block;margin-top:14px;border:2px solid #2F8A17;color:#2F8A17;background:#fff" hidden></a>'+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
   show(h);
   bindCancel(o);bindWeekly(o);drawRider(o);
+  if(lv===4)drawReview();
   if(lv<4&&!ttimer)ttimer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n){if(RM){try{RM.remove()}catch(e){}RM=null}track(n);if(n.status==='delivered'||n.status==='cancelled'){clearInterval(ttimer)}}})},75000);
 }
 function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){

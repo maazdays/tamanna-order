@@ -258,6 +258,7 @@ body.dark a{color:var(--brand)}
   <button data-t="prep">Prep list</button>
   <button data-t="weekly">Weekly</button>
   <button data-main data-t="customers">Customers</button>
+  <button data-t="reviews">Reviews</button>
   <button data-t="team">Team</button>
   <button data-t="reports">Reports</button>
   <button data-t="settings">Settings</button>
@@ -382,7 +383,7 @@ document.getElementById('store').onclick=async e=>{
 };
 function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).getHours()}
 async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}
-function rateLive(r){return r.price>0&&r.set_on===istToday()&&istHour()<22}
+function rateLive(r){return r.price>0}
 function ratesSet(){return S.rates.filter(r=>r.item_id!=='mutton').some(rateLive)}
 function slugify(t){return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||('item_'+Date.now())}
 function itemsManager(){const all=S.rates.slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
@@ -415,8 +416,8 @@ function ratesView(){
   const rows=S.rates.filter(r=>r.active!==false&&!r.coming_soon).slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
   const late=istHour()>=22;
   app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates</h2>
-  <p class="muted">${late?'It is after 10 PM. Rates set now count from tomorrow morning only if you set them again tomorrow.':'Set the rate every morning. Rates clear automatically at 10 PM.'} Customers see these rates and the total is worked out automatically. Leave blank if an item is not available today.</p>
-  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="${r.unit==='pc'?'₹ per pack':'₹ / kg'}">`).join('')}
+  <p class="muted">Rates stay the same every day until you change them. Customers see these rates and the total is worked out automatically. Leave blank if an item is not available. For items with skin options, set the Skinless rate too (leave blank if same price).</p>
+  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="${r.unit==='pc'?'₹ per pack':(r.opts&&r.opts.length?'With skin ₹ / kg':'₹ / kg')}">${r.opts&&r.opts.length?`<input type="number" inputmode="decimal" data-rate2="${r.item_id}" value="${r.price2>0?Number(r.price2):''}" placeholder="Skinless ₹ / kg (blank = same)" style="margin-top:-4px">`:''}`).join('')}
   <button class="btn alt full" id="r_last" type="button" style="margin-bottom:8px">↺ Same as last rates</button>
   <button class="btn full" id="r_save">Save today's rates</button></div>`;
   app.insertAdjacentHTML('beforeend',itemsManager());bindItems();
@@ -426,9 +427,23 @@ function ratesView(){
     for(const inp of app.querySelectorAll('[data-rate]')){const v=parseFloat(inp.value);
       const {error}=await sb.from('prices').update(v>0?{price:v,set_on:today,updated_at:new Date().toISOString()}:{price:null,set_on:null,updated_at:new Date().toISOString()}).eq('item_id',inp.dataset.rate);
       if(error)return toast(error.message)}
+    for(const inp of app.querySelectorAll('[data-rate2]')){const v=parseFloat(inp.value);const {error}=await sb.from('prices').update({price2:v>0?v:null}).eq('item_id',inp.dataset.rate2);if(error)return toast(error.message)}
     await loadRates();render();toast('Rates saved Customers see them now');
   };
 }
+async function reviewsView(){app.innerHTML='<div class="card">Loading reviews…</div>';
+  const {data,error}=await sb.from('feedback').select('*').order('created_at',{ascending:false}).limit(300);if(S.tab!=='reviews')return;
+  if(error){app.innerHTML='<div class="card">'+esc(error.message)+'</div>';return}
+  const rv=(data||[]).filter(f=>f.kind==='review'),sg=(data||[]).filter(f=>f.kind==='suggestion');
+  const avg=rv.length?(rv.reduce((a,f)=>a+f.rating,0)/rv.length).toFixed(1):'–';
+  const st=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  const row=f=>`<div class="card" style="margin-bottom:8px;${f.seen?'':'border-left:4px solid #F5B700'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${f.kind==='review'?'<span style="color:#F5B700">'+st(f.rating)+'</span>':'💡 Suggestion'}</b><span class="muted">${new Date(f.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></div>
+    ${f.message?`<p style="margin:6px 0">${esc(f.message)}</p>`:''}<div class="muted">${esc(f.name||'')} ${f.order_code?'· '+esc(f.order_code):''} ${f.phone?`· <a href="https://wa.me/91${f.phone}" target="_blank" rel="noopener">WhatsApp ${f.phone}</a>`:''}</div>
+    ${f.seen?'':`<button class="btn alt" data-seen="${f.id}" style="margin-top:6px">Mark as read</button>`}</div>`;
+  app.innerHTML=`<div class="card"><h2>Reviews & suggestions</h2><p class="muted">Average rating <b style="font-size:20px;color:#2F8A17">${avg}</b> from ${rv.length} reviews · ${sg.length} suggestions. Customers rate after delivery; anyone can send a suggestion from the order page. The rating shows on the order page once there are 5 reviews.</p></div>
+  <h3 style="margin:14px 4px 6px">Suggestions</h3>${sg.length?sg.map(row).join(''):'<div class="card muted">No suggestions yet.</div>'}
+  <h3 style="margin:14px 4px 6px">Reviews</h3>${rv.length?rv.map(row).join(''):'<div class="card muted">No reviews yet.</div>'}`;
+  app.querySelectorAll('[data-seen]').forEach(b=>b.onclick=async()=>{await sb.from('feedback').update({seen:true}).eq('id',+b.dataset.seen);reviewsView()})}
 async function loadStaff(){const {data}=await sb.from('staff').select('*').order('created_at');S.staff=data||[]}
 async function loadOrders(first){
   try{await sb.rpc('expire_unpaid')}catch(_){}
@@ -473,6 +488,7 @@ function render(){
   if(S.tab==='orders')return ordersView();
   if(S.tab==='customers')return customersView();
   if(S.tab==='rates')return ratesView();
+  if(S.tab==='reviews')return reviewsView();
   if(S.tab==='prep')return prepView();
   if(S.tab==='riders')return ridersView();
   if(S.tab==='weekly')return weeklyView();

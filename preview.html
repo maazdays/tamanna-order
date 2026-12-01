@@ -477,10 +477,28 @@ header .openpill{margin-top:8px!important}
 .lshead{position:relative}.lsx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .lshead h2{padding-right:44px}
 .item .n{min-height:2.5em}
+
+#opick{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}#opick[hidden]{display:none}
+.opbox{position:relative;background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.opbox>b{font:800 18px Poppins,sans-serif;display:block;padding-right:40px}.opbox p{margin:2px 0 12px;color:#55604F;font-size:13px}
+#opx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F5EC;font-size:22px;cursor:pointer}
+.opl{display:grid;gap:10px}.opl button{display:flex;align-items:center;gap:12px;border:1.5px solid #CFE3C2;background:#fff;border-radius:16px;padding:8px;cursor:pointer;text-align:left;font:inherit}
+.opl img{width:64px;height:64px;border-radius:12px;object-fit:cover}.opl span{flex:1}.opl span b{display:block;font-size:15px}.opl span small{font-size:14px;color:#2F8A17;font-weight:800}
+.opl i{font-style:normal;border:1.5px solid #2F8A17;color:#2F8A17;border-radius:10px;padding:7px 14px;font-weight:800;font-size:13px}
+.pr[data-alt]::after{content:attr(data-alt);display:block;font-size:11px;font-weight:600;color:#55604F}
+
+.sugcard{margin:16px 0 8px;padding:16px;border-radius:18px;background:#fff;border:1px dashed #9DCB7F;text-align:center}.sugcard b{display:block;font-size:16px}.sugcard span{display:block;font-size:13px;color:#55604F;margin:4px 0 10px}
+.sugcard button,.sugsend{border:0;background:var(--brand);color:#fff;border-radius:12px;padding:10px 18px;font:700 14px Poppins,sans-serif;cursor:pointer}
+#sugsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}#sugsheet[hidden]{display:none}
+#sugsheet textarea{width:100%;min-height:96px;border:1px solid #CFE3C2;border-radius:12px;padding:10px;font:inherit;box-sizing:border-box;margin-bottom:10px}#sugsheet .sugsend{width:100%;padding:13px}
+#sugx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F5EC;font-size:22px;cursor:pointer}
+.hchips .rate{background:var(--yellow);color:#1B3A0E}
 </style>
 </head>
 <body>
 
+<div id="sugsheet" hidden><div class="opbox"><button type="button" id="sugx" aria-label="Close">×</button><b>Your suggestion</b><p>What should we add or improve?</p><textarea id="sugtx" maxlength="500" placeholder="e.g. Please add fish, country chicken, Sunday early slot…"></textarea><button type="button" class="sugsend" id="sugsend">Send</button><div class="ferr" id="sugerr"></div></div></div>
+<div id="opick" hidden><div class="opbox"><button type="button" id="opx" aria-label="Close">×</button><b></b><p>Choose how you want it</p><div class="opl"></div></div></div>
 <div id="locsheet">
   <div class="lshead">
     <button type="button" class="lsx" id="lsx" aria-label="Close">×</button>
@@ -595,6 +613,7 @@ header .openpill{margin-top:8px!important}
 
 </div>
 <p class="err" id="err" role="alert"></p>
+<div class="sugcard"><b>Want something we don't have?</b><span>Tell us – a new cut, item or any idea. We read every message.</span><button type="button" id="sugbtn">Suggest to us</button></div>
 <p class="foot">Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103 · Open daily 7 AM – 10 PM · Call 99458 94378 · WhatsApp 98458 60268</p>
 </main>
 
@@ -1035,6 +1054,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       }
     });
+    if (typeof drawRates === 'function' && !window._dr) {
+      window._dr = 1;
+      try {
+        drawRates();
+      } finally {
+        window._dr = 0;
+      }
+    }
   };
   var priceOf = function priceOf(q) {
     var r = 0;
@@ -1236,13 +1263,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return a + (st.q[it.id] || 0);
     }, 0);
   };
+  var openPick = function openPick(it) {
+    var b = $('opick');
+    b.querySelector('b').textContent = it.n;
+    b.querySelector('.opl').innerHTML = it.opts.map(function (o) {
+      var r = rateFor(it.id, o);
+      return '<button type="button" data-pick="' + it.id + '|' + o + '"><img src="img/' + it.id + (/^skinless/i.test(o) && SKINIMG[it.id] ? '-skinless' : '') + '.jpg" alt=""><span><b>' + o + '</b><small>' + (r ? '₹' + r + ' / kg' : 'Rate updating') + '</small></span><i>ADD</i></button>';
+    }).join('');
+    b.hidden = false;
+  };
+  var rateFor = function rateFor(id, opt) {
+    var r2 = (st.rates2 || {})[id];
+    return r2 && /^skinless/i.test(opt || '') ? r2 : st.rates[id];
+  };
   var rupees = function rupees() {
     var r = 0,
       ok = true;
-    ITEMS.forEach(function (it) {
-      var q = st.q[it.id] || 0;
-      if (!q) return;
-      if (st.rates[it.id]) r += q * st.rates[it.id];else ok = false;
+    cartLines().forEach(function (l) {
+      var rr = rateFor(l.it.id, l.opt);
+      if (rr) r += l.q * rr;else ok = false;
     });
     return ok && r > 0 ? Math.round(r) : null;
   };
@@ -1260,8 +1299,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     ITEMS.forEach(function (it) {
       var e = $('pr-' + it.id);
       if (!e) return;
-      var r = st.rates[it.id];
+      var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
+      var r2 = (st.rates2 || {})[it.id];
       e.textContent = it.off ? '' : r ? '₹' + +r + (isPc(it) ? '' : ' / kg') : isPc(it) ? 'Not available today' : 'Rate updating';
+      if (it.opts && r2 && st.rates[it.id] && r2 != st.rates[it.id]) {
+        var o = st.o[it.id] || it.opts[0];
+        var sk = /^skinless/i.test(o);
+        e.textContent += '';
+        e.setAttribute('data-alt', sk ? 'With skin ₹' + st.rates[it.id] : 'Skinless ₹' + r2);
+      } else e.removeAttribute('data-alt');
       if (isPc(it)) {
         var row = $('row-' + it.id);
         if (row) row.classList.toggle('off', !r);
@@ -1620,7 +1666,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var t = total();
     var lines = cartLines().map(function (l) {
       var it = l.it;
-      var r = st.rates[it.id];
+      var r = rateFor(it.id, l.opt);
       var amt = r ? Math.round(r * l.q) : null;
       return "<div class=\"r\"><span>".concat(tn(it)).concat(l.opt ? ' (' + tx(l.opt) + ')' : '', " \xD7 ").concat(l.q).concat(isPc(it) ? '' : ' kg', "</span><span>").concat(amt != null ? '₹' + amt : '', "</span></div>");
     }).join('');
@@ -2106,6 +2152,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         off: c.off || undefined
       });
       if (c.price) st.rates[c.id] = +c.price;
+      st.rates2 = st.rates2 || {};
+      if (c.price2) st.rates2[c.id] = +c.price2;else delete st.rates2[c.id];
     });
     renderItems();
     drawRates();
@@ -2318,6 +2366,64 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var REF = (location.search.match(/[?&]ref=(\d{10})/) || [])[1] || load('tcm_ref') || '';
   if (REF) store('tcm_ref', REF);
   document.addEventListener('click', function (e) {
+    if (e.target.closest('#sugbtn')) {
+      $('sugsheet').hidden = false;
+      $('sugtx').focus();
+      return;
+    }
+    if (e.target.id === 'sugsheet' || e.target.closest('#sugx')) {
+      $('sugsheet').hidden = true;
+      return;
+    }
+    if (e.target.closest('#sugsend')) {
+      var t = $('sugtx').value.trim();
+      if (!t) {
+        $('sugerr').textContent = 'Please write your suggestion';
+        return;
+      }
+      var b = $('sugsend');
+      b.textContent = 'Sending…';
+      rpc('submit_suggestion', {
+        p_phone: $('ph').value || load('tm_ph') || '',
+        p_name: $('nm').value || load('tm_nm') || '',
+        p_text: t
+      }, function (err) {
+        b.textContent = 'Send';
+        if (err) {
+          $('sugerr').textContent = String(err.message || err).replace(/^.*?: /, '') || 'Could not send';
+          return;
+        }
+        $('sugtx').value = '';
+        $('sugerr').textContent = '';
+        $('sugsheet').hidden = true;
+        toast2('Thank you! We got your suggestion.');
+      });
+    }
+  });
+  rpc('public_rating', {}, function (e, d) {
+    if (e || !d || !d.avg) return;
+    var h = document.querySelector('.hchips');
+    if (h) h.insertAdjacentHTML('afterbegin', '<span class="rate">★ ' + d.avg + ' · ' + d.count + ' reviews</span>');
+  });
+  document.addEventListener('click', function (e) {
+    var pk = e.target.closest('[data-pick]');
+    if (pk) {
+      var _pk$dataset$pick$spli = pk.dataset.pick.split('|'),
+        _pk$dataset$pick$spli2 = _slicedToArray(_pk$dataset$pick$spli, 2),
+        id = _pk$dataset$pick$spli2[0],
+        o = _pk$dataset$pick$spli2[1];
+      st.o[id] = o;
+      qoOf(id);
+      var tt = total();
+      addQ(id, tt < 1 ? Math.max(0.5, Math.ceil((1 - tt) * 2) / 2) : 1);
+      $('opick').hidden = true;
+      syncOptsSafe();
+      update();
+      return;
+    }
+    if (e.target.id === 'opick' || e.target.closest('#opx')) $('opick').hidden = true;
+  });
+  document.addEventListener('click', function (e) {
     var t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.a !== undefined) {
@@ -2354,6 +2460,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return x.id === t.dataset.p;
       });
       if (isPc(it0) && !st.rates[it0.id]) return;
+      if (it0.opts && !st.q[it0.id] && t.classList.contains('addb')) {
+        openPick(it0);
+        return;
+      }
       var pc = isPc(it0);
       var st1 = pc ? 1 : 0.5;
       if (!pc && !selQ(it0.id) && t.classList.contains('addb')) {
@@ -2444,7 +2554,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return it.img || 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') && SKINIMG[it.id] ? '-skinless' : '') + '.jpg';
   };
   var priceTxt = function priceTxt(it) {
-    var r = st.rates[it.id];
+    var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
     return it.off ? 'Coming soon' : r ? '₹' + +r + (isPc(it) ? '' : ' / kg') : isPc(it) ? 'Not available today' : 'Today\'s rate: updating';
   };
   var okToAdd = function okToAdd(it) {
