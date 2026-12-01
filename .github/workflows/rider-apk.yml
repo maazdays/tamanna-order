@@ -14,10 +14,10 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
       - name: Build APK
         working-directory: rider-app
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
           npm install
           npx cap add android
           python3 ../.github/scripts/patch_android.py
