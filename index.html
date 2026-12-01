@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#2F8A17">
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE: friendly local shop counter, quick and clear
    IDEA: quick-commerce flow — location first, then a butcher's order slip
@@ -395,6 +394,47 @@ body.searching .tabhide{display:block!important}
 .cpt b{display:block;font-size:14px}.cpt span{font-size:12px;color:var(--ink-muted)}
 .cpt.cmb-t{background:#FFF6CC;border-color:var(--yellow)}
 body.cpopen{overflow:hidden}
+
+/* ===== checkout page (mobile) ===== */
+.cohead{display:none}
+@media (max-width:999px){
+  body:not(.co) .rcol{display:none}
+  body.co{overflow:hidden}
+  body.co .rcol{display:block;position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 130px}
+  body.co .cohead{display:flex;position:sticky;top:0;z-index:3;align-items:center;gap:10px;background:var(--hdr);color:#fff;margin:0 -12px 8px;padding:12px 12px 14px;border-radius:0 0 20px 20px}
+  .cohead button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+  .cohead b{font:700 18px Poppins,sans-serif}.cohead span{display:block;font-size:12px;opacity:.85;font-weight:500}
+  body.co .bar{z-index:60}
+  body.co #err{position:fixed;left:12px;right:12px;bottom:92px;z-index:61;background:#FDECEA;border-radius:12px;padding:8px 12px;margin:0;text-align:center}
+  body.co #err:empty{display:none}
+}
+.cosum{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-top:4px}
+.cosum .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.cosum .r span:last-child{white-space:nowrap;font-weight:600}
+.cosum .tot{border-top:1px dashed var(--border);margin-top:6px;padding-top:8px;font-weight:800;font-size:15px}
+.cosum .edit{background:none;border:0;color:var(--brand-deep);font:600 13px Poppins,sans-serif;text-decoration:underline;padding:6px 0 0;cursor:pointer}
+.coloc{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:10px 14px;margin-top:12px}
+.coloc div{flex:1;min-width:0}.coloc small{display:block;color:var(--ink-muted);font-size:12px}.coloc b{font-size:14px}
+.trustbox{display:grid;gap:6px;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-top:12px;font-size:13px;color:var(--ink)}
+.trustbox div{display:flex;gap:8px;align-items:flex-start}.trustbox i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--card-soft);color:var(--brand-deep);font-style:normal;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+input.bad,textarea.bad{border-color:var(--danger)!important;background:#FFF5F4!important}
+.ferr{color:var(--danger);font-size:12px;font-weight:600;margin-top:3px}
+.ferr:empty{display:none}
+.send[aria-disabled=true]{opacity:.9}
+.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+/* compact header + trust line + bestseller */
+header .trust{display:none}
+.tline{margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.92);font-weight:500}
+.headline{font-size:17px;margin-top:8px}
+header{padding:12px 16px 14px}
+.ystrip{margin-top:10px;padding:7px 10px;font-size:12px}
+.bs{position:absolute;top:10px;left:10px;background:var(--yellow);color:#1B3A0E;font-size:9.5px;font-weight:800;letter-spacing:.3px;padding:2px 6px;border-radius:6px;z-index:1;pointer-events:none}
+.item{position:relative}
+.cats{gap:6px}.cats button{padding:7px 11px;min-height:38px;font-size:12.5px}
+.dbar small b{font-weight:700}
+html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
+#sum span{display:block;font-size:12px;color:rgba(255,255,255,.88);font-weight:600}
+#eta{font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 </style>
 </head>
 <body>
@@ -419,19 +459,20 @@ body.cpopen{overflow:hidden}
 
 <div class="closedbar" id="closedbar" hidden>High demand right now — today's online slots are fully booked. Book for tomorrow, or visit our shop on Bhoganahalli Main Road.</div>
 <div class="dbar"><div class="wrap">
-  <div class="top"><div class="t"><small data-i="dt">Delivery today</small><b id="dto">Choose your location</b></div>
+  <div class="top"><div class="t"><small id="eta">Delivery today</small><b id="dto">Choose your location</b></div>
   <button class="chg" id="chg" type="button">Change</button></div>
   <div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55604F" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder='Search "curry cut"'><button type="button" id="qx" hidden aria-label="Clear">×</button></div>
   <div class="sugg" id="sugg" hidden></div>
 </div></div>
 
 <header><div class="wrap">
-  <div class="lang"><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ</button><button type="button" data-lang="hi">हि</button></div>
-  <h1 class="logo">TCM <span>Fresh</span></h1>
+  <div class="lang notr"><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ</button><button type="button" data-lang="hi">हि</button></div>
+  <h1 class="logo notr">TCM <span>Fresh</span></h1>
   <p class="sub" style="margin:2px 0 0">Tamanna Chicken &amp; Mutton Center · Bhoganahalli</p>
   <div class="openpill" id="openpill"><i></i><span id="opentxt">Open · 7 AM–10 PM</span></div>
   <p class="headline" data-i="hl">Fresh chicken &amp; mutton, delivered in your slot</p>
   <div class="trust"><div><b data-i="b1">Cut after you order</b><span data-i="b1s">Never pre-cut</span></div><div><b data-i="b2">Never frozen</b><span data-i="b2s">Farm fresh daily</span></div><div><b data-i="b3">100% Halal</b><span data-i="b3s">Medium size cuts</span></div></div>
+  <p class="tline" data-i="tl">Cut after you order · Never frozen · 100% Halal · Medium size cuts</p>
   <div class="ystrip" data-i="ys">Min order 1 kg · Bhoganahalli zone only</div>
 </div></header>
 
@@ -476,22 +517,25 @@ body.cpopen{overflow:hidden}
 </section>
 </div>
 <div class="rcol">
+<div class="cohead"><button type="button" id="coback" aria-label="Back">‹</button><div><b data-i="coh">Checkout</b><span id="cosub"></span></div></div>
+<div class="cosum" id="cosum"></div>
+<div class="coloc"><div><small data-i="cod">Delivering to</small><b id="coloc">Choose your location</b></div><button type="button" class="chg" id="cochg" data-i="chg2">Change</button></div>
 
 <section>
   <h2 class="s"><span data-i="h2">Delivery details</span></h2>
-  <div class="saved" id="dsaved" hidden><div><b id="dsn"></b><span id="dsa"></span></div><button type="button" class="chg" id="dedit">Change</button></div>
+  <div class="saved" id="dsaved" hidden><div><b id="dsn" class="notr"></b><span id="dsa" class="notr"></span></div><button type="button" class="chg" id="dedit">Change</button></div>
   <div class="loyal" id="loyal"></div>
   <div id="dform">
   <div class="row2">
-    <div><label for="nm" data-i="ln">Name</label><input id="nm" autocomplete="name" placeholder="Your name"></div>
-    <div><label for="ph" data-i="lp">Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></div>
+    <div><label for="nm" data-i="ln">Name</label><input id="nm" autocomplete="name" placeholder="Your name"><div class="ferr" id="e-nm"></div></div>
+    <div><label for="ph" data-i="lp">Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"><div class="ferr" id="e-ph"></div></div>
   </div>
   <div class="row2">
     <div><label for="ap" data-i="la">Apartment / Society</label><input id="ap" placeholder="e.g. Adarsh Palm Retreat"></div>
-    <div><label for="fl" data-i="lf">Tower &amp; Flat no.</label><input id="fl" placeholder="e.g. Tower B, 1204"></div>
+    <div><label for="fl" data-i="lf">Tower &amp; Flat no.</label><input id="fl" placeholder="e.g. Tower B, 1204"><div class="ferr" id="e-fl"></div></div>
   </div>
   <label for="ad" data-i="ld">Full address &amp; landmark</label>
-  <textarea id="ad" autocomplete="street-address" placeholder="Street, area, landmark"></textarea>
+  <textarea id="ad" autocomplete="street-address" placeholder="Street, area, landmark"></textarea><div class="ferr" id="e-ad"></div>
   </div>
   <label for="note" data-i="nl">Note for the shop (optional)</label>
   <textarea id="note" maxlength="200" placeholder="e.g. Less fat, leave at security"></textarea>
@@ -501,8 +545,9 @@ body.cpopen{overflow:hidden}
   <h2 class="s"><span data-i="h3">Delivery slot</span></h2>
   <div class="days" id="days"><button type="button" class="chip" data-day="0" aria-pressed="true" data-i="d0">Today</button><button type="button" class="chip" data-day="1" aria-pressed="false" data-i="d1">Tomorrow</button></div>
   <p class="hint" id="slothint">Slots close 30 minutes before they start.</p>
-  <div class="slots" id="slots"></div>
+  <div class="slots" id="slots"></div><div class="ferr" id="e-slot"></div>
 </section>
+<div class="trustbox"><div><i>✓</i><span data-i="tb1">Pay safely by UPI after you place the order. Payment is checked automatically.</span></div><div><i>✓</i><span data-i="tb2">Weight short? The difference is refunded to you automatically.</span></div><div><i>✓</i><span data-i="tb3">Fresh cut after you order · 100% Halal · Shop on Bhoganahalli Main Road</span></div><div><i>✓</i><span data-i="tb4">Questions? Call 99458 94378</span></div></div>
 
 
 </div>
@@ -532,7 +577,8 @@ body.cpopen{overflow:hidden}
   <button class="send" id="send" type="button" aria-disabled="true">Place order</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="i18n.js?v=31"></script>
+<!-- map: leaflet.min.js is loaded only when the map opens -->
 <script>
 /* polyfills for old phones */
 if(!Object.values)Object.values=function(o){return Object.keys(o).map(function(k){return o[k]})};
@@ -638,9 +684,42 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       $('pinlbl').textContent = 'Outside delivery area';
     }
   };
-  var openSheet = function openSheet() {
+  var loadLeaflet = function loadLeaflet(cb) {
+    if (window.L) return cb();
+    if (window._llq) {
+      window._llq.push(cb);
+      return;
+    }
+    window._llq = [cb];
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+    document.head.appendChild(l);
+    var sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    var done = function done() {
+      var q = window._llq || [];
+      window._llq = null;
+      q.forEach(function (f) {
+        try {
+          f();
+        } catch (_) {}
+      });
+    };
+    sc.onload = done;
+    sc.onerror = done;
+    document.body.appendChild(sc);
+  };
+  var _openSheet = function openSheet() {
     $('locsheet').hidden = false;
     document.body.style.overflow = 'hidden';
+    if (!window.L && !map) {
+      loadLeaflet(function () {
+        if (!$('locsheet').hidden) _openSheet();
+      });
+      judge((st.pt || SHOP_PT)[0], (st.pt || SHOP_PT)[1]);
+      return;
+    }
     if (map) {
       setTimeout(function () {
         map.invalidateSize();
@@ -808,15 +887,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     });
   };
   var setLang = function setLang(l) {
-    var d = T[l] || {};
     document.querySelectorAll('[data-i]').forEach(function (e) {
-      e.textContent = d[e.dataset.i] || EN[e.dataset.i];
+      e.textContent = EN[e.dataset.i];
     });
-    if (!busy) $('send').textContent = d.send || EN.send;
+    I18N.set(l);
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       return b.setAttribute('aria-pressed', b.dataset.lang === l);
     });
     store('tcm_lang', l);
+    try {
+      update();
+    } catch (_) {}
   };
   var tagsOf = function tagsOf(it) {
     return (it.n + ' ' + (it.d || '') + ' ' + (SYN[it.id] || '')).toLowerCase();
@@ -887,7 +968,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var syncOpts = function syncOpts() {
     ITEMS.forEach(function (it) {
       var ol = $('ol-' + it.id);
-      if (ol && it.opts) ol.textContent = (st.o[it.id] || it.opts[0]) + ' · change';
+      if (ol && it.opts) {
+        var m = qoOf(it.id) || {};
+        var ks = Object.keys(m).filter(function (k) {
+          return m[k];
+        });
+        ol.textContent = ks.length > 1 ? ks.map(function (k) {
+          return k + ' ' + m[k] + ' kg';
+        }).join(' + ') + ' · change' : (st.o[it.id] || it.opts[0]) + ' · change';
+      }
       var o = $('o-' + it.id);
       if (!o) return;
       o.querySelectorAll('.chip').forEach(function (c) {
@@ -916,10 +1005,61 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "<button type=\"button\" class=\"pack\" data-pk=\"".concat(i, "\"><b>").concat(p.n, "</b><span>").concat(p.d).concat(r ? ' · ₹' + r : '', "</span></button>");
     }).join('');
   };
-  var setCart = function setCart(q, o) {
+  var qoOf = function qoOf(id) {
+    var it = byId(id);
+    if (!it || !it.opts) return null;
+    st.qo = st.qo || {};
+    var m = st.qo[id];
+    if (!m) {
+      m = st.qo[id] = {};
+      if (st.q[id] > 0) m[st.o[id] || it.opts[0]] = st.q[id];
+    }
+    return m;
+  };
+  var addQ = function addQ(id, d) {
+    var it = byId(id);
+    if (!it) return;
+    var m = qoOf(id);
+    if (m) {
+      var o = st.o[id] || it.opts[0];
+      m[o] = Math.max(0, (m[o] || 0) + d);
+      if (!m[o]) delete m[o];
+      st.q[id] = Object.keys(m).reduce(function (a, k) {
+        return a + m[k];
+      }, 0);
+    } else st.q[id] = Math.max(0, (st.q[id] || 0) + d);
+    if (!st.q[id]) delete st.q[id];
+  };
+  var selQ = function selQ(id) {
+    var m = qoOf(id);
+    if (!m) return st.q[id] || 0;
+    return m[st.o[id] || byId(id).opts[0]] || 0;
+  };
+  var cartLines = function cartLines() {
+    var L = [];
+    ITEMS.forEach(function (it) {
+      if (!st.q[it.id]) return;
+      var m = qoOf(it.id);
+      if (m) Object.keys(m).forEach(function (o) {
+        if (m[o]) L.push({
+          it: it,
+          opt: o,
+          q: m[o]
+        });
+      });else L.push({
+        it: it,
+        opt: null,
+        q: st.q[it.id]
+      });
+    });
+    return L;
+  };
+  var setCart = function setCart(q, o, qo) {
     st.q = {};
+    st.qo = {};
     for (var k in q) st.q[k] = q[k];
     if (o) for (var _k in o) st.o[_k] = o[_k];
+    if (qo) for (var _k2 in qo) st.qo[_k2] = Object.assign({}, qo[_k2]);
     syncOpts();
     update();
     var next = !$('dsaved').hidden ? $('slots') : $('nm');
@@ -1008,9 +1148,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (full && st.slot == k) st.slot = null;
       var used = (st.full[istDate(st.day)] || {})[fmt(a) + ' – ' + fmt(b)] || 0,
         lft = Math.max(0, 25 - used);
+      if (!ok && !full) return '';
       return "<button type=\"button\" class=\"chip".concat(full ? ' full' : '', "\" data-s=\"").concat(k, "\" aria-pressed=\"").concat(st.slot == k, "\" ").concat(ok ? '' : 'disabled', ">").concat(fmt(a), " \u2013 ").concat(fmt(b), "<small>").concat(full ? 'Full' : ok ? used >= 15 ? lft + ' left' : 'Available' : 'Closed', "</small></button>");
     }).join('');
     $('slothint').textContent = st.day >= 1 ? 'Booking for ' + (st.day === 1 ? 'tomorrow' : st.spLabel || 'special day') + ' — pick any slot.' : 'Slots close ' + CUTOFF + ' minutes before they start.';
+    {
+      var now2 = mins;
+      var first = SLOTS.find(function (_ref6) {
+        var _ref7 = _slicedToArray(_ref6, 2),
+          a = _ref7[0],
+          b = _ref7[1];
+        return todayOk ? a * 60 - CUTOFF >= now2 && !((st.full[istDate(0)] || {})[fmt(a) + ' – ' + fmt(b)] >= 25) : true;
+      });
+      var e = $('eta');
+      if (e && first) e.textContent = 'Earliest delivery: ' + (todayOk ? 'Today' : 'Tomorrow') + ' ' + fmt(first[0]) + ' – ' + fmt(first[1]);
+    }
     if (!todayOk) $('slothint').textContent = (st.closed ? 'High demand – today\'s slots are fully booked. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
   };
   var istDate = function istDate(add) {
@@ -1076,7 +1228,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     ITEMS.forEach(function (it) {
       if (it.off) return;
       var q = st.q[it.id] || 0;
-      $('q-' + it.id).textContent = q + (isPc(it) ? '' : ' kg');
+      $('q-' + it.id).textContent = selQ(it.id) + (isPc(it) ? '' : ' kg');
       var rw = $('row-' + it.id);
       if (rw) rw.classList.toggle('has', q > 0);
       var o = $('o-' + it.id);
@@ -1100,23 +1252,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var rs0 = rupees();
     var rs = rs0 != null ? Math.round(rs0 - bulkOff()) : null;
     drawBill(rs0);
-    var nIt = ITEMS.filter(function (it) {
-      return st.q[it.id];
-    }).length;
+    var nIt = cartLines().length;
+    var inCo = document.body.classList.contains('co'),
+      mob = isMob();
     var b = document.createElement('b');
-    b.textContent = (nIt ? nIt + ' item' + (nIt > 1 ? 's' : '') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs ? ' · ₹' + rs : '');
-    $('sum').append(b, need.length ? 'Add: ' + need.join(', ') : 'Ready to send ');
+    b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs ? ' · ₹' + rs : '');
+    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? 'Add: ' + need.join(', ') : 'Ready to send';
+    var sp = document.createElement('span');
+    sp.textContent = tail;
+    $('sum').append(b, sp);
     document.querySelector('.bar').classList.toggle('empty', !t);
     var s = $('send');
-    s.setAttribute('aria-disabled', need.length ? 'true' : 'false');
+    if (!busy) s.textContent = mob && !inCo ? 'Checkout ›' : 'Place order' + (rs ? ' · ₹' + rs : '');
+    s.setAttribute('aria-disabled', mob && !inCo ? t < 1 ? 'true' : 'false' : need.length ? 'true' : 'false');
+    if (inCo && typeof drawCo === 'function') drawCo();
+    if (typeof syncOpts === 'function') syncOpts();
     if (typeof SHEET !== 'undefined' && SHEET) drawPd();
     if (typeof drawCombos === 'function') drawCombos();
   };
   var message = function message(id, free) {
-    var lines = ITEMS.filter(function (it) {
-      return st.q[it.id];
-    }).map(function (it) {
-      return "\u2022 ".concat(it.n, " \u2013 ").concat(st.q[it.id]).concat(isPc(it) ? ' pack' : ' kg').concat(st.o[it.id] ? ' (' + st.o[it.id] + ')' : '');
+    var lines = cartLines().map(function (l) {
+      return "\u2022 ".concat(l.it.n, " \u2013 ").concat(l.q).concat(isPc(l.it) ? ' pack' : ' kg').concat(l.opt ? ' (' + l.opt + ')' : '');
     });
     var slot = slotText();
     return ["*New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• FREE 1 egg (loyalty reward)' : '• FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "".concat($('nm').value.trim()), "".concat($('ph').value.trim()), "".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "".concat($('ad').value.trim()), "https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (inside delivery zone, near ").concat(st.near, ")"), "Slot: ".concat(slot), "Payment: Online UPI"]).join('\n');
@@ -1172,7 +1328,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var it = byId(SHEET);
     if (!it) return;
     var c = catOf(it),
-      q = st.q[it.id] || 0;
+      q = selQ(it.id);
     var act = it.off ? '<div class="desc"><b>Coming soon</b></div>' : !okToAdd(it) ? '<div class="desc"><b>Not available today</b></div>' : q > 0 ? "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less\">\u2212</button><output>").concat(q).concat(isPc(it) ? q > 1 ? ' packs' : ' pack' : ' kg', "</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More\">+</button></div>") : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD").concat(isPc(it) ? '' : ' 0.5 kg', "</button>");
     var combos = (COMBO[it.id] || []).map(byId).filter(function (x) {
       return x && okToAdd(x);
@@ -1189,10 +1345,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var drawCombos = function drawCombos() {
     var box = $('cmbs');
     if (!box) return;
-    var xs = BEST.filter(function (_ref6) {
-      var _ref7 = _slicedToArray(_ref6, 2),
-        a = _ref7[0],
-        b = _ref7[1];
+    var xs = BEST.filter(function (_ref8) {
+      var _ref9 = _slicedToArray(_ref8, 2),
+        a = _ref9[0],
+        b = _ref9[1];
       var A = byId(a),
         B = byId(b);
       return A && B && okToAdd(A) && okToAdd(B) && st.rates[a] && st.rates[b];
@@ -1203,11 +1359,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (pb) pb.hidden = !xs.length;
     }
     $('cmbmore').hidden = xs.length <= 4;
-    box.innerHTML = xs.map(function (_ref8) {
-      var _ref9 = _slicedToArray(_ref8, 3),
-        a = _ref9[0],
-        b = _ref9[1],
-        t = _ref9[2];
+    box.innerHTML = xs.map(function (_ref0) {
+      var _ref1 = _slicedToArray(_ref0, 3),
+        a = _ref1[0],
+        b = _ref1[1],
+        t = _ref1[2];
       var A = byId(a),
         B = byId(b);
       var qa = isPc(A) ? 1 : 1,
@@ -1223,9 +1379,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var showTab = function showTab(h, keepPos) {
     CUR_TAB = h;
-    TABS.forEach(function (_ref0) {
-      var _ref1 = _slicedToArray(_ref0, 1),
-        k = _ref1[0];
+    TABS.forEach(function (_ref10) {
+      var _ref11 = _slicedToArray(_ref10, 1),
+        k = _ref11[0];
       var sec = tabSec(k);
       if (sec) sec.classList.toggle('tabhide', k !== h);
     });
@@ -1269,11 +1425,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('cpsub').textContent = el.children.length + (box === 'cmbs' ? ' combos' : ' items');
     $('cpmore').innerHTML = TABS.filter(function (x) {
       return x[1] !== box && catCount(x[1]);
-    }).map(function (_ref10) {
-      var _ref11 = _slicedToArray(_ref10, 3),
-        k = _ref11[0],
-        b = _ref11[1],
-        n = _ref11[2];
+    }).map(function (_ref12) {
+      var _ref13 = _slicedToArray(_ref12, 3),
+        k = _ref13[0],
+        b = _ref13[1],
+        n = _ref13[2];
       var first = $(b).querySelector('img.pimg,.pics img');
       return "<button type=\"button\" class=\"cpt".concat(b === 'cmbs' ? ' cmb-t' : '', "\" data-cp=\"").concat(b, "\"><img src=\"").concat(first ? first.getAttribute('src') : 'icon-192.png', "\" alt=\"\" onerror=\"this.src='icon-192.png'\"><div><b>").concat(n, "</b><span>").concat(catCount(b), " ").concat(b === 'cmbs' ? 'combos' : 'items', " \u203A</span></div></button>");
     }).join('');
@@ -1324,6 +1480,93 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       t.hidden = true;
     }, 1800);
   };
+  var isMob = function isMob() {
+    return window.matchMedia('(max-width:999px)').matches;
+  };
+  var openCo = function openCo() {
+    if (!isMob()) {
+      var r = document.querySelector('.rcol');
+      if (r) r.scrollIntoView({
+        behavior: 'smooth'
+      });
+      return;
+    }
+    if (st.zone !== 'in') {
+      window._wantCo = true;
+      _openSheet();
+      return;
+    }
+    if (document.body.classList.contains('co')) return;
+    document.body.classList.add('co');
+    drawCo();
+    update();
+    document.querySelector('.rcol').scrollTop = 0;
+    try {
+      history.pushState({
+        co: 1
+      }, '');
+    } catch (_) {}
+  };
+  var closeCo = function closeCo(fromPop) {
+    if (!document.body.classList.contains('co')) return;
+    document.body.classList.remove('co');
+    $('err').textContent = '';
+    update();
+    if (!fromPop) {
+      try {
+        if (history.state && history.state.co) history.back();
+      } catch (_) {}
+    }
+  };
+  var drawCo = function drawCo() {
+    var t = total();
+    var lines = cartLines().map(function (l) {
+      var it = l.it;
+      var r = st.rates[it.id];
+      var amt = r ? Math.round(r * l.q) : null;
+      return "<div class=\"r\"><span>".concat(tn(it)).concat(l.opt ? ' (' + tx(l.opt) + ')' : '', " \xD7 ").concat(l.q).concat(isPc(it) ? '' : ' kg', "</span><span>").concat(amt != null ? '₹' + amt : '', "</span></div>");
+    }).join('');
+    var rs0 = rupees();
+    var off = bulkOff();
+    var rs = rs0 != null ? Math.round(rs0 - off) : null;
+    $('cosum').innerHTML = "<b style=\"font-size:15px\">".concat(tx('Your order'), "</b>").concat(lines).concat(off ? "<div class=\"r\"><span>".concat(tx('Special booking discount'), "</span><span>\u2212\u20B9").concat(Math.round(off), "</span></div>") : '', "<div class=\"r\"><span>").concat(tx('Delivery'), "</span><span style=\"color:var(--brand-deep)\">").concat(tx('FREE'), "</span></div><div class=\"r tot\"><span>").concat(tx('Total'), " \xB7 ").concat(t, " kg</span><span>").concat(rs != null ? '₹' + rs : '', "</span></div><button type=\"button\" class=\"edit\" id=\"coedit\">").concat(tx('Edit items'), "</button>");
+    $('coloc').textContent = $('dto').textContent;
+    $('cosub').textContent = cartLines().length + ' ' + tx('items') + (rs != null ? ' · ₹' + rs : '');
+  };
+  var markErrors = function markErrors() {
+    var errs = [];
+    var set = function set(id, m) {
+      var e = $('e-' + id);
+      if (e) e.textContent = m || '';
+      var f = $(id);
+      if (f) f.classList.toggle('bad', !!m);
+      if (m) errs.push(id);
+    };
+    set('nm', $('nm').value.trim() ? '' : tx('Please enter your name'));
+    set('ph', /^\d{10}$/.test($('ph').value.replace(/\D/g, '').slice(-10)) ? '' : tx('Enter a 10-digit mobile number'));
+    set('fl', $('fl').value.trim() ? '' : tx('Enter your tower and flat number'));
+    set('ad', $('ap').value.trim() || $('ad').value.trim() ? '' : tx('Enter your address or apartment name'));
+    var se = $('e-slot');
+    if (se) se.textContent = st.slot ? '' : tx('Please choose a delivery slot');
+    if (!st.slot) errs.push('slots');
+    if (errs.length) {
+      if (!$('dform').hidden || errs[0] === 'slots') {} else {
+        $('dsaved').hidden = true;
+        $('dform').hidden = false;
+      }
+      var f = $(errs[0]);
+      if (f) {
+        f.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+        if (f.focus && errs[0] !== 'slots') setTimeout(function () {
+          return f.focus();
+        }, 300);
+      }
+    }
+    return errs.length;
+  };
   var showDone = function showDone(code, free, d) {
     if (d && d.pay_token) {
       var _L = [];
@@ -1340,12 +1583,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     store('tcm_cart', JSON.stringify({
       q: st.q,
-      o: st.o
+      o: st.o,
+      qo: st.qo || {}
     }));
-    lastCart = {
-      q: Object.assign({}, st.q),
-      o: Object.assign({}, st.o)
-    };
+    lastCart = JSON.parse(JSON.stringify({
+      q: st.q,
+      o: st.o,
+      qo: st.qo || {}
+    }));
     $('refb').href = 'https://wa.me/?text=' + encodeURIComponent('I order fresh chicken from TCM Fresh Order with my link and we both get 1 egg FREE: ' + location.origin + location.pathname + '?ref=' + $('ph').value.replace(/\D/g, '').slice(-10));
     $('inst').hidden = !instEv;
     store('tm_ph', $('ph').value);
@@ -1362,9 +1607,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         at: Date.now()
       }));
       $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
-      $('dpay').textContent = 'Pay ₹' + (a % 1 ? a.toFixed(2) : a) + ' now';
+      $('dpay').textContent = 'Pay now · ₹' + (a % 1 ? a.toFixed(2) : a);
       $('dpay').hidden = false;
-      $('dpaytxt').textContent = 'Pay within 6 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in.';
+      $('dpaytxt').textContent = 'Pay within 10 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in.';
     } else {
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp.';
@@ -1372,6 +1617,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? 'Your FREE egg is added to this order!' : 'Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
     $('dloyal').textContent = d && d.stamps != null ? 'Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
+    if (document.body.classList.contains('co')) {
+      document.body.classList.remove('co');
+      try {
+        if (history.state && history.state.co) history.replaceState(null, '');
+      } catch (_) {}
+    }
     $('done').hidden = false;
     window.scrollTo(0, 0);
   };
@@ -1640,8 +1891,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('locsheet').hidden = true;
     document.body.style.overflow = '';
     update();
+    if (window._wantCo) {
+      window._wantCo = false;
+      openCo();
+    }
   });
-  $('chg').addEventListener('click', openSheet);
+  $('chg').addEventListener('click', _openSheet);
 
   /* ---------- order form ---------- */
   var KN = {
@@ -1674,8 +1929,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     m_ghee: 'ಘೀ ರೋಸ್ಟ್ ಮಸಾಲಾ',
     m_garam: 'ಗರಂ ಮಸಾಲಾ'
   };
+  var BSL = ['curry', 'biryani', 'boneless', 'mt_curry', 'egg_12', 'm_chicken'];
   var rowHTML = function rowHTML(it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   };
@@ -1783,6 +2039,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return EN[e.dataset.i] = e.textContent;
   });
   EN.send = 'Place order';
+  Object.keys(EN).forEach(function (k) {
+    if (T.kn[k] || T.hi[k]) I18N.add(EN[k], T.kn[k], T.hi[k]);
+  });
   var SYN = {
     curry: 'curry gravy pieces murga murgi koli kozhi nonveg',
     biryani: 'biryani dum pulao rice',
@@ -1937,7 +2196,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return;
     }
     if (t.dataset.again) {
-      setCart(lastCart.q, lastCart.o);
+      setCart(lastCart.q, lastCart.o, lastCart.qo);
       return;
     }
     if (t.dataset.p) {
@@ -1948,18 +2207,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var st1 = isPc(ITEMS.find(function (x) {
         return x.id === t.dataset.p;
       })) ? 1 : 0.5;
-      st.q[t.dataset.p] = (st.q[t.dataset.p] || 0) + st1;
+      addQ(t.dataset.p, st1);
     } else if (t.dataset.m) {
       var _st = isPc(ITEMS.find(function (x) {
         return x.id === t.dataset.m;
       })) ? 1 : 0.5;
-      st.q[t.dataset.m] = Math.max(0, (st.q[t.dataset.m] || 0) - _st);
+      addQ(t.dataset.m, -_st);
     } else if (t.dataset.o) {
+      qoOf(t.dataset.o);
       st.o[t.dataset.o] = t.dataset.v;
       t.parentNode.querySelectorAll('.chip').forEach(function (c) {
         return c.setAttribute('aria-pressed', c === t);
       });
       syncOptsSafe();
+      update();
     } else if (t.dataset.day !== undefined) {
       st.day = +t.dataset.day;
       st.slot = null;
@@ -2055,8 +2316,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         b = _cb$dataset$combo$spl2[1];
       var A = byId(a),
         B = byId(b);
-      if (A && okToAdd(A) && !(st.q[a] > 0)) st.q[a] = isPc(A) ? 1 : 1;
-      if (B && okToAdd(B) && !(st.q[b] > 0)) st.q[b] = isPc(B) ? 1 : 1;
+      if (A && okToAdd(A) && !(st.q[a] > 0)) addQ(a, 1);
+      if (B && okToAdd(B) && !(st.q[b] > 0)) addQ(b, 1);
       update();
       toast2('Combo added');
       return;
@@ -2117,28 +2378,81 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
   showTab('sec-items', true);
   var busy = false;
-  $('send').addEventListener('click', function () {
-    if ($('send').getAttribute('aria-disabled') === 'true') {
-      if (st.zone !== 'in') {
-        openSheet();
-        return;
+  window.addEventListener('popstate', function () {
+    if (document.body.classList.contains('co') && !(history.state && history.state.co)) closeCo(true);
+  });
+  ['nm', 'ph', 'ap', 'fl', 'ad'].forEach(function (id) {
+    return $(id).addEventListener('input', function () {
+      var f = $(id);
+      f.classList.remove('bad');
+      var e = $('e-' + id);
+      if (e) e.textContent = '';
+      if (id === 'ap') {
+        $('ad').classList.remove('bad');
+        $('e-ad').textContent = '';
       }
-      $('err').textContent = 'Please add: ' + (st.need || []).join(', ');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#coback')) {
+      closeCo();
+      return;
+    }
+    if (e.target.closest('#coedit')) {
+      closeCo();
+      return;
+    }
+    if (e.target.closest('#cochg')) {
+      window._wantCo = true;
+      _openSheet();
+      return;
+    }
+    var sl = e.target.closest('[data-s]');
+    if (sl && $('e-slot')) $('e-slot').textContent = '';
+  });
+  $('send').addEventListener('click', function () {
+    var t = total();
+    if (t < 1) {
+      var m = $('meter');
+      toast2(t ? 1 - t + ' kg more needed – minimum order is 1 kg' : tx('Add items to continue – minimum order is 1 kg'));
+      var bar = document.querySelector('.bar .wrap');
+      bar.classList.remove('shake');
+      void bar.offsetWidth;
+      bar.classList.add('shake');
+      return;
+    }
+    if (isMob() && !document.body.classList.contains('co')) {
+      openCo();
+      return;
+    }
+    if (st.zone !== 'in') {
+      window._wantCo = isMob();
+      _openSheet();
+      return;
+    }
+    if (st.closed && st.day === 0) {
+      $('err').textContent = tx('Today is fully booked – please choose Tomorrow');
+      return;
+    }
+    if (markErrors()) {
+      $('err').textContent = '';
+      return;
+    }
+    if ($('send').getAttribute('aria-disabled') === 'true') {
+      $('err').textContent = tx('Please add') + ': ' + (st.need || []).join(', ');
       return;
     }
     if (busy) return;
     busy = true;
     $('err').textContent = '';
     $('send').textContent = 'Placing…';
-    var items = ITEMS.filter(function (it) {
-      return st.q[it.id];
-    }).map(function (it) {
+    var items = cartLines().map(function (l) {
       return {
-        id: it.id,
-        n: it.n,
-        kg: st.q[it.id],
-        u: isPc(it) ? 'pc' : 'kg',
-        opt: st.o[it.id] || null
+        id: l.it.id,
+        n: l.it.n,
+        kg: l.q,
+        u: isPc(l.it) ? 'pc' : 'kg',
+        opt: l.opt
       };
     });
     var slot = slotText();
@@ -2161,7 +2475,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       p: p
     }, function (err, d) {
       busy = false;
-      $('send').textContent = 'Place order';
+      update();
       if (err) {
         if (/closed/i.test(err)) {
           st.closed = true;
@@ -2204,6 +2518,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
   $('dnew').addEventListener('click', function () {
     st.q = {};
+    st.qo = {};
     st.slot = null;
     renderSlots();
     update();
@@ -2309,9 +2624,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
   myOrders();
   setLang(load('tcm_lang') || 'en');
-  if (st.zone === 'in') {
-    $('locsheet').hidden = true;
-  } else openSheet();
+  $('locsheet').hidden = true;
   setInterval(function () {
     var keep = st.slot;
     renderSlots();

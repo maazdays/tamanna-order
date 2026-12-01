@@ -79,12 +79,13 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
 .steps div.on{color:var(--brand-deep)}.steps div.on:before{background:var(--brand);border-color:var(--brand)}
 .steps div.cur{color:#1B3A0E;font-weight:700}.steps div.cur:before{background:var(--yellow);border-color:#E0B000}
 .loycard{background:#FFF6CC;border:1px solid var(--yellow);color:#1B3A0E;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;font-size:14px;text-align:left}
+.plang{position:absolute;top:10px;right:10px;display:flex;gap:4px}.plang button{border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700}.plang button[aria-pressed=true]{background:#F5C518;color:#1B3A0E;border-color:#F5C518}header{position:relative}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-<header>TCM <span class="lime">Fresh</span><small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
+<header><div class="plang notr"><button type="button" data-pl="en">EN</button><button type="button" data-pl="kn">ಕನ</button><button type="button" data-pl="hi">हि</button></div>TCM <span class="lime">Fresh</span><small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
 <main>
   <div id="msg" class="card"><div class="note">Loading your order…</div></div>
 
@@ -102,6 +103,7 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
       <div id="timer" style="margin-top:6px;font-weight:800;color:#C62828"></div>
       <div style="margin:10px auto 0;display:inline-block;background:#fde3e0;color:#C62828;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.3px">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
       <div class="bill" id="pbill"></div>
+      <div class="note" id="cxlnote" style="margin-top:8px;font-size:12px">Cancel before the store confirms: free. After the store confirms: ₹19. After your item is ready: cannot cancel.</div>
       <div id="cxlwrap"></div>
       <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
       <div class="apps">
@@ -149,6 +151,9 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
     </div>
   </div>
 </main>
+<script src="../i18n.js?v=31"></script>
+<script>(function(){var l='en';try{l=localStorage.getItem('tcm_lang')||'en'}catch(e){}function mark(){var b=document.querySelectorAll('[data-pl]');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-pl')===l))}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-pl]');if(!t)return;l=t.getAttribute('data-pl');try{localStorage.setItem('tcm_lang',l)}catch(_){}I18N.set(l);mark()});I18N.set(l);mark()})();</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 var SB='https://tefofeybcarizgbwngld.supabase.co';
@@ -204,7 +209,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   if(o&&(o.paid||o.status==='cancelled')&&window._ex){clearInterval(window._ex);window._ex=null}
   if(!o){show('<div class="note">We could not find this order. Please check the link, or call us.</div>');return}
   if(o.status==='cancelled'){var late=/Payment not received/.test(o.cancel_reason||'');var rf=o.paid?(+o.amount-(+o.cancel_fee||0)):0;
-    var rsn=(o.cancel_reason||'').replace(/[<>&]/g,'');show('<div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 6 minutes</b>':(rsn?'. Reason: <b>'+rsn+'</b>':''))+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
+    var rsn=(o.cancel_reason||'').replace(/[<>&]/g,'');show('<div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 10 minutes</b>':(rsn?'. Reason: <b>'+rsn+'</b>':''))+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, call '+(o.shop_phone||'99458 94378')+'.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
   if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
   if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
@@ -232,11 +237,11 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
     '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: 500g curry cut free after 6 orders, then 1 egg free every 2 orders.')+'</div>';
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
-  var dl=new Date(o.created_at).getTime()+6*60000;
+  var dl=new Date(o.created_at).getTime()+10*60000;
   if(Date.now()>dl+15000){var ph=(o.shop_phone||'99458 94378');
-    show('<div class="amt" style="font-size:20px">Payment time over</div><div class="note">Order '+o.code+' was not paid within 6 minutes, so it will be cancelled. <b>Please do not pay for this order now.</b><br>If you already paid, send the payment screenshot on WhatsApp or call '+ph+'.</div><a class="btn main" href="../">Place a new order</a><a class="btn wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent('I paid for order '+o.code+' but the page says time over. Screenshot attached.')+'">Send screenshot on WhatsApp</a>');
+    show('<div class="amt" style="font-size:20px">Payment time over</div><div class="note">Order '+o.code+' was not paid within 10 minutes, so it will be cancelled. <b>Please do not pay for this order now.</b><br>If you already paid, send the payment screenshot on WhatsApp or call '+ph+'.</div><a class="btn main" href="../">Place a new order</a><a class="btn wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent('I paid for order '+o.code+' but the page says time over. Screenshot attached.')+'">Send screenshot on WhatsApp</a>');
     if(!window._ex)window._ex=setInterval(load,15000);return}
-  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';setTimeout(load,16000);return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000);$('timer').innerHTML='Pay within '+m+':'+('0'+sec).slice(-2);setTimeout(tick,1000)})();
+  (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';setTimeout(load,16000);return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000),mm=m+':'+('0'+sec).slice(-2);$('timer').innerHTML=l<120000?'<span style="display:inline-block;background:#FFD23F;color:#1B3A0E;border-radius:10px;padding:6px 10px">Only '+mm+' left – pay now to keep your order</span>':'Pay within '+mm;setTimeout(tick,1000)})();
   var KEY='tcm_try_'+o.code;
   function tried(){var t=0;try{t=+localStorage.getItem(KEY)||0}catch(e){}return t}
   function waitView(){$('pay').hidden=true;$('wait').hidden=false;var left=180000-(Date.now()-tried());$('retry').hidden=left>0;if(left>0)setTimeout(function(){$('retry').hidden=false},left)}
