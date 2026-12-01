@@ -463,6 +463,7 @@ body.searching .exmore{display:none}
 .cmb .pics{position:relative;height:auto!important;display:flex;align-items:center;gap:4px;margin-bottom:8px}
 .cmb .pics img{position:static!important;flex:1 1 0;min-width:0;width:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:contain!important;background:#2a9a12;border:0!important;box-shadow:none!important;border-radius:10px}
 .cmb .pics .pl{position:static!important;transform:none!important;flex:0 0 auto;width:20px!important;height:20px!important;font-size:14px}
+.hloy{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -518,6 +519,7 @@ body.searching .exmore{display:none}
 </section>
 <section>
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
+  <div class="loyal on hloy" id="hloyal" hidden></div>
   <div class="again" id="again" hidden></div>
   <p class="hint">Minimum order 1 kg · tap a photo for details</p>
   <div id="items"></div>
@@ -1730,8 +1732,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       h += '<span class="st' + (done ? ' done' : '') + (ms ? ' ms' : '') + (i === 6 ? ' big' : '') + '">' + (done ? '✓' : i === 6 ? '🍗' : ms ? '🥚' : i) + '</span>';
     }
     var r = nextReward(n);
-    h += '</div><div class="stt"><b>' + (r.left === 1 ? 'Next order: ' : r.left + ' more orders: ') + (r.big ? '500g curry cut FREE' : '1 egg FREE') + '</b><small>Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</small></div>';
+    h += '</div><div class="stt"><b>' + (r.left === 1 ? '1 more order to unlock ' : r.left + ' more orders to unlock ') + (r.big ? '500g curry cut FREE' : '1 egg FREE') + '</b><small>Free item is added to your next order automatically · Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</small></div>';
     return h;
+  };
+  var winCard = function winCard(d) {
+    return '<div class="stt"><b>🎉 ' + (d.reward === 'egg' ? 'You unlocked 1 egg FREE!' : 'You unlocked 500g Chicken Curry Cut FREE!') + '</b><small>It will be added to your next order automatically.</small></div>';
+  };
+  var homeLoyal = function homeLoyal() {
+    var ph = (load('tm_ph') || '').replace(/\D/g, '').slice(-10);
+    var b = $('hloyal');
+    if (!b || ph.length !== 10) return;
+    rpc('loyalty_status', {
+      p_phone: ph
+    }, function (e, d) {
+      if (e || !d) return;
+      if (d.rewards > 0) {
+        b.className = 'loyal on hloy win';
+        b.innerHTML = winCard(d);
+      } else {
+        b.className = 'loyal on hloy';
+        b.innerHTML = stampCard(d.stamps || 0);
+      }
+      b.hidden = false;
+    });
   };
   var checkLoyal = function checkLoyal() {
     var ph = $('ph').value.replace(/\D/g, '').slice(-10);
@@ -1752,7 +1775,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       if (d.rewards > 0) {
         box.className = 'loyal on win';
-        box.textContent = d.reward === 'egg' ? 'You have a FREE egg! It will be added to this order.' : 'You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
+        box.innerHTML = '<div class="stt"><b>🎉 ' + (d.reward === 'egg' ? 'You have a FREE egg! It will be added to this order.' : 'You have a FREE 500g Chicken Curry Cut! It will be added to this order.') + '</b></div>';
         return;
       }
       box.className = 'loyal on';
@@ -2751,6 +2774,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     renderSlots();
     update();
   });
+  homeLoyal();
   myOrders();
   setLang(load('tcm_lang') || 'en');
   $('locsheet').hidden = true;
