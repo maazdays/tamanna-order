@@ -917,7 +917,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       sp.hidden = true;
       return;
     }
-    sp.innerHTML = '<b>Special Booking – 6 kg or more</b>Planning a party, function or family get-together?<ul><li>₹' + st.bulk + ' less on every kg</li><li>Priority cutting, packed fresh</li><li>Free delivery, no extra charges</li><li>Book today, tomorrow' + (st.spLabel ? ' or for ' + st.spLabel : '') + '</li></ul>';
+    sp.innerHTML = '<b>Special Booking – 6 kg or more</b>Planning a party, function or family get-together?<ul><li>₹' + st.bulk + ' less on every kg</li><li>Priority cutting, packed fresh</li><li>Free delivery, no extra charges</li><li>Book for today or tomorrow</li></ul>';
     sp.hidden = false;
   };
   var myOrders = function myOrders() {
@@ -2884,7 +2884,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     st.bulk = +d.bulk_off || 0;
     st.spLabel = d.special_label || '';
-    if (d.special_day) {
+    if (false && d.special_day) {
       var off = Math.round((Date.parse(d.special_day) - Date.parse(istDate(0))) / 864e5);
       if (off > 1) {
         var b = document.createElement('button');
