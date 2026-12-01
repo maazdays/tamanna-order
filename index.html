@@ -444,6 +444,14 @@ html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
 .cats button[aria-pressed=true]{border-color:var(--brand)!important;background:#F2FAEC!important;color:var(--brand-deep)!important;font-weight:800!important}
 .cats button[data-cat=sec-combo]{background:#FFF6CC!important}.cats button[data-cat=sec-combo][aria-pressed=true]{border-color:var(--yellow)!important;background:#FFF0A8!important;color:#1B3A0E!important}
 @media(min-width:1000px){.cats{grid-template-columns:repeat(5,110px);justify-content:start}.cats button img{width:64px;height:64px}}
+
+.clp .item:nth-child(n){display:flex!important}.cmbs.clp .cmb:nth-child(n){display:block!important}
+.vall,#cmbmore{display:none!important}
+.exmore{margin:6px 0 18px}.exmore h3{margin:4px 4px 10px;font-size:16px}
+.exg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.exg button{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:8px 4px;font:700 12px Poppins,sans-serif;color:var(--ink);cursor:pointer}
+.exg img{width:100%;max-width:72px;aspect-ratio:1;border-radius:12px;object-fit:cover}
+body.searching .exmore{display:none}
 </style>
 </head>
 <body>
@@ -524,6 +532,7 @@ html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
   <p class="hint" data-i="hxh">Add to your order – packed with your chicken.</p>
   <div id="addons"></div>
 </section>
+<div class="exmore" id="exmore"></div>
 </div>
 <div class="rcol">
 <div class="cohead"><button type="button" id="coback" aria-label="Back">‹</button><div><b data-i="coh">Checkout</b><span id="cosub"></span></div></div>
@@ -1382,12 +1391,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "<div class=\"cmb\"><div class=\"pics\" data-open=\"".concat(a, "\"><img src=\"").concat(imgOf(A), "\" alt=\"\" loading=\"lazy\"><span class=\"pl\">+</span><img src=\"").concat(imgOf(B), "\" alt=\"\" loading=\"lazy\"></div><b>").concat(t, "</b><div class=\"cq\">").concat(A.n.replace(/^Chicken /, ''), " 1 kg + ").concat(B.n.replace(/ \(.*\)$/, ''), "</div><div class=\"cp\">\u20B9").concat(pr, "</div><button type=\"button\" data-combo=\"").concat(a, "|").concat(b, "\" class=\"").concat(has ? 'done' : '', "\">").concat(has ? 'Added ✓' : 'Add combo', "</button></div>");
     }).join('');
   };
+  var drawExmore = function drawExmore(h) {
+    var ex = $('exmore');
+    if (!ex) return;
+    var o = Object.keys(TABIMG).filter(function (k) {
+      return k !== h;
+    });
+    ex.innerHTML = '<h3>Explore more</h3><div class="exg">' + o.map(function (k) {
+      return '<button type="button" data-cat="' + k + '" data-ex="1"><img src="img/cat_' + TABIMG[k] + '.jpg?v=3" alt="" loading="lazy"><span>' + TABLBL[k] + '</span></button>';
+    }).join('') + '</div>';
+  };
   var tabSec = function tabSec(h) {
     var e = $(h);
     return e ? e.closest('section') : null;
   };
   var showTab = function showTab(h, keepPos) {
     CUR_TAB = h;
+    drawExmore(h);
     TABS.forEach(function (_ref10) {
       var _ref11 = _slicedToArray(_ref10, 1),
         k = _ref11[0];
@@ -2002,6 +2022,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     });
     ITEMS.length = 0;
     d.forEach(function (c) {
+      if (c.id === 'mutton') return;
       var k = keep[c.id] || {};
       ITEMS.push({
         id: c.id,
@@ -2402,6 +2423,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
 
   /* ---------- category tabs (fixed in one place) + full category page ---------- */
+  var TABIMG = {
+      'sec-combo': 'combo',
+      'sec-items': 'chicken',
+      'sec-mutton': 'mutton',
+      'sec-eggs': 'eggs',
+      'sec-masala': 'masala'
+    },
+    TABLBL = {
+      'sec-combo': 'Combos',
+      'sec-items': 'Chicken',
+      'sec-mutton': 'Mutton',
+      'sec-eggs': 'Eggs',
+      'sec-masala': 'Masalas'
+    };
   var TABS = [['sec-combo', 'cmbs', 'Best combos'], ['sec-items', 'items', 'Fresh chicken'], ['sec-mutton', 'mutton', 'Fresh mutton'], ['sec-eggs', 'eggs', 'Eggs'], ['sec-masala', 'addons', 'Masalas']];
   var CUR_TAB = 'sec-items';
   setDbh();
@@ -2412,6 +2447,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-cat]');
     if (c) {
+      if (c.dataset.ex) {
+        showTab(c.dataset.cat, true);
+        var sec = tabSec(c.dataset.cat),
+          dbh = $('dbar0') ? $('dbar0').offsetHeight : 0;
+        if (sec) window.scrollTo(0, sec.getBoundingClientRect().top + window.pageYOffset - (dbh + $('cats').offsetHeight + 6));
+        return;
+      }
       showTab(c.dataset.cat);
       try {
         c.scrollIntoView({
