@@ -355,6 +355,24 @@ body.searching .clp .item{display:flex}
 .vall[hidden]{display:none}
 body.searching .vall{display:none}
 section .hint{font-size:12px;margin-bottom:8px}
+
+/* ===== best combos ===== */
+section.combos{background:linear-gradient(160deg,#FFF9DB 0%,#FFF1B0 100%);border:2px solid var(--yellow);position:relative}
+section.combos h2.s{display:flex;align-items:center;gap:8px}
+section.combos h2.s .bdg{background:var(--yellow);color:#1B3A0E;font-size:11px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px}
+.cmbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:1000px){.cmbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cmb{background:#fff;border-radius:14px;padding:8px;box-shadow:0 2px 8px rgba(120,90,0,.12);display:flex;flex-direction:column}
+.cmb .pics{position:relative;height:96px;margin-bottom:6px}
+.cmb .pics img{position:absolute;width:72%;aspect-ratio:1/1;height:auto;max-height:96px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.cmb .pics img:first-child{left:0;top:0}.cmb .pics img:last-child{left:auto;top:auto;right:0;bottom:0;width:46%;max-height:62px}
+.cmb .pics .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--yellow);color:#1B3A0E;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2;font-size:16px}
+.cmb b{font-size:13px;line-height:1.25;color:var(--ink);min-height:33px}
+.cmb .cq{font-size:11px;color:var(--ink-muted);margin-top:2px}
+.cmb .cp{font:800 15px Poppins,sans-serif;color:var(--brand-deep);margin:4px 0 6px}.cmb .cp s{font-weight:500;font-size:12px;color:#8a948a;margin-left:4px}
+.cmb button{margin-top:auto;min-height:38px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:700 13px Poppins,sans-serif;cursor:pointer}
+.cmb button.done{background:var(--card-soft);color:var(--brand-deep)}
+.cmbs.clp .cmb:nth-child(n+5){display:none}
 </style>
 </head>
 <body>
@@ -396,10 +414,16 @@ section .hint{font-size:12px;margin-bottom:8px}
 </div></header>
 
 <main>
-<div class="cats" id="cats"><button type="button" data-cat="sec-items" aria-pressed="true">Chicken</button><button type="button" data-cat="sec-mutton" aria-pressed="false">Mutton</button><button type="button" data-cat="sec-eggs" aria-pressed="false">Eggs</button><button type="button" data-cat="sec-masala" aria-pressed="false">Masalas</button></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false">Combos</button><button type="button" data-cat="sec-items" aria-pressed="true">Chicken</button><button type="button" data-cat="sec-mutton" aria-pressed="false">Mutton</button><button type="button" data-cat="sec-eggs" aria-pressed="false">Eggs</button><button type="button" data-cat="sec-masala" aria-pressed="false">Masalas</button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
+<section class="combos" id="sec-combo" hidden>
+  <h2 class="s"><span data-i="hc">Best combos</span><span class="bdg">SAVE TIME</span></h2>
+  <p class="hint" data-i="hch">Meat + the right masala, added in one tap</p>
+  <div class="cmbs clp" id="cmbs"></div>
+  <button type="button" class="vall" id="cmbmore" hidden>View all combos ›</button>
+</section>
 <section>
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="again" id="again" hidden></div>
@@ -1013,6 +1037,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }, 0);
   };
   var drawRates = function drawRates() {
+    if (typeof drawCombos === 'function') setTimeout(drawCombos, 0);
     ITEMS.forEach(function (it) {
       var e = $('pr-' + it.id);
       if (!e) return;
@@ -1063,6 +1088,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var s = $('send');
     s.setAttribute('aria-disabled', need.length ? 'true' : 'false');
     if (typeof SHEET !== 'undefined' && SHEET) drawPd();
+    if (typeof drawCombos === 'function') drawCombos();
   };
   var message = function message(id, free) {
     var lines = ITEMS.filter(function (it) {
@@ -1134,11 +1160,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "<span>".concat(x, "</span>");
     }).join(''), "</div>\n  <div class=\"desc\">").concat(it.d ? it.d + '. ' : '').concat(DESC[c] || '').concat(c === 'chicken' || c === 'mutton' ? ' Minimum order 1 kg in total.' : '', "</div>\n  ").concat(it.opts ? "<div class=\"opts\">".concat(it.opts.map(function (o) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat((st.o[it.id] || it.opts[0]) === o, "\">").concat(o, "</button>");
-    }).join(''), "</div>") : '', "\n  <div class=\"act\">").concat(act, "</div>\n  ").concat(combos.length ? "<h4>Make it a combo</h4>".concat(combos.map(function (cb) {
-      return "<div class=\"combo\"><img src=\"".concat(imgOf(it), "\" alt=\"\"><span class=\"plus\">+</span><img src=\"").concat(imgOf(cb), "\" alt=\"\"><div class=\"ct\"><b>").concat(it.n.replace(/^Chicken /, ''), " + ").concat(cb.n.replace(/ Masala$/, ' masala'), "</b>").concat(isPc(it) ? '1 pack' : '1 kg', " + ").concat(isPc(cb) ? '1 pack' : '1 kg', "</div><button type=\"button\" data-combo=\"").concat(it.id, "|").concat(cb.id, "\">Add both</button></div>");
-    }).join('')) : '', "\n  ").concat(rel.length ? "<h4>".concat(c === 'masala' ? 'Goes well with' : 'Customers also buy', "</h4><div class=\"rel\">").concat(rel.map(function (r) {
+    }).join(''), "</div>") : '', "\n  <div class=\"act\">").concat(act, "</div>\n  ").concat(rel.length ? "<h4>".concat(c === 'masala' ? 'Goes well with' : 'Customers also buy', "</h4><div class=\"rel\">").concat(rel.map(function (r) {
       return "<div class=\"rc\" data-open=\"".concat(r.id, "\"><img src=\"").concat(imgOf(r), "\" alt=\"\" loading=\"lazy\" onerror=\"this.style.visibility='hidden'\"><b>").concat(r.n, "</b><span>").concat(priceTxt(r), "</span>").concat(okToAdd(r) ? "<button type=\"button\" class=\"mini\" data-p=\"".concat(r.id, "\">").concat((st.q[r.id] || 0) > 0 ? 'Added · ' + st.q[r.id] + (isPc(r) ? '' : ' kg') : 'ADD', "</button>") : '', "</div>");
     }).join(''), "</div>") : '');
+  };
+  var drawCombos = function drawCombos() {
+    var box = $('cmbs');
+    if (!box) return;
+    var xs = BEST.filter(function (_ref6) {
+      var _ref7 = _slicedToArray(_ref6, 2),
+        a = _ref7[0],
+        b = _ref7[1];
+      var A = byId(a),
+        B = byId(b);
+      return A && B && okToAdd(A) && okToAdd(B) && st.rates[a] && st.rates[b];
+    });
+    $('sec-combo').hidden = !xs.length;
+    $('cmbmore').hidden = xs.length <= 4;
+    box.innerHTML = xs.map(function (_ref8) {
+      var _ref9 = _slicedToArray(_ref8, 3),
+        a = _ref9[0],
+        b = _ref9[1],
+        t = _ref9[2];
+      var A = byId(a),
+        B = byId(b);
+      var qa = isPc(A) ? 1 : 1,
+        qb = 1;
+      var pr = Math.round(qa * st.rates[a] + qb * st.rates[b]);
+      var has = (st.q[a] || 0) > 0 && (st.q[b] || 0) > 0;
+      return "<div class=\"cmb\"><div class=\"pics\" data-open=\"".concat(a, "\"><img src=\"").concat(imgOf(A), "\" alt=\"\" loading=\"lazy\"><span class=\"pl\">+</span><img src=\"").concat(imgOf(B), "\" alt=\"\" loading=\"lazy\"></div><b>").concat(t, "</b><div class=\"cq\">").concat(A.n.replace(/^Chicken /, ''), " 1 kg + ").concat(B.n.replace(/ \(.*\)$/, ''), "</div><div class=\"cp\">\u20B9").concat(pr, "</div><button type=\"button\" data-combo=\"").concat(a, "|").concat(b, "\" class=\"").concat(has ? 'done' : '', "\">").concat(has ? 'Added ✓' : 'Add combo', "</button></div>");
+    }).join('');
   };
   var toast2 = function toast2(m) {
     var t = document.getElementById('tt2');
@@ -1552,6 +1603,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       b4: 'ಎಲ್ಲಾ ಕಟ್ ಮೀಡಿಯಂ ಸೈಜ್',
       h1: 'ಫ್ರೆಶ್ ಚಿಕನ್',
       hm: 'ಫ್ರೆಶ್ ಮಟನ್',
+      hc: 'ಬೆಸ್ಟ್ ಕಾಂಬೋ',
+      hch: 'ಮಾಂಸ + ಸರಿಯಾದ ಮಸಾಲಾ, ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ',
       hmh: '0.5 kg ಹಂತಗಳಲ್ಲಿ · ಆರ್ಡರ್ ನಂತರ ಕಟ್',
       he: 'ಮೊಟ್ಟೆ',
       heh: 'ಬಿಳಿ ಮೊಟ್ಟೆ, ಸುರಕ್ಷಿತ ಪ್ಯಾಕ್',
@@ -1583,6 +1636,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       b4: 'सभी कट मीडियम साइज़',
       h1: 'ताज़ा चिकन',
       hm: 'ताज़ा मटन',
+      hc: 'बेस्ट कॉम्बो',
+      hch: 'मीट + सही मसाला, एक टैप में',
       hmh: '0.5 kg के हिसाब से · ऑर्डर के बाद कटाई',
       he: 'अंडे',
       heh: 'सफ़ेद अंडे, सुरक्षित पैक',
@@ -1906,6 +1961,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closePd();
+  });
+  var BEST = [['curry', 'm_chicken', 'Chicken curry combo'], ['biryani', 'm_biryani', 'Biryani combo'], ['kabab', 'm_kabab', 'Kabab & tikka combo'], ['legs', 'm_tandoori', 'Tandoori legs combo'], ['mt_curry', 'm_garam', 'Mutton curry combo'], ['mt_biryani', 'm_biryani', 'Mutton biryani combo'], ['wings', 'm_chilli', 'Chilli wings combo'], ['curry', 'egg_6', 'Curry cut + eggs']];
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest('#cmbmore');
+    if (!m) return;
+    var b = $('cmbs');
+    var open = b.classList.toggle('clp') === false;
+    m.textContent = open ? 'Show less' : 'View all combos ›';
   });
   var busy = false;
   $('send').addEventListener('click', function () {
