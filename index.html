@@ -238,9 +238,8 @@ header .sub{color:rgba(255,255,255,.85)}
 .cats button:disabled{color:#9aa39a;background:#f1f3ef}
 section{background:var(--card);border-radius:16px;box-shadow:var(--sh)}
 h2.s{color:var(--ink);font-family:Poppins,sans-serif}
-#items,#addons{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-@media (min-width:700px){#items,#addons{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1300px){#items,#addons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#items,#addons,#mutton,#eggs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:700px){#items,#addons,#mutton,#eggs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .item{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-areas:"img info" "img act" "opt opt";column-gap:12px;row-gap:6px;align-items:start;border:1px solid var(--border);border-radius:16px;padding:10px;background:#fff;box-shadow:none}
 .item .pimg,.item .noimg{grid-area:img;width:84px;height:84px;border-radius:12px;background:var(--card-soft)}
 .item .noimg{font-size:20px;color:var(--brand-deep)}
@@ -321,7 +320,7 @@ label{font-weight:600;color:var(--ink)}
 </div></header>
 
 <main>
-<div class="cats" id="cats"><button type="button" data-cat="sec-items" aria-pressed="true">Chicken</button><button type="button" data-cat="sec-masala" aria-pressed="false">Masalas</button><button type="button" disabled>Mutton · soon</button></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-items" aria-pressed="true">Chicken</button><button type="button" data-cat="sec-mutton" aria-pressed="false">Mutton</button><button type="button" data-cat="sec-eggs" aria-pressed="false">Eggs</button><button type="button" data-cat="sec-masala" aria-pressed="false">Masalas</button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
@@ -334,6 +333,18 @@ label{font-weight:600;color:var(--ink)}
   <div id="items"></div>
   <div class="meter" id="meter"><i></i></div>
   <div class="mtxt" id="mtxt">0 kg selected — add at least 1 kg</div>
+</section>
+
+<section>
+  <h2 class="s" id="sec-mutton"><span data-i="hm">Fresh mutton</span></h2>
+  <p class="hint" data-i="hmh">Quantity in 0.5 kg steps · cut fresh after you order</p>
+  <div id="mutton"></div>
+</section>
+
+<section>
+  <h2 class="s" id="sec-eggs"><span data-i="he">Eggs</span></h2>
+  <p class="hint" data-i="heh">White eggs, packed safely with your order</p>
+  <div id="eggs"></div>
 </section>
 
 <section>
@@ -592,10 +603,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     } catch (_) {}
   };
   var renderItems = function renderItems() {
-    $('items').innerHTML = ITEMS.filter(function (it) {
-      return !isPc(it);
-    }).map(rowHTML).join('');
-    $('addons').innerHTML = ITEMS.filter(isPc).map(rowHTML).join('');
+    Object.keys(BOX).forEach(function (c) {
+      var el = $(BOX[c]);
+      var xs = ITEMS.filter(function (it) {
+        return catOf(it) === c;
+      });
+      el.innerHTML = xs.map(rowHTML).join('');
+      var sec = el.closest('section');
+      if (sec) sec.hidden = !xs.length;
+    });
     ITEMS.forEach(function (it) {
       if (it.opts && !st.o[it.id]) st.o[it.id] = it.opts[0];
     });
@@ -695,15 +711,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var e = $(id);
       if (e) e.style.display = words.length ? 'none' : '';
     });
-    var ms = $('addons').closest('section');
-    ms.hidden = !!words.length && !none && !ITEMS.some(function (it) {
-      return isPc(it) && $('row-' + it.id) && !$('row-' + it.id).hidden;
+    Object.keys(BOX).forEach(function (c) {
+      var xs = ITEMS.filter(function (it) {
+        return catOf(it) === c;
+      });
+      var vis = xs.some(function (it) {
+        return $('row-' + it.id) && !$('row-' + it.id).hidden;
+      });
+      var el = $(BOX[c]);
+      if (c === 'chicken') {
+        el.style.display = vis ? '' : 'none';
+        return;
+      }
+      var sec = el.closest('section');
+      if (sec) sec.hidden = !xs.length || !!words.length && !none && !vis;
     });
-    var fs = $('items').closest('section');
-    var anyMeat = ITEMS.some(function (it) {
-      return !isPc(it) && $('row-' + it.id) && !$('row-' + it.id).hidden;
-    });
-    $('items').style.display = anyMeat ? '' : 'none';
     var sg = $('sugg');
     if (!words.length) {
       sg.hidden = true;
@@ -1077,14 +1099,53 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     n: 'Chicken Drumsticks / Legs',
     d: 'Whole legs'
   }, {
+    id: 'c_keema',
+    n: 'Chicken Keema',
+    d: 'Fresh minced chicken'
+  }, {
+    id: 'wings',
+    n: 'Chicken Wings',
+    d: 'Whole wings, cleaned',
+    opts: ['With skin', 'Skinless']
+  }, {
     id: 'whole',
     n: 'Whole Chicken (skinless)',
     d: 'Cleaned, medium cut'
   }, {
-    id: 'mutton',
-    n: 'Mutton',
-    d: 'Coming soon',
-    off: true
+    id: 'mt_curry',
+    n: 'Mutton Curry Cut',
+    d: 'Medium pieces with bone'
+  }, {
+    id: 'mt_biryani',
+    n: 'Mutton Biryani Cut',
+    d: 'Bigger pieces with bone and some fat'
+  }, {
+    id: 'mt_boneless',
+    n: 'Mutton Boneless',
+    d: 'Clean boneless pieces'
+  }, {
+    id: 'mt_keema',
+    n: 'Mutton Keema',
+    d: 'Fresh minced mutton'
+  }, {
+    id: 'mt_chops',
+    n: 'Mutton Chops',
+    d: 'Rib chops for fry and gravy'
+  }, {
+    id: 'egg_6',
+    n: 'White Eggs (6 pcs)',
+    d: 'Farm fresh white eggs',
+    u: 'pc'
+  }, {
+    id: 'egg_12',
+    n: 'White Eggs (12 pcs)',
+    d: 'Farm fresh white eggs',
+    u: 'pc'
+  }, {
+    id: 'egg_30',
+    n: 'White Eggs (tray of 30)',
+    d: 'Full tray, farm fresh',
+    u: 'pc'
   }, {
     id: 'm_chicken',
     n: 'Chicken Masala',
@@ -1143,6 +1204,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }];
   var isPc = function isPc(it) {
     return it.u === 'pc';
+  };
+  var catOf = function catOf(it) {
+    return /^m_/.test(it.id) ? 'masala' : /^mt_|^mutton/.test(it.id) ? 'mutton' : /^egg/.test(it.id) ? 'eggs' : 'chicken';
+  };
+  var BOX = {
+    chicken: 'items',
+    mutton: 'mutton',
+    eggs: 'eggs',
+    masala: 'addons'
   };
   var initials = function initials(n) {
     return String(n || '').replace(/chicken|masala|\(.*?\)/gi, '').trim().split(/[\s\/]+/).filter(Boolean).slice(0, 2).map(function (w) {
@@ -1231,6 +1301,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     legs: 'ಚಿಕನ್ ಲೆಗ್ ಪೀಸ್',
     whole: 'ಇಡೀ ಕೋಳಿ',
     mutton: 'ಮಟನ್',
+    c_keema: 'ಚಿಕನ್ ಕೀಮಾ',
+    wings: 'ಚಿಕನ್ ವಿಂಗ್ಸ್',
+    mt_curry: 'ಮಟನ್ ಕರಿ ಕಟ್',
+    mt_biryani: 'ಮಟನ್ ಬಿರಿಯಾನಿ ಕಟ್',
+    mt_boneless: 'ಬೋನ್‌ಲೆಸ್ ಮಟನ್',
+    mt_keema: 'ಮಟನ್ ಕೀಮಾ',
+    mt_chops: 'ಮಟನ್ ಚಾಪ್ಸ್',
+    egg_6: 'ಬಿಳಿ ಮೊಟ್ಟೆ (6)',
+    egg_12: 'ಬಿಳಿ ಮೊಟ್ಟೆ (12)',
+    egg_30: 'ಬಿಳಿ ಮೊಟ್ಟೆ (30 ಟ್ರೇ)',
     m_chicken: 'ಚಿಕನ್ ಮಸಾಲಾ',
     m_biryani: 'ಬಿರಿಯಾನಿ ಮಸಾಲಾ',
     m_kabab: 'ಕಬಾಬ್ ಮಸಾಲಾ',
@@ -1289,6 +1369,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       b3: '100% ಹಲಾಲ್',
       b4: 'ಎಲ್ಲಾ ಕಟ್ ಮೀಡಿಯಂ ಸೈಜ್',
       h1: 'ಫ್ರೆಶ್ ಚಿಕನ್',
+      hm: 'ಫ್ರೆಶ್ ಮಟನ್',
+      hmh: '0.5 kg ಹಂತಗಳಲ್ಲಿ · ಆರ್ಡರ್ ನಂತರ ಕಟ್',
+      he: 'ಮೊಟ್ಟೆ',
+      heh: 'ಬಿಳಿ ಮೊಟ್ಟೆ, ಸುರಕ್ಷಿತ ಪ್ಯಾಕ್',
       hx: 'ಮಸಾಲಾ',
       hxh: 'ಆಯ್ಕೆ – ನಿಮ್ಮ ಆರ್ಡರ್ ಜೊತೆ ಪ್ಯಾಕ್',
       h2: 'ಡೆಲಿವರಿ ವಿವರ',
@@ -1316,6 +1400,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       b3: '100% हलाल',
       b4: 'सभी कट मीडियम साइज़',
       h1: 'ताज़ा चिकन',
+      hm: 'ताज़ा मटन',
+      hmh: '0.5 kg के हिसाब से · ऑर्डर के बाद कटाई',
+      he: 'अंडे',
+      heh: 'सफ़ेद अंडे, सुरक्षित पैक',
       hx: 'मसाले',
       hxh: 'वैकल्पिक – आपके ऑर्डर के साथ पैक',
       h2: 'डिलीवरी जानकारी',
@@ -1348,6 +1436,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     legs: 'leg legs drumstick tangdi lollipop tandoori fry',
     whole: 'whole full bird roast',
     mutton: 'mutton goat lamb',
+    c_keema: 'keema mince qeema chicken',
+    wings: 'wings fry starter',
+    mt_curry: 'mutton goat curry gravy bakra',
+    mt_biryani: 'mutton goat biryani',
+    mt_boneless: 'mutton goat boneless',
+    mt_keema: 'mutton goat keema mince qeema',
+    mt_chops: 'mutton goat chops ribs fry',
+    egg_6: 'egg eggs anda motte',
+    egg_12: 'egg eggs anda motte dozen',
+    egg_30: 'egg eggs anda motte tray',
     m_chicken: 'masala curry spice',
     m_biryani: 'masala biryani spice',
     m_kabab: 'masala kabab kebab tikka',
@@ -1360,7 +1458,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     m_ghee: 'masala ghee roast mangalore',
     m_garam: 'masala garam spice'
   };
-  var PH = ['curry cut', 'biryani', 'kabab', 'boneless', 'masala', 'legs', 'tandoori'];
+  var PH = ['curry cut', 'mutton', 'eggs', 'biryani', 'kabab', 'boneless', 'keema', 'masala'];
   var phi = 0;
   setInterval(function () {
     var i = $('q');
