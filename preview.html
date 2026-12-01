@@ -464,6 +464,13 @@ body.searching .exmore{display:none}
 .cmb .pics img{position:static!important;flex:1 1 0;min-width:0;width:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:contain!important;background:#2a9a12;border:0!important;box-shadow:none!important;border-radius:10px}
 .cmb .pics .pl{position:static!important;transform:none!important;flex:0 0 auto;width:20px!important;height:20px!important;font-size:14px}
 .hloy{margin:0 0 12px}
+
+header .sechint,.sechint{display:none!important}
+header .headline{font-size:22px!important;margin:10px 0 0!important;line-height:1.2}
+.hchips{display:flex;gap:6px;margin-top:10px;flex-wrap:nowrap;overflow:hidden}.hchips span{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+header .openpill{margin-top:8px!important}
+.hloy .stt small{display:none}.hloy .stc{margin-bottom:6px}.hloy .stc .st{max-width:34px}.hloy .stc .st.big{max-width:40px;font-size:18px}.hloy{padding:10px 12px!important}
+.item .kn,.pd .kn{display:none!important}
 </style>
 </head>
 <body>
@@ -497,13 +504,10 @@ body.searching .exmore{display:none}
 <header><div class="wrap">
   <div class="lang notr"><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ</button><button type="button" data-lang="hi">हि</button></div>
   <h1 class="logo notr">TCM <span>Fresh</span></h1>
-  <p class="sub" style="margin:2px 0 0">Tamanna Chicken &amp; Mutton Center · Bhoganahalli</p>
   <div class="openpill" id="openpill"><i></i><span id="opentxt">Open · 7 AM–10 PM</span></div>
-  <p class="headline" data-i="hl">Fresh chicken &amp; mutton, delivered in your slot</p>
+  <p class="headline">Fresh chicken &amp; mutton</p>
   <div class="trust"><div><b data-i="b1">Cut after you order</b><span data-i="b1s">Never pre-cut</span></div><div><b data-i="b2">Never frozen</b><span data-i="b2s">Farm fresh daily</span></div><div><b data-i="b3">100% Halal</b><span data-i="b3s">Medium size cuts</span></div></div>
-  <p class="tline" data-i="tl">Cut after you order · Never frozen · 100% Halal · Medium size cuts</p>
-  <div class="ystrip" data-i="ys">Min order 1 kg · Bhoganahalli zone only</div>
-  <div class="lteaser"><span>🎁 Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</span></div>
+  <div class="hchips"><span>✓ Cut after order</span><span>✓ Never frozen</span><span>✓ 100% Halal</span></div>
 </div></header>
 
 <main>
@@ -513,7 +517,7 @@ body.searching .exmore{display:none}
 <div class="lcol">
 <section class="combos" id="sec-combo" hidden>
   <h2 class="s"><span data-i="hc">Best combos</span><span class="bdg">SAVE TIME</span></h2>
-  <p class="hint" data-i="hch">Meat + the right masala, added in one tap</p>
+  <p class="hint sechint" data-i="hch">Meat + the right masala, added in one tap</p>
   <div class="cmbs clp" id="cmbs"></div>
   <button type="button" class="vall" id="cmbmore" hidden>View all combos ›</button>
 </section>
@@ -521,7 +525,7 @@ body.searching .exmore{display:none}
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="loyal on hloy" id="hloyal" hidden></div>
   <div class="again" id="again" hidden></div>
-  <p class="hint">Minimum order 1 kg · tap a photo for details</p>
+  <p class="hint sechint">Minimum order 1 kg · tap a photo for details</p>
   <div id="items"></div>
   <div class="packs" id="packs"></div>
   <div class="special" id="special" hidden></div>
@@ -531,19 +535,19 @@ body.searching .exmore{display:none}
 
 <section>
   <h2 class="s" id="sec-mutton"><span data-i="hm">Fresh mutton</span></h2>
-  <p class="hint" data-i="hmh">Quantity in 0.5 kg steps · cut fresh after you order</p>
+  <p class="hint sechint" data-i="hmh">Quantity in 0.5 kg steps · cut fresh after you order</p>
   <div id="mutton"></div>
 </section>
 
 <section>
   <h2 class="s" id="sec-eggs"><span data-i="he">Eggs</span></h2>
-  <p class="hint" data-i="heh">White eggs, packed safely with your order</p>
+  <p class="hint sechint" data-i="heh">White eggs, packed safely with your order</p>
   <div id="eggs"></div>
 </section>
 
 <section>
   <h2 class="s" id="sec-masala"><span data-i="hx">Masalas</span></h2>
-  <p class="hint" data-i="hxh">Add to your order – packed with your chicken.</p>
+  <p class="hint sechint" data-i="hxh">Add to your order – packed with your chicken.</p>
   <div id="addons"></div>
 </section>
 <div class="exmore" id="exmore"></div>
@@ -2056,7 +2060,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     m_ghee: 'ಘೀ ರೋಸ್ಟ್ ಮಸಾಲಾ',
     m_garam: 'ಗರಂ ಮಸಾಲಾ'
   };
-  var BSL = ['curry', 'biryani', 'boneless', 'mt_curry', 'egg_12', 'm_chicken'];
+  var BSL = ['curry', 'mt_curry', 'egg_12', 'm_chicken'];
   var rowHTML = function rowHTML(it) {
     return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
