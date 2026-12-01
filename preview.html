@@ -452,6 +452,17 @@ html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
 .exg button{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:8px 4px;font:700 12px Poppins,sans-serif;color:var(--ink);cursor:pointer}
 .exg img{width:100%;max-width:72px;aspect-ratio:1;border-radius:12px;object-fit:cover}
 body.searching .exmore{display:none}
+
+.lteaser{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lteaser span{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.stc{display:flex;gap:6px;align-items:center;margin-bottom:8px}.stc .st{flex:1;aspect-ratio:1;max-width:44px;border-radius:50%;border:2px dashed #E0C24A;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#8A7A2A;background:#fff}
+.stc .st.ms{border-style:solid;font-size:18px}.stc .st.big{max-width:52px;border-color:#2F8A17;border-width:3px;font-size:22px}
+.stc .st.done{background:#2F8A17;border:2px solid #2F8A17;color:#fff;font-size:16px}
+.stt b{display:block;font-size:14px;color:#1B3A0E}.stt small{display:block;font-size:11.5px;color:#55604F;margin-top:2px}
+#dloyal{text-align:left;margin:12px 0}#dloyal[hidden]{display:none}
+
+.cmb .pics{position:relative;height:auto!important;display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.cmb .pics img{position:static!important;flex:1 1 0;min-width:0;width:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:contain!important;background:#2a9a12;border:0!important;box-shadow:none!important;border-radius:10px}
+.cmb .pics .pl{position:static!important;transform:none!important;flex:0 0 auto;width:20px!important;height:20px!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -491,6 +502,7 @@ body.searching .exmore{display:none}
   <div class="trust"><div><b data-i="b1">Cut after you order</b><span data-i="b1s">Never pre-cut</span></div><div><b data-i="b2">Never frozen</b><span data-i="b2s">Farm fresh daily</span></div><div><b data-i="b3">100% Halal</b><span data-i="b3s">Medium size cuts</span></div></div>
   <p class="tline" data-i="tl">Cut after you order · Never frozen · 100% Halal · Medium size cuts</p>
   <div class="ystrip" data-i="ys">Min order 1 kg · Bhoganahalli zone only</div>
+  <div class="lteaser"><span>🎁 Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</span></div>
 </div></header>
 
 <main>
@@ -584,7 +596,7 @@ body.searching .exmore{display:none}
   <p id="dpaytxt">We will confirm your order and send the exact total and payment link on WhatsApp.</p>
   <a class="wa" id="dwa" href="#" target="_blank" rel="noopener">Get order updates on WhatsApp</a>
   <p class="dsmall">Tap the green button and press Send in WhatsApp so we can message you updates.</p>
-  <p class="dsmall" id="dloyal"></p>
+  <div class="loyal on" id="dloyal" hidden></div>
   <a class="refb" id="refb" href="#" target="_blank" rel="noopener">Invite a friend – you both get 1 egg FREE</a>
   <button class="inst" id="inst" type="button" hidden>Add TCM Fresh to your home screen</button>
   <button class="chg" id="dnew" type="button" style="margin-top:12px">Place another order</button>
@@ -1602,7 +1614,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('cosum').innerHTML = "<b style=\"font-size:15px\">".concat(tx('Your order'), "</b>").concat(lines).concat(off ? "<div class=\"r\"><span>".concat(tx('Special booking discount'), "</span><span>\u2212\u20B9").concat(Math.round(off), "</span></div>") : '', "<div class=\"r\"><span>").concat(tx('Delivery'), "</span><span style=\"color:var(--brand-deep)\">").concat(tx('FREE'), "</span></div><div class=\"r tot\"><span>").concat(tx('Total'), " \xB7 ").concat(t, " kg</span><span>").concat(rs != null ? '₹' + rs : '', "</span></div><button type=\"button\" class=\"edit\" id=\"coedit\">").concat(tx('Edit items'), "</button>");
     $('coloc').textContent = $('dto').textContent;
     drawCoMap();
-    $('cosub').textContent = cartLines().length + ' ' + tx('items') + (rs != null ? ' · ₹' + rs : '');
+    $('cosub').textContent = cartLines().length + ' ' + (cartLines().length === 1 ? 'item' : 'items') + (rs != null ? ' · ₹' + rs : '');
   };
   var markErrors = function markErrors() {
     var errs = [];
@@ -1687,7 +1699,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? 'Your FREE egg is added to this order!' : 'Your FREE 500g Chicken Curry Cut is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
-    $('dloyal').textContent = d && d.stamps != null ? 'Loyalty: ' + d.stamps + '/' + (d.target || 6) + ' delivered orders — ' + ((d.target || 6) === 2 ? 'every 2 orders get 1 egg FREE' : '6 orders get 500g curry cut FREE (once)') + ' (1 order counted per day).' : '';
+    {
+      var dl = $('dloyal');
+      if (d && d.stamps != null) {
+        dl.innerHTML = stampCard(d.stamps);
+        dl.hidden = false;
+      } else dl.hidden = true;
+    }
     if (document.body.classList.contains('co')) {
       document.body.classList.remove('co');
       try {
@@ -1696,6 +1714,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     $('done').hidden = false;
     window.scrollTo(0, 0);
+  };
+  var nextReward = function nextReward(n) {
+    var m = n < 2 ? 2 : n < 4 ? 4 : 6;
+    return {
+      left: m - n,
+      big: m === 6
+    };
+  };
+  var stampCard = function stampCard(n) {
+    var h = '<div class="stc">';
+    for (var i = 1; i <= 6; i++) {
+      var done = i <= n,
+        ms = i % 2 === 0;
+      h += '<span class="st' + (done ? ' done' : '') + (ms ? ' ms' : '') + (i === 6 ? ' big' : '') + '">' + (done ? '✓' : i === 6 ? '🍗' : ms ? '🥚' : i) + '</span>';
+    }
+    var r = nextReward(n);
+    h += '</div><div class="stt"><b>' + (r.left === 1 ? 'Next order: ' : r.left + ' more orders: ') + (r.big ? '500g curry cut FREE' : '1 egg FREE') + '</b><small>Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</small></div>';
+    return h;
   };
   var checkLoyal = function checkLoyal() {
     var ph = $('ph').value.replace(/\D/g, '').slice(-10);
@@ -1719,17 +1755,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         box.textContent = d.reward === 'egg' ? 'You have a FREE egg! It will be added to this order.' : 'You have a FREE 500g Chicken Curry Cut! It will be added to this order.';
         return;
       }
-      var T = d.target || 6;
-      var dots = '';
-      for (var i = 0; i < T; i++) dots += i < d.stamps ? '●' : '○';
       box.className = 'loyal on';
-      box.innerHTML = '';
-      box.append((T === 2 ? '' : '') + d.stamps + '/' + T + ' orders', function () {
-        var sp = document.createElement('span');
-        sp.className = 'dots';
-        sp.textContent = dots;
-        return sp;
-      }(), ' — ' + (T - d.stamps) + ' more for ' + (T === 2 ? '1 egg FREE' : '500g curry cut FREE'));
+      box.innerHTML = stampCard(d.stamps || 0);
     });
   };
   var openPill = function openPill() {

@@ -235,7 +235,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
     '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>'+
     '<div class="r tot"><span>Grand total</span><span>₹'+Number(o.amount)+'</span></div>'+
     '<div class="joke">'+JK[Math.floor(Math.random()*JK.length)]+'</div>'+
-    '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: 500g curry cut free after 6 orders, then 1 egg free every 2 orders.')+'</div>';
+    '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: every 2nd order 1 egg FREE, every 6th order 500g curry cut FREE.')+'</div>';
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+10*60000;
