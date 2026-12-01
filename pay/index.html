@@ -80,6 +80,7 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
 .steps div.cur{color:#1B3A0E;font-weight:700}.steps div.cur:before{background:var(--yellow);border-color:#E0B000}
 .loycard{background:#FFF6CC;border:1px solid var(--yellow);color:#1B3A0E;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;font-size:14px;text-align:left}
 .plang{position:absolute;top:10px;right:10px;display:flex;gap:4px}.plang button{border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700}.plang button[aria-pressed=true]{background:#F5C518;color:#1B3A0E;border-color:#F5C518}header{position:relative}
+.pm{margin:14px 0 4px;text-align:left}.pm h4{margin:0 0 8px;font-size:14px}.pm .o{display:flex;align-items:center;gap:10px;border:1.5px solid #CFE3C2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.pm .o.on{border-color:#2F8A17;background:#F2FAEC}.pm .o b{display:block;font-size:14px;color:#1A1F17}.pm .o small{display:block;font-size:12px;color:#55604F}.pm .o div{flex:1;min-width:0}.pm .r{width:18px;height:18px;border-radius:50%;border:2px solid #9DB58F;flex:0 0 auto}.pm .on .r{border:5px solid #2F8A17}.pm .o.na{opacity:.55;background:#F6F6F4;border-color:#E3E3DE}.pm .na em{font-style:normal;font-size:11px;font-weight:700;color:#7A7F76}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -101,10 +102,10 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
       <div class="amt" id="amt"></div>
       <div class="code" id="code"></div>
       <div id="timer" style="margin-top:6px;font-weight:800;color:#C62828"></div>
-      <div style="margin:10px auto 0;display:inline-block;background:#fde3e0;color:#C62828;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.3px">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
       <div class="bill" id="pbill"></div>
       <div class="note" id="cxlnote" style="margin-top:8px;font-size:12px">Cancel before the store confirms: free. After the store confirms: ₹19. After your item is ready: cannot cancel.</div>
       <div id="cxlwrap"></div>
+<div class="pm"><h4>Payment method</h4><div class="o on"><span class="r"></span><div><b>UPI</b><small>GPay, PhonePe, Paytm or any UPI app</small></div></div><div class="o na"><span class="r"></span><div><b>Cash on delivery</b><small>Pay when your order arrives</small></div><em>Not available</em></div></div>
       <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
       <div class="apps">
         <a id="gpay" href="#">GPay</a><a id="phonepe" href="#">PhonePe</a><a id="paytm" href="#">Paytm</a>
