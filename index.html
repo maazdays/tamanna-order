@@ -756,6 +756,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       o.querySelectorAll('.chip').forEach(function (c) {
         return c.setAttribute('aria-pressed', c.dataset.v === st.o[it.id]);
       });
+      if (SKINIMG[it.id] && !it.img) {
+        var im = document.querySelector('#row-' + it.id + ' .pimg');
+        if (im) {
+          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg';
+          if (im.getAttribute('src') !== want) im.setAttribute('src', want);
+        }
+      }
     });
   };
   var priceOf = function priceOf(q) {
@@ -1097,7 +1104,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }, {
     id: 'legs',
     n: 'Chicken Drumsticks / Legs',
-    d: 'Whole legs'
+    d: 'Whole legs',
+    opts: ['With skin', 'Skinless']
   }, {
     id: 'c_keema',
     n: 'Chicken Keema',
@@ -1499,6 +1507,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       curry: 1
     }
   }];
+  var SKINIMG = {
+    curry: 1,
+    biryani: 1,
+    legs: 1,
+    wings: 1
+  };
   var lastCart = null;
   try {
     lastCart = JSON.parse(load('tcm_cart') || 'null');
@@ -1598,6 +1612,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       t.parentNode.querySelectorAll('.chip').forEach(function (c) {
         return c.setAttribute('aria-pressed', c === t);
       });
+      syncOptsSafe();
     } else if (t.dataset.day !== undefined) {
       st.day = +t.dataset.day;
       st.slot = null;
