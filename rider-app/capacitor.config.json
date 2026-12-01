@@ -1,0 +1,10 @@
+{
+  "appId": "com.tcmfresh.rider",
+  "appName": "TCM Rider",
+  "webDir": "www",
+  "server": {
+    "url": "https://maazdays.github.io/tamanna-order/partner/?app=1",
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false, "backgroundColor": "#121614" }
+}

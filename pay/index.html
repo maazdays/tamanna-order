@@ -1,26 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f7a3d">
+<meta name="theme-color" content="#2F8A17">
 <title>Pay – TCM Fresh</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f7f2;color:#16301f}
-header{background:#0f7a3d;color:#fff;padding:14px 16px;font-weight:700;font-size:17px}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#F3FAEC;color:#1A1F17}
+header{background:#2F8A17;color:#fff;padding:14px 16px;font-weight:700;font-size:17px}
 header small{display:block;font-weight:400;opacity:.85;font-size:13px;margin-top:2px}
 main{max-width:440px;margin:0 auto;padding:16px}
 .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px;text-align:center}
-.lbl{font-size:13px;color:#5b6f61}
-.amt{font-size:40px;font-weight:800;color:#0f7a3d;margin:4px 0 2px}
-.code{font-size:14px;color:#5b6f61}
+.lbl{font-size:13px;color:#55604F}
+.amt{font-size:40px;font-weight:800;color:#2F8A17;margin:4px 0 2px}
+.code{font-size:14px;color:#55604F}
 .btn{display:block;width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:700;text-decoration:none;margin-top:12px;text-align:center}
-.main{background:#0f7a3d;color:#fff}
+.main{background:#2F8A17;color:#fff}
 .apps{margin-top:6px}
-.apps a{display:inline-block;width:31%;margin:1%;padding:11px 0;border:1.5px solid #cfe3d4;border-radius:10px;color:#16301f;text-decoration:none;font-weight:600;font-size:14px;background:#fff}
-.wa{background:#fff;color:#0f7a3d;border:2px solid #0f7a3d}
+.apps a{display:inline-block;width:31%;margin:1%;padding:11px 0;border:1.5px solid #CFE3C2;border-radius:10px;color:#1A1F17;text-decoration:none;font-weight:600;font-size:14px;background:#fff}
+.wa{background:#fff;color:#2F8A17;border:2px solid #2F8A17}
 #qr{margin:10px auto 4px;width:200px;height:200px}
 
 
@@ -52,36 +54,53 @@ main{max-width:440px;margin:0 auto;padding:16px}
 @-webkit-keyframes fall2{0%{-webkit-transform:translate(230px,-10px);opacity:0}10%{opacity:1}100%{-webkit-transform:translate(180px,96px) rotate(-280deg);opacity:0}}
 @keyframes fall2{0%{transform:translate(230px,-10px);opacity:0}10%{opacity:1}100%{transform:translate(180px,96px) rotate(-280deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.farm svg *{-webkit-animation:none!important;animation:none!important}}
-.scan{font-size:15px;font-weight:800;color:#0f7a3d;margin-top:4px}
+.scan{font-size:15px;font-weight:800;color:#2F8A17;margin-top:4px}
 #qr img,#qr svg{width:200px;height:200px}
 .ok{font-size:48px}
-.steps{text-align:left;margin:14px auto 0;max-width:260px}.steps div{padding:7px 0 7px 30px;position:relative;color:#9aa9a0;font-weight:600}.steps div:before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #cfe3d4}.steps div.on{color:#0f7a3d}.steps div.on:before{background:#0f7a3d;border-color:#0f7a3d}
-.spin{width:42px;height:42px;margin:6px auto 10px;border:4px solid #cfe3d4;border-top-color:#0f7a3d;border-radius:50%;-webkit-animation:sp 1s linear infinite;animation:sp 1s linear infinite}@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}@keyframes sp{to{transform:rotate(360deg)}}
-.bill{text-align:left;margin-top:14px;border-top:1px dashed #cfe3d4;padding-top:10px;font-size:14px}.bill h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#5b6f61}.bill .r{display:flex;justify-content:space-between;padding:3px 0;gap:10px}.bill s{color:#9aa9a0}.bill .free{color:#0f7a3d;font-weight:800}.bill .tot{border-top:1px solid #e3e8e0;margin-top:6px;padding-top:8px;font-weight:900;font-size:16px}.joke{margin-top:8px;font-size:12px;color:#5a4500;background:#fff7d6;border-radius:10px;padding:8px 10px;text-align:left}
-.note{font-size:13px;color:#5b6f61;line-height:1.5}
+.steps{text-align:left;margin:14px auto 0;max-width:260px}.steps div{padding:7px 0 7px 30px;position:relative;color:#9aa9a0;font-weight:600}.steps div:before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #CFE3C2}.steps div.on{color:#2F8A17}.steps div.on:before{background:#2F8A17;border-color:#2F8A17}
+.spin{width:42px;height:42px;margin:6px auto 10px;border:4px solid #CFE3C2;border-top-color:#2F8A17;border-radius:50%;-webkit-animation:sp 1s linear infinite;animation:sp 1s linear infinite}@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}@keyframes sp{to{transform:rotate(360deg)}}
+.bill{text-align:left;margin-top:14px;border-top:1px dashed #CFE3C2;padding-top:10px;font-size:14px}.bill h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#55604F}.bill .r{display:flex;justify-content:space-between;padding:3px 0;gap:10px}.bill s{color:#9aa9a0}.bill .free{color:#2F8A17;font-weight:800}.bill .tot{border-top:1px solid #CFE3C2;margin-top:6px;padding-top:8px;font-weight:900;font-size:16px}.joke{margin-top:8px;font-size:12px;color:#1B3A0E;background:#FFF6CC;border-radius:10px;padding:8px 10px;text-align:left}
+.note{font-size:13px;color:#55604F;line-height:1.5}
 [hidden]{display:none!important}
+
+/* ===== TCM Fresh brand theme ===== */
+:root{--brand:#2F8A17;--brand-deep:#1E6B12;--lime:#C6F05A;--yellow:#FFD23F;--bg:#F3FAEC;--soft:#DDF2CC;--border:#CFE3C2;--ink:#1A1F17;--muted:#55604F;--danger:#C62828}
+body{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(140deg,#6CC924 0%,#3E9E1C 55%,#1C5E12 100%);border-radius:0 0 24px 24px;padding:16px 16px 18px;font:800 22px/1 Poppins,sans-serif}
+header .lime{color:var(--lime)}
+header small{font:500 13px Poppins,sans-serif;margin-top:6px}
+.card{border-radius:16px;box-shadow:0 2px 8px rgba(30,107,18,.10)}
+.amt{color:var(--brand-deep)}
+.btn{border-radius:14px;min-height:56px;font-family:Poppins,sans-serif}
+.main{background:var(--brand)}
+.wa{color:var(--brand);border-color:var(--brand)}
+.steps{max-width:300px}
+.steps div{color:#9aa39a}.steps div:before{border-color:#CFD6CC;background:#fff}
+.steps div.on{color:var(--brand-deep)}.steps div.on:before{background:var(--brand);border-color:var(--brand)}
+.steps div.cur{color:#1B3A0E;font-weight:700}.steps div.cur:before{background:var(--yellow);border-color:#E0B000}
+.loycard{background:#FFF6CC;border:1px solid var(--yellow);color:#1B3A0E;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;font-size:14px;text-align:left}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-<header>TCM Fresh<small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
+<header>TCM <span class="lime">Fresh</span><small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
 <main>
   <div id="msg" class="card"><div class="note">Loading your order…</div></div>
 
   <div id="wait" class="card" hidden>
     <div class="spin"></div>
     <div class="amt" style="font-size:22px">Checking your payment…</div>
-    <div class="note"><b style="color:#b3261e">Please do NOT pay again.</b><br>This page turns green by itself in a few seconds once we receive your payment.</div>
-    <a href="#" id="retry" class="note" style="display:block;margin-top:14px;color:#0f7a3d;font-weight:700" hidden>Payment didn't go through? Tap here to try again</a>
+    <div class="note"><b style="color:#C62828">Please do NOT pay again.</b><br>This page turns green by itself in a few seconds once we receive your payment.</div>
+    <a href="#" id="retry" class="note" style="display:block;margin-top:14px;color:#2F8A17;font-weight:700" hidden>Payment didn't go through? Tap here to try again</a>
   </div>
   <div id="pay" hidden>
     <div class="card">
       <div class="lbl">Amount to pay</div>
       <div class="amt" id="amt"></div>
       <div class="code" id="code"></div>
-      <div id="timer" style="margin-top:6px;font-weight:800;color:#b3261e"></div>
-      <div style="margin:10px auto 0;display:inline-block;background:#fde3e0;color:#b3261e;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.3px">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
+      <div id="timer" style="margin-top:6px;font-weight:800;color:#C62828"></div>
+      <div style="margin:10px auto 0;display:inline-block;background:#fde3e0;color:#C62828;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.3px">CASH ON DELIVERY (COD) NOT AVAILABLE · PAY ONLINE ONLY</div>
       <div class="bill" id="pbill"></div>
       <div id="cxlwrap"></div>
       <a class="btn main" id="upiBtn" href="#">Pay with UPI</a>
@@ -92,33 +111,33 @@ main{max-width:440px;margin:0 auto;padding:16px}
     <div class="card">
       <div class="scan">Scan &amp; pay</div>
       <div class="farm"><svg viewBox="0 0 320 120" width="100%" height="120" aria-hidden="true" style="overflow:hidden">
-  <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b35"/><stop offset="1" stop-color="#1fa85a"/></linearGradient></defs>
+  <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F8A17"/><stop offset="1" stop-color="#2F8A17"/></linearGradient></defs>
   <rect x="0" y="0" width="320" height="120" rx="18" fill="url(#fg)"/>
   <circle cx="290" cy="18" r="40" fill="#ffffff" opacity=".06"/><circle cx="20" cy="110" r="46" fill="#ffffff" opacity=".05"/>
-  <g class="leaf l1"><path d="M0 0 q10 -10 20 0 q-10 10 -20 0z" fill="#8fe0ad"/></g>
-  <g class="leaf l2"><path d="M0 0 q8 -8 16 0 q-8 8 -16 0z" fill="#c8f2d6"/></g>
-  <g class="leaf l3"><path d="M0 0 q7 -7 14 0 q-7 7 -14 0z" fill="#8fe0ad"/></g>
-  <path d="M0 104 H320" stroke="#c8f2d6" stroke-width="2" stroke-dasharray="10 8" opacity=".5" class="road"/>
+  <g class="leaf l1"><path d="M0 0 q10 -10 20 0 q-10 10 -20 0z" fill="#C6F05A"/></g>
+  <g class="leaf l2"><path d="M0 0 q8 -8 16 0 q-8 8 -16 0z" fill="#DDF2CC"/></g>
+  <g class="leaf l3"><path d="M0 0 q7 -7 14 0 q-7 7 -14 0z" fill="#C6F05A"/></g>
+  <path d="M0 104 H320" stroke="#DDF2CC" stroke-width="2" stroke-dasharray="10 8" opacity=".5" class="road"/>
   <g class="hen">
-    <path d="M24 74 q-12 -10 -4 -24 q6 8 13 10z" fill="#c8f2d6"/>
+    <path d="M24 74 q-12 -10 -4 -24 q6 8 13 10z" fill="#DDF2CC"/>
     <ellipse cx="42" cy="76" rx="17" ry="13" fill="#ffffff"/>
-    <path d="M36 74 q7 7 14 0" stroke="#1fa85a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <g class="henhead"><circle cx="57" cy="60" r="8" fill="#ffffff"/><path d="M52 52 q2 -6 5 -1 q2 -5 5 0 q-4 3 -10 1z" fill="#ff5a4e"/><path d="M64 60 l7 2 l-7 3z" fill="#ffc23d"/><circle cx="59" cy="58" r="1.6" fill="#0b6b35"/></g>
-    <g stroke="#ffc23d" stroke-width="2.5" stroke-linecap="round"><line x1="38" y1="88" x2="37" y2="100"/><line x1="47" y1="88" x2="48" y2="100"/></g>
+    <path d="M36 74 q7 7 14 0" stroke="#2F8A17" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g class="henhead"><circle cx="57" cy="60" r="8" fill="#ffffff"/><path d="M52 52 q2 -6 5 -1 q2 -5 5 0 q-4 3 -10 1z" fill="#ff5a4e"/><path d="M64 60 l7 2 l-7 3z" fill="#FFD23F"/><circle cx="59" cy="58" r="1.6" fill="#2F8A17"/></g>
+    <g stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"><line x1="38" y1="88" x2="37" y2="100"/><line x1="47" y1="88" x2="48" y2="100"/></g>
   </g>
-  <g class="chick k1"><ellipse cx="0" cy="0" rx="6" ry="5" fill="#fff3b0"/><circle cx="5" cy="-4" r="3.6" fill="#fff3b0"/><path d="M8 -4 l3 1 l-3 1z" fill="#ffc23d"/><circle cx="6" cy="-5" r=".9" fill="#0b6b35"/></g>
-  <g class="chick k2"><ellipse cx="0" cy="0" rx="5" ry="4" fill="#fff3b0"/><circle cx="4" cy="-3.5" r="3" fill="#fff3b0"/><path d="M7 -3.5 l2.5 1 l-2.5 1z" fill="#ffc23d"/><circle cx="5" cy="-4.4" r=".8" fill="#0b6b35"/></g>
+  <g class="chick k1"><ellipse cx="0" cy="0" rx="6" ry="5" fill="#FFF6CC"/><circle cx="5" cy="-4" r="3.6" fill="#FFF6CC"/><path d="M8 -4 l3 1 l-3 1z" fill="#FFD23F"/><circle cx="6" cy="-5" r=".9" fill="#2F8A17"/></g>
+  <g class="chick k2"><ellipse cx="0" cy="0" rx="5" ry="4" fill="#FFF6CC"/><circle cx="4" cy="-3.5" r="3" fill="#FFF6CC"/><path d="M7 -3.5 l2.5 1 l-2.5 1z" fill="#FFD23F"/><circle cx="5" cy="-4.4" r=".8" fill="#2F8A17"/></g>
   <g class="scooter">
-    <g class="speed" stroke="#c8f2d6" stroke-width="2.5" stroke-linecap="round" opacity=".8"><line x1="-30" y1="-18" x2="-14" y2="-18"/><line x1="-36" y1="-10" x2="-16" y2="-10"/><line x1="-28" y1="-2" x2="-16" y2="-2"/></g>
-    <rect x="-12" y="-34" width="18" height="16" rx="3" fill="#ffc23d"/><text x="-3" y="-23" font-size="7" font-weight="800" text-anchor="middle" fill="#0b6b35" font-family="Arial">TCM</text>
+    <g class="speed" stroke="#DDF2CC" stroke-width="2.5" stroke-linecap="round" opacity=".8"><line x1="-30" y1="-18" x2="-14" y2="-18"/><line x1="-36" y1="-10" x2="-16" y2="-10"/><line x1="-28" y1="-2" x2="-16" y2="-2"/></g>
+    <rect x="-12" y="-34" width="18" height="16" rx="3" fill="#FFD23F"/><text x="-3" y="-23" font-size="7" font-weight="800" text-anchor="middle" fill="#2F8A17" font-family="Arial">TCM</text>
     <path d="M-10 -14 H18 q6 0 8 -8 l4 -14 h4 l-4 16 q-2 10 -12 10 H-10z" fill="#ffffff"/>
-    <circle cx="10" cy="-40" r="6" fill="#ffffff"/><path d="M4 -42 q6 -8 12 0z" fill="#ffc23d"/>
+    <circle cx="10" cy="-40" r="6" fill="#ffffff"/><path d="M4 -42 q6 -8 12 0z" fill="#FFD23F"/>
     <path d="M6 -34 q-4 8 0 16 h10 l6 -10" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <g class="wheel"><circle cx="-6" cy="-6" r="6" fill="#0b6b35" stroke="#ffffff" stroke-width="2.5"/><line x1="-6" y1="-11" x2="-6" y2="-1" stroke="#ffffff" stroke-width="1.5"/></g>
-    <g class="wheel w2"><circle cx="26" cy="-6" r="6" fill="#0b6b35" stroke="#ffffff" stroke-width="2.5"/><line x1="26" y1="-11" x2="26" y2="-1" stroke="#ffffff" stroke-width="1.5"/></g>
+    <g class="wheel"><circle cx="-6" cy="-6" r="6" fill="#2F8A17" stroke="#ffffff" stroke-width="2.5"/><line x1="-6" y1="-11" x2="-6" y2="-1" stroke="#ffffff" stroke-width="1.5"/></g>
+    <g class="wheel w2"><circle cx="26" cy="-6" r="6" fill="#2F8A17" stroke="#ffffff" stroke-width="2.5"/><line x1="26" y1="-11" x2="26" y2="-1" stroke="#ffffff" stroke-width="1.5"/></g>
   </g>
   <text x="300" y="30" text-anchor="end" font-family="Arial" font-weight="800" font-size="15" fill="#ffffff">Fresh • Fast</text>
-  <text x="300" y="46" text-anchor="end" font-family="Arial" font-weight="600" font-size="10" fill="#c8f2d6">delivered to your door</text>
+  <text x="300" y="46" text-anchor="end" font-family="Arial" font-weight="600" font-size="10" fill="#DDF2CC">delivered to your door</text>
 </svg></div>
 <div id="qr"></div>
       <div class="lbl" style="margin-top:6px">Scan this QR from any UPI app</div>
@@ -154,7 +173,7 @@ function drawRider(o){var el=$('rmap');if(!el)return;if(!window.L){el.style.disp
   var home=[o.lat,o.lng],has=o.rider_lat&&o.rider_lng,rider=has?[o.rider_lat,o.rider_lng]:[12.9262399,77.7008139];
   RM=L.map(el,{zoomControl:false,attributionControl:false}).setView(rider,15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RM);
-  L.circleMarker(home,{radius:9,color:'#0f7a3d',fillColor:'#0f7a3d',fillOpacity:1}).addTo(RM).bindTooltip('Your home');
+  L.circleMarker(home,{radius:9,color:'#2F8A17',fillColor:'#2F8A17',fillOpacity:1}).addTo(RM).bindTooltip('Your home');
   L.marker(rider,{icon:L.divIcon({html:'<div style="font-size:28px"></div>',className:'',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(RM);
   RM.fitBounds([home,rider],{padding:[30,30]});
   var d=km(rider[0],rider[1],home[0],home[1]),mins=Math.max(2,Math.round(d/0.33));
@@ -167,16 +186,16 @@ function bindWeekly(o){var b=$('wk');if(!b)return;
   b.onclick=function(e){e.preventDefault();b.innerHTML='Saving…';rpc('weekly_set',{p_code:code,p_token:token,p_on:!(WK&&WK.on)},function(r){if(r){WK={on:r.weekly,weekday:r.weekday}}draw()})}}
 function cancelBtn(o){if(o.ready||(o.status!=='new'&&o.status!=='confirmed'))return '';
   var fee=o.paid?Math.min(19,+o.amount):0;
-  return '<a href="#" id="cxl" style="display:block;margin-top:14px;color:#b3261e;font-weight:700;font-size:14px">Cancel this order'+(fee?' (₹19 charge – refund ₹'+(+o.amount-fee)+', free 500g offer will be lost)':'')+'</a>'}
+  return '<a href="#" id="cxl" style="display:block;margin-top:14px;color:#C62828;font-weight:700;font-size:14px">Cancel this order'+(fee?' (₹19 charge – refund ₹'+(+o.amount-fee)+', free 500g offer will be lost)':'')+'</a>'}
 function bindCancel(o){var c=$('cxl');if(!c)return;c.onclick=function(e){e.preventDefault();
   if(c.getAttribute('data-sure')!=='1'){c.setAttribute('data-sure','1');c.innerHTML='Tap again to confirm cancel';return}
   c.innerHTML='Cancelling…';rpc('cancel_order',{p_code:code,p_token:token},function(r){if(!r){c.innerHTML='Could not cancel – your item may already be ready. Please call us.';return}load()})}}
 function track(o){
   var st=o.status,lv=st==='delivered'?4:st==='out_for_delivery'?3:o.ready?2:st==='confirmed'?1:0;
   var steps=['Payment received','Order confirmed','Item ready – will be delivered soon','Out for delivery','Delivered'];
-  var h='<div class="ok" style="width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#0f7a3d;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
-  for(var i=0;i<5;i++)h+='<div class="'+(i<=lv?'on':'')+'">'+steps[i]+'</div>';
-  h+='</div>'+(st==='out_for_delivery'?'<div id="rmap" style="height:220px;border-radius:14px;margin-top:12px;background:#eef4ef"></div><div id="reta" class="note" style="margin-top:6px;font-weight:700;color:#0f7a3d"></div>':'')+(cancelBtn(o))+'<a href="#" id="wk" class="btn" style="display:block;margin-top:14px;border:2px solid #0f7a3d;color:#0f7a3d;background:#fff" hidden></a>'+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
+  var h='<div class="ok" style="width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#2F8A17;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="amt" style="font-size:24px">Payment received</div><div class="note">Order '+o.code+(o.amount?' · ₹'+Number(o.amount):'')+(o.slot?'<br>Delivery: '+o.slot:'')+'</div><div class="steps">';
+  for(var i=0;i<5;i++)h+='<div class="'+(i<lv||lv===4?'on':i===lv?'cur':'')+'">'+steps[i]+'</div>';
+  h+='</div>'+(st==='out_for_delivery'?'<div id="rmap" style="height:220px;border-radius:14px;margin-top:12px;background:#DDF2CC"></div><div id="reta" class="note" style="margin-top:6px;font-weight:700;color:#2F8A17"></div>':'')+(cancelBtn(o))+'<a href="#" id="wk" class="btn" style="display:block;margin-top:14px;border:2px solid #2F8A17;color:#2F8A17;background:#fff" hidden></a>'+'<div class="note" style="margin-top:10px">'+(lv<4?'This page updates by itself. Keep it open or reopen this link anytime.':'Thank you for ordering!')+'</div>';
   show(h);
   bindCancel(o);bindWeekly(o);drawRider(o);
   if(lv<4&&!ttimer)ttimer=setInterval(function(){rpc('order_payment',{p_code:code,p_token:token},function(n){if(n){if(RM){try{RM.remove()}catch(e){}RM=null}track(n);if(n.status==='delivered'||n.status==='cancelled'){clearInterval(ttimer)}}})},75000);
@@ -209,7 +228,8 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
     '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>'+
     '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>'+
     '<div class="r tot"><span>Grand total</span><span>₹'+Number(o.amount)+'</span></div>'+
-    '<div class="joke">'+JK[Math.floor(Math.random()*JK.length)]+'</div>';
+    '<div class="joke">'+JK[Math.floor(Math.random()*JK.length)]+'</div>'+
+    '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: 500g curry cut free after 6 orders, then 1 egg free every 2 orders.')+'</div>';
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+6*60000;

@@ -1,132 +1,134 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TCM Fresh Store</title>
-<meta name="theme-color" content="#0f7a3d">
+<meta name="theme-color" content="#2F8A17">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TCM Fresh Store">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE: busy shop counter — fast, legible, nothing decorative
    IDEA: a kitchen ticket rail — order tickets move left to right as they progress
    PICTURE: the live order board itself
-   COLOUR and TYPE: shop green #0f7a3d on white, red #d93025 for new/alerts, amber for pending pay; Baloo 2 + Inter
+   COLOUR and TYPE: shop green #2F8A17 on white, red #C62828 for new/alerts, amber for pending pay; Baloo 2 + Inter
    LAYOUT: top bar + tabs; board columns on wide screens, stacked on phones */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f4f7f2;color:#14201a;font:15px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;background:#F3FAEC;color:#1A1F17;font:15px/1.5 Poppins,system-ui,sans-serif}
 button,select,input,textarea{font:inherit}
-.top{background:#0f7a3d;color:#fff;padding:12px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
-.top h1{font:800 22px/1 "Baloo 2",sans-serif;margin:0;flex:1}
+.top{background:#2F8A17;color:#fff;padding:12px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top h1{font:800 22px/1 Poppins,sans-serif;margin:0;flex:1}
 .top .who{font-size:13px;opacity:.9}
 .top button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 12px;cursor:pointer}
-.top button.on{background:#fff;color:#0f7a3d}
-#store{font-weight:800;padding:9px 14px}#store.open{background:#fff;color:#0f7a3d}#store.closed{background:#d93025;border-color:#d93025;color:#fff}
-.tabs{display:flex;gap:6px;padding:10px max(3vw,12px) 0;overflow-x:auto;background:#fff;border-bottom:1px solid #dfe7e1}
+.top button.on{background:#fff;color:#2F8A17}
+#store{font-weight:800;padding:9px 14px}#store.open{background:#fff;color:#2F8A17}#store.closed{background:#C62828;border-color:#C62828;color:#fff}
+.tabs{display:flex;gap:6px;padding:10px max(3vw,12px) 0;overflow-x:auto;background:#fff;border-bottom:1px solid #CFE3C2}
 .tabs[hidden],.top button[hidden]{display:none}
-.tabs button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;color:#5b6b62;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{color:#0f7a3d;border-color:#0f7a3d}
+.tabs button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;color:#55604F;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:#2F8A17;border-color:#2F8A17}
 main{padding:14px max(3vw,12px) 60px}
-.card{background:#fff;border:1px solid #dfe7e1;border-radius:14px;padding:16px}
+.card{background:#fff;border:1px solid #CFE3C2;border-radius:14px;padding:16px}
 .center{max-width:420px;margin:40px auto}
-h2{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 8px}
+h2{font:800 22px/1.15 Poppins,sans-serif;margin:0 0 8px}
 label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #dfe7e1;border-radius:10px;background:#f9fbf8;font-size:16px}
-.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#0f7a3d;color:#fff;min-height:42px}
-.btn.alt{background:#fff;color:#0f7a3d;border:1px solid #0f7a3d}
-.btn.red{background:#fff;color:#d93025;border:1px solid #f0b5ae}
-.btn.wa{background:#1fa855}
+input,select,textarea{width:100%;padding:11px;border:1px solid #CFE3C2;border-radius:10px;background:#F3FAEC;font-size:16px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:#2F8A17;color:#fff;min-height:42px}
+.btn.alt{background:#fff;color:#2F8A17;border:1px solid #2F8A17}
+.btn.red{background:#fff;color:#C62828;border:1px solid #f0b5ae}
+.btn.wa{background:#2F8A17}
 .btn.full{width:100%;margin-top:12px}
-.muted{color:#5b6b62;font-size:13px}
+.muted{color:#55604F;font-size:13px}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.col h3{font:700 15px/1.2 Inter,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
-.col h3 span{background:#e3f3e8;color:#0f7a3d;border-radius:99px;padding:2px 9px;font-size:13px}
-.col.new h3 span{background:#fde3e0;color:#d93025}
-.tk{background:#fff;border:1px solid #dfe7e1;border-radius:12px;padding:12px;margin-bottom:10px}
-.tk.fresh{border-color:#d93025;box-shadow:0 0 0 2px #fde3e0}
+.col h3{font:700 15px/1.2 Poppins,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.col h3 span{background:#DDF2CC;color:#2F8A17;border-radius:99px;padding:2px 9px;font-size:13px}
+.col.new h3 span{background:#fde3e0;color:#C62828}
+.tk{background:#fff;border:1px solid #CFE3C2;border-radius:12px;padding:12px;margin-bottom:10px}
+.tk.fresh{border-color:#C62828;box-shadow:0 0 0 2px #fde3e0}
 .tk .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
-.tk .code{color:#0f7a3d}
+.tk .code{color:#2F8A17}
 .tk ul{margin:6px 0;padding-left:18px}
-.tk .meta{font-size:13px;color:#5b6b62}
+.tk .meta{font-size:13px;color:#55604F}
 .row{display:flex;gap:6px;flex-wrap:wrap}.tk .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tk .row .btn{padding:8px 10px;min-height:38px;font-size:14px}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:4px}
-.tag.free{background:#fff4d6;color:#8a6100}.tag.paid{background:#e3f3e8;color:#0f7a3d}.tag.unpaid{background:#fde3e0;color:#d93025}
-.tk a{color:#0f7a3d}
+.tag.free{background:#FFF6CC;color:#1B3A0E}.tag.paid{background:#DDF2CC;color:#2F8A17}.tag.unpaid{background:#fde3e0;color:#C62828}
+.tk a{color:#2F8A17}
 .amt{display:flex;gap:6px;margin-top:8px}.amt input{padding:8px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
-th,td{padding:10px;border-bottom:1px solid #eef2ee;text-align:left;font-size:14px;vertical-align:top}
-th{background:#f4f7f2;font-size:12px;color:#5b6b62}
+th,td{padding:10px;border-bottom:1px solid #DDF2CC;text-align:left;font-size:14px;vertical-align:top}
+th{background:#F3FAEC;font-size:12px;color:#55604F}
 td.n{text-align:right;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.stat{background:#fff;border:1px solid #dfe7e1;border-radius:14px;padding:14px}
-.stat b{display:block;font:800 28px/1.1 "Baloo 2",sans-serif;color:#0f7a3d}
+.stat{background:#fff;border:1px solid #CFE3C2;border-radius:14px;padding:14px}
+.stat b{display:block;font:800 28px/1.1 Poppins,sans-serif;color:#2F8A17}
 .bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
-.bars .t{background:#e3f3e8;border-radius:6px;height:14px}.bars .t i{display:block;height:100%;background:#0f7a3d;border-radius:6px}
+.bars .t{background:#DDF2CC;border-radius:6px;height:14px}.bars .t i{display:block;height:100%;background:#2F8A17;border-radius:6px}
 .ring{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:rgba(15,122,61,.96);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;animation:pulse 1.2s infinite}
 .ring[hidden]{display:none}
 @keyframes pulse{0%,100%{background:rgba(15,122,61,.96)}50%{background:rgba(31,168,85,.96)}}
-.ringc{background:#fff;color:#14201a;border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-.ringc h2{margin:0 0 4px;color:#0f7a3d;font-size:22px}.ringc .big{font-size:34px;font-weight:800;color:#0f7a3d;margin:4px 0}
-.ringc ul{text-align:left;margin:10px 0;padding-left:20px}.ringc .meta{font-size:14px;color:#5b6b62;text-align:left}
-.ringc .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;background:#0f7a3d;color:#fff;font-size:20px;font-weight:800;margin-top:14px;cursor:pointer}
-.ringc .snd{display:block;width:100%;border:2px solid #d93025;background:#fff;color:#d93025;border-radius:12px;padding:10px;font-weight:700;margin-top:10px;cursor:pointer}
-.tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#b3261e}.tt.warn{background:#fff1cc;color:#8a5a00}.tt.now{background:#e3f3e8;color:#0f7a3d}.tt.soon{background:#eef1ef;color:#46564c}
-.proof{background:#e9f7ee;border:1px solid #bfe6cb;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;text-align:left}.proof span{color:#46564c;font-size:12px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201a;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600}
+.ringc{background:#fff;color:#1A1F17;border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.ringc h2{margin:0 0 4px;color:#2F8A17;font-size:22px}.ringc .big{font-size:34px;font-weight:800;color:#2F8A17;margin:4px 0}
+.ringc ul{text-align:left;margin:10px 0;padding-left:20px}.ringc .meta{font-size:14px;color:#55604F;text-align:left}
+.ringc .go{display:block;width:100%;border:0;border-radius:14px;padding:18px;background:#2F8A17;color:#fff;font-size:20px;font-weight:800;margin-top:14px;cursor:pointer}
+.ringc .snd{display:block;width:100%;border:2px solid #C62828;background:#fff;color:#C62828;border-radius:12px;padding:10px;font-weight:700;margin-top:10px;cursor:pointer}
+.tt{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}.tt.late{background:#fde2e0;color:#C62828}.tt.warn{background:#FFF6CC;color:#1B3A0E}.tt.now{background:#DDF2CC;color:#2F8A17}.tt.soon{background:#DDF2CC;color:#55604F}
+.proof{background:#DDF2CC;border:1px solid #DDF2CC;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;text-align:left}.proof span{color:#55604F;font-size:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1A1F17;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:600}
 .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.seg button{border:1px solid #dfe7e1;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
-.seg button[aria-pressed=true]{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
+.seg button{border:1px solid #CFE3C2;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#2F8A17;color:#fff;border-color:#2F8A17}
 .scroll{overflow-x:auto}
 @media(max-width:980px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:110px minmax(0,1fr) 50px}}
 
 /* ===== App design system (off-white + green, no emoji) ===== */
-body{background:#f3f5ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
-.top{background:#fff;color:#14201a;border-bottom:1px solid #e6eae2;box-shadow:0 1px 0 rgba(0,0,0,.02)}
-.top h1{font:900 20px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f7a3d;letter-spacing:-.4px}
-.top button{background:#fff;color:#0f7a3d;border:1px solid #cfe3d4;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
-.top button.on{background:#0f7a3d;color:#fff;border-color:#0f7a3d}
-.top .who{color:#6b7a70}
+body{background:#F3FAEC;font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:#fff;color:#1A1F17;border-bottom:1px solid #CFE3C2;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.top h1{font:900 20px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#2F8A17;letter-spacing:-.4px}
+.top button{background:#fff;color:#2F8A17;border:1px solid #CFE3C2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.top button.on{background:#2F8A17;color:#fff;border-color:#2F8A17}
+.top .who{color:#55604F}
 h2{font:800 19px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.2px}
 .card{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,32,26,.06),0 6px 18px rgba(20,32,26,.05)}
-input,select,textarea{background:#f6f8f4;border:1px solid #e3e8e0;border-radius:12px}
-input:focus,select:focus,textarea:focus{outline:2px solid #bfe6cb;border-color:#0f7a3d;background:#fff}
+input,select,textarea{background:#F3FAEC;border:1px solid #CFE3C2;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #DDF2CC;border-color:#2F8A17;background:#fff}
 .btn{border-radius:12px;font-weight:800;letter-spacing:.1px}
-.btn.alt{border:1.5px solid #0f7a3d;background:#f3fbf5}
-.btn.wa{background:#0f7a3d}
+.btn.alt{border:1.5px solid #2F8A17;background:#DDF2CC}
+.btn.wa{background:#2F8A17}
 .tag{border-radius:999px;padding:2px 9px;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
 .proof{border-radius:12px}
-.toast{border-radius:999px;background:#14201a;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast{border-radius:999px;background:#1A1F17;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 
 #store{border-radius:999px;padding:8px 16px;font-weight:800}
-#store.open{background:#0f7a3d;color:#fff;border-color:#0f7a3d}#store.closed{background:#b35c00;border-color:#b35c00;color:#fff}
-.tabs{background:#fff;padding:8px max(3vw,12px);gap:6px;border-bottom:1px solid #e6eae2;position:sticky;top:58px;z-index:19}
-.tabs button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:#4a5a50;background:#f3f5ee}
-.tabs button[aria-selected=true]{background:#0f7a3d;color:#fff}
+#store.open{background:#2F8A17;color:#fff;border-color:#2F8A17}#store.closed{background:#b35c00;border-color:#b35c00;color:#fff}
+.tabs{background:#fff;padding:8px max(3vw,12px);gap:6px;border-bottom:1px solid #CFE3C2;position:sticky;top:58px;z-index:19}
+.tabs button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:#55604F;background:#F3FAEC}
+.tabs button[aria-selected=true]{background:#2F8A17;color:#fff}
 .tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}th,td{white-space:nowrap}}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 main{max-width:1280px;margin:0 auto}
-.col{background:#eef2ea;border-radius:18px;padding:10px}
-.col h3{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#4a5a50;padding:4px 4px 8px}
-.col h3 span{background:#fff;color:#0f7a3d}
-.tk{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(20,32,26,.08),0 4px 12px rgba(20,32,26,.05);border-left:4px solid #cfe3d4}
-.tk.fresh{border-left-color:#0f7a3d;box-shadow:0 0 0 2px #bfe6cb,0 6px 16px rgba(15,122,61,.12)}
+.col{background:#F3FAEC;border-radius:18px;padding:10px}
+.col h3{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#55604F;padding:4px 4px 8px}
+.col h3 span{background:#fff;color:#2F8A17}
+.tk{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(20,32,26,.08),0 4px 12px rgba(20,32,26,.05);border-left:4px solid #CFE3C2}
+.tk.fresh{border-left-color:#2F8A17;box-shadow:0 0 0 2px #DDF2CC,0 6px 16px rgba(15,122,61,.12)}
 .tk .code{font-weight:900;letter-spacing:.3px}
 .stat{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(20,32,26,.06),0 6px 18px rgba(20,32,26,.05)}
 .stat b{font:900 28px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.5px}
 .seg button{border-radius:999px;font-weight:700}
 table{box-shadow:0 1px 2px rgba(20,32,26,.06);border-radius:14px}
-th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
+th{background:#F3FAEC;text-transform:uppercase;letter-spacing:.5px}
 .ring{background:rgba(9,40,22,.72)!important;animation:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.ringc{border-radius:22px;border-top:8px solid #0f7a3d;animation:rp 1.2s ease-in-out infinite}
+.ringc{border-radius:22px;border-top:8px solid #2F8A17;animation:rp 1.2s ease-in-out infinite}
 @keyframes rp{0%,100%{box-shadow:0 0 0 0 rgba(31,168,85,.6),0 20px 50px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 14px rgba(31,168,85,0),0 20px 50px rgba(0,0,0,.35)}}
 .ringc h2{text-transform:uppercase;letter-spacing:1px;font-size:15px}
-.tk a.btn,.tk a.btn:visited{color:#fff;text-decoration:none;text-align:center}.tk a.btn.alt{color:#0f7a3d}
+.tk a.btn,.tk a.btn:visited{color:#fff;text-decoration:none;text-align:center}.tk a.btn.alt{color:#2F8A17}
 .amt{display:flex;gap:6px}.amt input{flex:1;min-width:0;width:auto}.amt .btn{flex:none}
 .tk .row .btn{flex:1 1 auto}
 
@@ -143,27 +145,124 @@ th{background:#f6f8f4;text-transform:uppercase;letter-spacing:.5px}
 }
 .toast{left:12px!important;right:12px;margin:0 auto;transform:none!important;width:fit-content;max-width:calc(100% - 24px);text-align:center;border-radius:14px!important;line-height:1.35}
 a.btn,.btn a,a.go{text-decoration:none!important}
+
+/* ===== TCM Fresh brand theme (Dec 2026) ===== */
+:root{--brand:#2F8A17;--brand-deep:#1E6B12;--lime:#C6F05A;--yellow:#FFD23F;--bg:#F3FAEC;--card:#fff;--soft:#DDF2CC;--border:#CFE3C2;--ink:#1A1F17;--muted:#55604F;--danger:#C62828;--sh:0 2px 8px rgba(30,107,18,.10);--hdr:linear-gradient(140deg,#6CC924 0%,#3E9E1C 55%,#1C5E12 100%)}
+body.dark{--brand:#4CC27F;--brand-deep:#7BE0A6;--bg:#121614;--card:#1B221E;--soft:#24302A;--border:#2E3A33;--ink:#E8F0EA;--muted:#A9B8AE;--sh:0 2px 8px rgba(0,0,0,.4)}
+body{background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:var(--hdr);color:#fff;border:0;border-radius:0 0 24px 24px;box-shadow:var(--sh);padding:12px 16px;min-height:60px}
+.top h1.logo{font:800 22px/1 Poppins,sans-serif;color:#fff;letter-spacing:-.4px;flex:0 0 auto}
+.top h1.logo span{color:var(--lime)}.top h1.logo small{font:600 12px Poppins,sans-serif;color:rgba(255,255,255,.85);margin-left:6px;letter-spacing:0}
+.top .date{flex:1;font-size:13px;color:rgba(255,255,255,.9);font-weight:500}
+.top .who{color:rgba(255,255,255,.85)}
+.top button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:40px}
+.top button.on{background:#fff;color:#1E6B12;border-color:#fff}
+#store{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;min-height:44px;font-weight:700}
+#store:before{content:'';width:40px;height:24px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);background-image:radial-gradient(circle at 70% 50%,#2F8A17 9px,transparent 10px)}
+#store.open{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.5)}
+#store.closed{background:rgba(0,0,0,.25);color:#e6e6e6;border-color:rgba(255,255,255,.25)}
+#store.closed:before{background-color:#bdbdbd;background-image:radial-gradient(circle at 30% 50%,#fff 9px,transparent 10px)}
+#dark{min-width:44px}
+main{padding:16px}
+.card,.tk,.stat,table,.col h3 span,.seg button{background:var(--card);color:var(--ink)}
+.card{border-radius:16px;box-shadow:var(--sh);border:0}
+.tk{border-radius:16px;box-shadow:var(--sh);border-left:4px solid var(--border)}
+.tk.fresh{border-left-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,210,63,.45),var(--sh)}
+.tk .code{color:var(--brand-deep)}
+.tk a{color:var(--brand)}
+.col{background:transparent;padding:0}
+.col h3{color:var(--muted)}
+.tag{border-radius:999px}
+.tag.paid{background:var(--soft);color:var(--brand-deep)}
+.tag.unpaid{background:#FFF6CC;color:#1B3A0E}
+.tag.newt{background:var(--yellow);color:#1B3A0E}
+.btn{border-radius:14px;background:var(--brand);color:#fff;min-height:44px}
+body.dark .btn{color:#0B1A11}
+.btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.red{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+body.dark .btn.red{color:#ff8a80;border-color:#ff8a80}
+.muted{color:var(--muted)}
+input,select,textarea{background:var(--card);color:var(--ink);border:1px solid var(--border)}
+th{background:var(--soft);color:var(--muted)}
+td{border-color:var(--border)}
+.proof{background:var(--soft);border-color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{border-radius:16px;box-shadow:var(--sh);padding:14px}
+.stat b{font:800 28px/1.1 Poppins,sans-serif;color:var(--brand-deep);letter-spacing:-.5px}
+.stat .muted{font-size:12px;font-weight:600}
+.slotbars{margin-bottom:12px}
+.slotbars .r{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.slotbars .t{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.slotbars .t i{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.slotbars .r.warn .t i{background:var(--yellow)}
+.slotbars .r.full .t i{background:#9aa39a}.slotbars .r.full b{color:#8a948a}
+.slotbars b{text-align:right;font-weight:700}
+.stabs{display:none;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 13px Poppins,sans-serif}
+.stabs button span{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--brand-deep);font-weight:700}
+.stabs button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.stabs button[aria-pressed=true] span{background:#fff;color:#1E6B12}
+.stabs button.hasnew span{background:var(--yellow);color:#1B3A0E}
+.col.cancelled{grid-column:1/-1}.col.cancelled .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tabs .more{display:none}
+/* laptop: left menu */
+@media (min-width:1000px){
+  .tabs{position:fixed;left:0;top:76px;bottom:0;width:210px;flex-direction:column;gap:4px;padding:12px;background:var(--card);border:0;box-shadow:var(--sh);border-radius:0 16px 0 0;overflow-y:auto;z-index:15}
+  .tabs button{text-align:left;border-radius:12px;padding:11px 14px;background:transparent;color:var(--ink);font-size:14px}
+  .tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+  main{margin-left:210px;max-width:none}
+}
+/* phone: bottom tab bar */
+@media (max-width:999px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;display:flex;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--border);box-shadow:0 -2px 10px rgba(0,0,0,.06);overflow:visible}
+  .tabs button{flex:1 1 0;background:transparent;border-radius:12px;padding:10px 2px;font-size:12px;min-height:48px;color:var(--muted)}
+  .tabs button[aria-selected=true]{background:var(--soft);color:var(--brand-deep)}
+  .tabs button:not([data-main]):not(.more){display:none}
+  .tabs .more{display:block}
+  .tabs.open{flex-wrap:wrap}
+  .tabs.open button:not([data-main]):not(.more):not([hidden]){display:block;flex:1 1 30%;order:-1;background:var(--bg);margin:3px;color:var(--ink)}
+  main{padding:12px 12px 96px}
+  .stabs{display:flex}
+  .board .col:not(.sel){display:none}
+  .board{grid-template-columns:minmax(0,1fr)!important}
+  .col.cancelled .list{grid-template-columns:minmax(0,1fr)}
+  .col h3{display:none}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat b{font-size:24px}
+  .top{padding:10px 12px;border-radius:0 0 20px 20px}.top h1.logo{flex-basis:auto}.top .date{flex:1 1 auto;font-size:12px}
+  .slotbars .r{grid-template-columns:96px minmax(0,1fr) 54px}
+  .toast{bottom:84px!important}
+}
+body.dark .ringc{background:var(--card);color:var(--ink)}
+body.dark a{color:var(--brand)}
+.col.new h3 span{background:var(--yellow);color:#1B3A0E}
+.tabs .phoneonly{display:none}
+@media (max-width:999px){.top #logout{display:none}.tabs.open .phoneonly{display:block;flex:1 1 30%;order:-1;margin:3px;background:var(--bg);color:var(--danger)!important}.tabs.open [data-main],.tabs.open .more{flex:1 1 18%}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <div class="top">
-  <h1>TCM Fresh Store</h1>
+  <h1 class="logo">TCM <span>Fresh</span><small>Store</small></h1>
+  <span class="date" id="tdate"></span>
   <span class="who" id="who"></span>
   <button id="store" type="button" hidden>…</button>
   <button id="sound" type="button" class="on" hidden>Sound on</button>
+  <button id="dark" type="button" title="Dark mode">Night</button>
   <button id="logout" type="button" hidden>Logout</button>
 </div>
 <nav class="tabs" id="tabs" hidden>
-  <button data-t="orders" aria-selected="true">Orders</button>
-  <button data-t="rates">Today's Rates</button>
-  <button data-t="riders">Riders</button>
+  <button data-main data-t="orders" aria-selected="true">Orders</button>
+  <button data-main data-t="rates">Rates</button>
+  <button data-main data-t="riders">Riders</button>
   <button data-t="prep">Prep list</button>
   <button data-t="weekly">Weekly</button>
-  <button data-t="customers">Customers</button>
+  <button data-main data-t="customers">Customers</button>
   <button data-t="team">Team</button>
   <button data-t="reports">Reports</button>
   <button data-t="settings">Settings</button>
+  <button type="button" class="phoneonly" id="logout2">Logout</button>
+  <button type="button" class="more" id="morebtn">More</button>
 </nav>
 <div class="ring" id="ringbox" hidden></div>
 <main id="app"><div class="center card">Loading…</div></main>
@@ -195,7 +294,7 @@ function checkRing(){
   const o=p[0];
   const items=(o.items||[]).map(i=>`<li><b>${esc(i.n)}</b> – ${esc(i.kg)}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')+(o.free_item?(o.free_type==='egg'?'<li>FREE 1 egg</li>':'<li>FREE 500g Curry Cut</li>'):'');
   box.innerHTML=`<div class="ringc"><h2>New PAID order</h2><div class="big">₹${esc(o.amount)}</div><div><b>${esc(o.code)}</b> · ${esc(o.total_kg)} kg</div>
-  <ul>${items}</ul>${o.note?`<div class="proof" style="background:#fff7d6">Note: ${esc(o.note)}</div>`:''}${proof(o)}<div class="meta">${esc(o.name)} · ${esc(o.phone)}<br>${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
+  <ul>${items}</ul>${o.note?`<div class="proof" style="background:#FFF6CC">Note: ${esc(o.note)}</div>`:''}${proof(o)}<div class="meta">${esc(o.name)} · ${esc(o.phone)}<br>${dayTag(o)!=='Today'&&!/^(Today|Tomorrow)/.test(o.slot||'')?dayTag(o)+' ':''}${esc(o.slot)} ${timeTag(o)}<br>${esc([o.apartment,o.flat,o.near].filter(Boolean).join(', '))}</div>
   <button class="go" id="ringok" type="button">Confirm order</button>
   <button class="snd" id="ringsnd" type="button" hidden>Ring is silent — tap here to turn sound on</button>
   ${p.length>1?`<div class="meta" style="text-align:center;margin-top:8px">+${p.length-1} more paid order(s) waiting</div>`:''}</div>`;
@@ -267,7 +366,9 @@ async function requestView(){
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(history.replaceState&&location.hash)history.replaceState(null,'',location.pathname);boot()}});
 document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 document.getElementById('sound').onclick=e=>{S.sound=!S.sound;e.target.textContent=S.sound?'Sound on':'Sound off';e.target.classList.toggle('on',S.sound);if(S.sound)beep()};
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()};
+(function(){const d=document.getElementById('dark');const on=()=>{let v=false;try{v=localStorage.getItem('tcm_dark')==='1'}catch(_){}document.body.classList.toggle('dark',v);d.classList.toggle('on',v);d.textContent=v?'Day':'Night'};on();d.onclick=()=>{try{localStorage.setItem('tcm_dark',document.body.classList.contains('dark')?'0':'1')}catch(_){}on()};
+  const td=document.getElementById('tdate');const upd=()=>{td.textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};upd();setInterval(upd,60000)})();
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const nv=document.getElementById('tabs');if(b.id==='morebtn'){nv.classList.toggle('open');return}if(b.id==='logout2'){document.getElementById('logout').click();return}nv.classList.remove('open');S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render()};
 
 /* ---------- data ---------- */
 async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
@@ -286,7 +387,7 @@ function ratesSet(){return S.rates.filter(r=>r.item_id!=='mutton').some(rateLive
 function slugify(t){return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30)||('item_'+Date.now())}
 function itemsManager(){const all=S.rates.slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
   return `<div class="card" style="max-width:520px;margin-top:14px"><h2>Items on the order page</h2><p class="muted">Add new items, upload a photo, or hide an item. Changes show to customers immediately.</p>
-  ${all.map(r=>`<div class="proof" style="background:#fff;display:flex;gap:10px;align-items:center">${r.img?`<img src="${esc(r.img)}" style="width:48px;height:48px;border-radius:10px;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:10px;background:#e9f5ec;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#0f7a3d">${esc((r.name||'').replace(/chicken|masala|\(.*?\)/gi,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div>`}
+  ${all.map(r=>`<div class="proof" style="background:#fff;display:flex;gap:10px;align-items:center">${r.img?`<img src="${esc(r.img)}" style="width:48px;height:48px;border-radius:10px;object-fit:cover">`:`<div style="width:48px;height:48px;border-radius:10px;background:#DDF2CC;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#2F8A17">${esc((r.name||'').replace(/chicken|masala|\(.*?\)/gi,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</div>`}
    <div style="flex:1"><b>${esc(r.name)}</b> <span class="muted">${r.unit==='pc'?'per pack':'per kg'}${r.active===false?' · HIDDEN':''}${r.coming_soon?' · coming soon':''}</span><br><span class="muted">${esc(r.descr||'')}</span></div>
    <label class="btn alt" style="padding:6px 10px;cursor:pointer">Photo<input type="file" accept="image/*" data-iphoto="${r.item_id}" hidden></label>
    <button class="btn ${r.active===false?'':'red'}" style="padding:6px 10px" data-ihide="${r.item_id}">${r.active===false?'Show':'Hide'}</button></div>`).join('')}
@@ -389,15 +490,15 @@ function ticket(o){
     <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">${o.paid?'WhatsApp: order confirmed':'WhatsApp: confirmed + pay'}</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
   if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
   if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
-  if(o.status==='cancelled')act=`${o.cancel_reason?`<div class="muted" style="color:#b3261e;font-weight:700">${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#b3261e;font-weight:700">Refund pending</div>':o.refund_status==='done'?'<div class="muted">Refunded </div>':''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
+  if(o.status==='cancelled')act=`${o.cancel_reason?`<div class="muted" style="color:#C62828;font-weight:700">${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#C62828;font-weight:700">Refund pending</div>':o.refund_status==='done'?'<div class="muted">Refunded </div>':''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
   const cancel=(['new','confirmed'].includes(o.status)&&!o.ready)?(o.paid?`<div class="row"><button class="btn red" data-act="cancelfee" data-id="${o.id}">Cancel – customer asked (₹19 fee)</button><button class="btn red" style="opacity:.85" data-act="cancel" data-id="${o.id}">Cancel – shop issue (full refund)</button></div>`:`<button class="btn red" data-act="cancel" data-id="${o.id}">Cancel</button>`):'';
   return `<div class="tk ${o.status==='new'&&(o.paid||o.amount==null)?'fresh':''}" ${o.status==='new'&&!o.paid&&o.amount!=null?'style="opacity:.6"':''}>${o.status==='new'&&!o.paid&&o.amount!=null?'<div class="muted" style="font-weight:700">Waiting for customer payment</div>':''}
     <div class="h"><span class="code">${esc(o.code)}</span><span class="muted">${time(o.created_at)}</span></div>
-    <div>${o.free_item?(o.free_type==='egg'?'<span class="tag free">FREE 1 egg</span>':'<span class="tag free">FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
+    <div>${o.status==='new'?'<span class="tag newt">NEW</span>':''}${o.free_item?(o.free_type==='egg'?'<span class="tag free">FREE 1 egg</span>':'<span class="tag free">FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
     <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
-    ${o.note?`<div class="proof" style="background:#fff7d6;border-color:#f2d36b">Note: ${esc(o.note)}</div>`:''}
+    ${o.note?`<div class="proof" style="background:#FFF6CC;border-color:#FFD23F">Note: ${esc(o.note)}</div>`:''}
     <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
-    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#0f7a3d':'#8a6100'}">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
+    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#2F8A17':'#1B3A0E'}">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
     <div>${timeTag(o)}</div>${o.paid?proof(o):''}
     <div class="meta">${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
     <div class="meta"><a target="_blank" rel="noopener" href="${maps}">${o.near?'Map (near '+esc(o.near)+')':'Open map'}</a>${p?` · ${esc(p.name)}`:''}</div>
@@ -406,14 +507,19 @@ function ticket(o){
 function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code===o.code);if(!p)return o.paid?'<div class="proof">Marked paid by hand</div>':'';
   return `<div class="proof"><b>UPI payment received ₹${esc(p.amount)}</b> · ${new Date(p.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`}
 function unmatched(){const xs=(S.pays||[]).filter(p=>p.result==='no matching order'||p.result==='more than one order with this amount');if(!xs.length)return '';
-  return `<div class="card" style="border:2px solid #f2c94c;background:#fffbea;margin-bottom:12px"><b>Payment received but not matched to an order (${xs.length})</b><div class="muted">Maybe paid twice or wrong amount. Check and refund or mark the right order paid.</div>${xs.slice(0,5).map(p=>`<div class="proof" style="margin-top:6px">₹${esc(p.amount)} · ${new Date(p.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`).join('')}</div>`}
+  return `<div class="card" style="border:2px solid #FFD23F;background:#FFF6CC;margin-bottom:12px"><b>Payment received but not matched to an order (${xs.length})</b><div class="muted">Maybe paid twice or wrong amount. Check and refund or mark the right order paid.</div>${xs.slice(0,5).map(p=>`<div class="proof" style="margin-top:6px">₹${esc(p.amount)} · ${new Date(p.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`).join('')}</div>`}
 function refundBox(){const xs=S.orders.filter(o=>o.refund_status==='pending');if(!xs.length)return '';
-  return `<div class="card" style="border:2px solid #d93025;background:#fff4f3;margin-bottom:12px"><b>Refund pending (${xs.length})</b><div class="muted">Cancelled after payment, or given less weight. Send the money back by UPI, then tap Refunded.</div>${xs.map(o=>`<div class="proof" style="background:#fff;border-color:#f3c2bd">${esc(o.code)} · ${esc(o.name)} · ${esc(o.phone)} · refund <b>₹${Number(o.refund_amount!=null?o.refund_amount:(Number(o.amount)-Number(o.cancel_fee||0))).toFixed(2).replace(/\.00$/,'')}</b> <span class="muted">${o.status==='cancelled'?(o.cancel_fee?`(cancelled, ₹${esc(o.cancel_fee)} fee)`:'(cancelled)'):`(less weight: ${esc(o.actual_kg)} of ${esc(o.total_kg)} kg)`}</span> <button class="btn" style="margin-left:6px;padding:6px 10px" data-refund="${o.id}">Refunded </button></div>`).join('')}</div>`}
-function daySummary(){const t=istToday();const xs=S.orders.filter(o=>(o.created_at||'').slice(0,10)>=t.slice(0,10)&&o.delivery_date&&o.status!=='cancelled'&&o.paid);
+  return `<div class="card" style="border:2px solid #C62828;background:#fff4f3;margin-bottom:12px"><b>Refund pending (${xs.length})</b><div class="muted">Cancelled after payment, or given less weight. Send the money back by UPI, then tap Refunded.</div>${xs.map(o=>`<div class="proof" style="background:#fff;border-color:#f3c2bd">${esc(o.code)} · ${esc(o.name)} · ${esc(o.phone)} · refund <b>₹${Number(o.refund_amount!=null?o.refund_amount:(Number(o.amount)-Number(o.cancel_fee||0))).toFixed(2).replace(/\.00$/,'')}</b> <span class="muted">${o.status==='cancelled'?(o.cancel_fee?`(cancelled, ₹${esc(o.cancel_fee)} fee)`:'(cancelled)'):`(less weight: ${esc(o.actual_kg)} of ${esc(o.total_kg)} kg)`}</span> <button class="btn" style="margin-left:6px;padding:6px 10px" data-refund="${o.id}">Refunded </button></div>`).join('')}</div>`}
+function daySummary(){const t=istToday();
   const today=S.orders.filter(o=>o.delivery_date===t&&o.status!=='cancelled');const paidToday=today.filter(o=>o.paid);
   const rev=paidToday.reduce((a,o)=>a+Number(o.amount||0),0),kg=today.reduce((a,o)=>a+Number(o.total_kg||0),0);
+  const pend=today.filter(o=>!o.paid&&o.amount!=null).length,del=today.filter(o=>o.status==='delivered').length;
   const left=today.filter(o=>o.status!=='delivered').length,ref=S.orders.filter(o=>o.refund_status==='pending').length;
-  return `<div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between"><div><div class="muted">Today's orders</div><b style="font-size:20px">${today.length}</b></div><div><div class="muted">Paid today</div><b style="font-size:20px">₹${Math.round(rev)}</b></div><div><div class="muted">Kg</div><b style="font-size:20px">${kg}</b></div><div><div class="muted">Left to deliver</div><b style="font-size:20px">${left}</b></div><div><div class="muted">Refund pending</div><b style="font-size:20px;color:${ref?'#d93025':'inherit'}">${ref}</b></div></div>`}
+  return `<div class="stats"><div class="stat"><div class="muted">Today's orders</div><b>${today.length}</b><div class="muted">${kg} kg · ${left} left</div></div><div class="stat"><div class="muted">Today's sales</div><b>₹${Math.round(rev).toLocaleString('en-IN')}</b><div class="muted">paid online</div></div><div class="stat"><div class="muted">Pending payments</div><b style="${pend?'color:#B8860B':''}">${pend}</b><div class="muted">${ref?ref+' refund pending':'no refunds pending'}</div></div><div class="stat"><div class="muted">Delivered</div><b>${del}</b><div class="muted">today</div></div></div>`+slotBars(today)}
+function slotBars(today){const m={};today.forEach(o=>{const k=skey(o);if(k)m[k]=(m[k]||0)+1});const ks=Object.keys(m);
+  const ord=k=>{const x=/^(\d+)\s*(AM|PM)/i.exec(k);if(!x)return 99;let h=+x[1]%12;if(/PM/i.test(x[2]))h+=12;return h};ks.sort((a,b)=>ord(a)-ord(b));
+  if(!ks.length)return '';
+  return `<div class="card slotbars"><b style="font-size:15px">Today's slots</b>${ks.map(k=>{const n=m[k],cls=n>=25?'full':n>=20?'warn':'';return `<div class="r ${cls}"><span>${esc(k)}</span><div class="t"><i style="width:${Math.min(100,n/25*100)}%"></i></div><b>${n>=25?'Full':n+' / 25'}</b></div>`}).join('')}</div>`}
 function skey(o){return String(o.slot||'').replace(/^.*\)\s*/,'').replace(/^(Today|Tomorrow)\s+/,'')}
 function prepView(){
   const xs=S.orders.filter(o=>(o.status==='confirmed'||(o.status==='new'&&(o.paid||o.amount==null)))&&!o.ready);
@@ -446,7 +552,7 @@ async function ridersView(){
   const {data,error}=await sb.rpc('rider_stats');if(error)return app.innerHTML=`<div class="card">${esc(error.message)}</div>`;
   const rs=data||[];const on=rs.filter(r=>r.online);
   const active=S.orders.filter(o=>o.status==='out_for_delivery'||o.status==='confirmed');
-  app.innerHTML=`<div class="stats"><div class="stat"><span class="muted">Riders online</span><b>${on.length}<span style="font-size:16px;color:#6b7a70"> / ${rs.length}</span></b></div><div class="stat"><span class="muted">Out for delivery</span><b>${S.orders.filter(o=>o.status==='out_for_delivery').length}</b></div><div class="stat"><span class="muted">Waiting for rider</span><b>${S.orders.filter(o=>o.status==='confirmed'&&(!o.partner_id||!o.rider_accepted_at)).length}</b></div><div class="stat"><span class="muted">Delivered today</span><b>${rs.reduce((a,r)=>a+(r.delivered||0),0)}</b></div></div>
+  app.innerHTML=`<div class="stats"><div class="stat"><span class="muted">Riders online</span><b>${on.length}<span style="font-size:16px;color:#55604F"> / ${rs.length}</span></b></div><div class="stat"><span class="muted">Out for delivery</span><b>${S.orders.filter(o=>o.status==='out_for_delivery').length}</b></div><div class="stat"><span class="muted">Waiting for rider</span><b>${S.orders.filter(o=>o.status==='confirmed'&&(!o.partner_id||!o.rider_accepted_at)).length}</b></div><div class="stat"><span class="muted">Delivered today</span><b>${rs.reduce((a,r)=>a+(r.delivered||0),0)}</b></div></div>
   <div class="rgrid"><div class="card" style="padding:0;overflow:hidden"><div id="rmap" style="height:420px"></div></div>
   <div>${rs.length?rs.map(r=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:16px">${esc(r.name)}</b> <span class="tag ${r.online?'paid':'unpaid'}">${r.online?'Online':'Offline'}</span>${r.active?'':' <span class="tag unpaid">Access off</span>'}<div class="muted">${r.online&&r.online_since?'Online since '+new Date(r.online_since).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' · ':''}Location ${ago(r.last_seen)}</div></div>
     <div class="row">${r.phone?`<a class="btn alt" href="tel:+91${esc(r.phone)}">Call</a>`:''}<button class="btn ${r.online?'red':''}" data-ron="${r.user_id}" data-on="${r.online?0:1}">${r.online?'Set offline':'Set online'}</button></div></div>
@@ -455,9 +561,9 @@ async function ridersView(){
   if(!window.L)return;if(RMAP){try{RMAP.remove()}catch(_){}}
   const SHOPP=[12.9262399,77.7008139];RMAP=L.map('rmap',{attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(SHOPP,14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RMAP);
-  const pts=[SHOPP];L.marker(SHOPP,{icon:L.divIcon({html:'<div style="background:#14201a;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
-  rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);L.marker([r.last_lat,r.last_lng],{icon:L.divIcon({html:`<div style="background:${r.online?'#0f7a3d':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
-  active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#0f7a3d',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
+  const pts=[SHOPP];L.marker(SHOPP,{icon:L.divIcon({html:'<div style="background:#1A1F17;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
+  rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);L.marker([r.last_lat,r.last_lng],{icon:L.divIcon({html:`<div style="background:${r.online?'#2F8A17':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
+  active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#2F8A17',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
   if(pts.length>1)RMAP.fitBounds(pts,{padding:[30,30],animate:false});
 }
 function ordersView(){
@@ -465,12 +571,16 @@ function ordersView(){
   const list=S.orders.filter(o=>S.filter==='all'||['new','confirmed','out_for_delivery'].includes(o.status)||o.delivery_date>=t).slice().sort((a,b)=>(a.delivery_date||'').localeCompare(b.delivery_date||'')||String(a.slot).localeCompare(String(b.slot)));
   const cols=[['new','New'],['confirmed','Confirmed'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
   const cancelled=list.filter(o=>o.status==='cancelled');
+  S.stab=S.stab||'new';
+  const cnt=k=>list.filter(o=>o.status===k).length;
   app.innerHTML=daySummary()+refundBox()+unmatched()+`<div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
-  <div class="board">${cols.map(([k,t])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}"><h3>${t}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}</div>
-  ${cancelled.length?`<h3>Cancelled (${cancelled.length})</h3><div class="board">${cancelled.map(ticket).join('')}</div>`:''}`;
+  <div class="stabs">${cols.concat([['cancelled','Cancelled']]).map(([k,tt])=>`<button type="button" data-stab="${k}" aria-pressed="${S.stab===k}" class="${k==='new'&&cnt('new')?'hasnew':''}">${tt}<span>${cnt(k)}</span></button>`).join('')}</div>
+  <div class="board">${cols.map(([k,tt])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}${S.stab===k?' sel':''}"><h3>${tt}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}
+  ${`<div class="col cancelled${S.stab==='cancelled'?' sel':''}"><h3>Cancelled<span>${cancelled.length}</span></h3><div class="list">${cancelled.map(ticket).join('')}</div>${cancelled.length?'':'<p class="muted">No cancelled orders</p>'}</div>`}</div>`;
 }
 app.addEventListener('click',async e=>{
   const f=e.target.closest('[data-f]');if(f){S.filter=f.dataset.f;return render()}
+  const sbt=e.target.closest('[data-stab]');if(sbt){S.stab=sbt.dataset.stab;return render()}
   const rf=e.target.closest('[data-refund]');if(rf){rf.disabled=true;const {error}=await sb.from('orders').update({refund_status:'done',refunded_at:new Date().toISOString()}).eq('id',rf.dataset.refund);if(error)return toast(error.message);toast('Refund marked ');await loadOrders(true);return render()}
   const b=e.target.closest('[data-act]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.id);if(!o)return;

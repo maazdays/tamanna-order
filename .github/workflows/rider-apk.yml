@@ -1,0 +1,35 @@
+name: Build TCM Rider APK
+on:
+  push:
+    paths: ['rider-app/**', '.github/workflows/rider-apk.yml', '.github/scripts/patch_android.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        working-directory: rider-app
+        run: |
+          npm install
+          npx cap add android
+          python3 ../.github/scripts/patch_android.py
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../tcm-rider.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rider-apk
+          name: TCM Fresh Rider app
+          body: Download tcm-rider.apk on the rider's Android phone and install it.
+          files: tcm-rider.apk
+          make_latest: true
