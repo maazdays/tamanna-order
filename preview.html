@@ -436,6 +436,14 @@ html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
 #sum span{display:block;font-size:12px;color:rgba(255,255,255,.88);font-weight:600}
 #eta{font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .pm{margin:14px 0 4px;text-align:left}.pm h4{margin:0 0 8px;font-size:14px}.pm .o{display:flex;align-items:center;gap:10px;border:1.5px solid #CFE3C2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.pm .o.on{border-color:#2F8A17;background:#F2FAEC}.pm .o b{display:block;font-size:14px;color:#1A1F17}.pm .o small{display:block;font-size:12px;color:#55604F}.pm .o div{flex:1;min-width:0}.pm .r{width:18px;height:18px;border-radius:50%;border:2px solid #9DB58F;flex:0 0 auto}.pm .on .r{border:5px solid #2F8A17}.pm .o.na{opacity:.55;background:#F6F6F4;border-color:#E3E3DE}.pm .na em{font-style:normal;font-size:11px;font-weight:700;color:#7A7F76}
+
+.cats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important;overflow:visible}
+.cats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 7px!important;min-height:0!important;border-radius:16px!important;background:#fff!important;border:1.5px solid transparent!important;color:var(--ink)!important;font:600 12px Poppins,sans-serif!important}
+.cats button img{width:56px;height:56px;border-radius:14px;object-fit:cover;display:block}
+.cats button span{line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cats button[aria-pressed=true]{border-color:var(--brand)!important;background:#F2FAEC!important;color:var(--brand-deep)!important;font-weight:800!important}
+.cats button[data-cat=sec-combo]{background:#FFF6CC!important}.cats button[data-cat=sec-combo][aria-pressed=true]{border-color:var(--yellow)!important;background:#FFF0A8!important;color:#1B3A0E!important}
+@media(min-width:1000px){.cats{grid-template-columns:repeat(5,110px);justify-content:start}.cats button img{width:64px;height:64px}}
 </style>
 </head>
 <body>
@@ -478,7 +486,7 @@ html[lang=kn] .item .kn,html[lang=kn] .pd .kn{display:none}
 </div></header>
 
 <main>
-<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false">Combos</button><button type="button" data-cat="sec-items" aria-pressed="true">Chicken</button><button type="button" data-cat="sec-mutton" aria-pressed="false">Mutton</button><button type="button" data-cat="sec-eggs" aria-pressed="false">Eggs</button><button type="button" data-cat="sec-masala" aria-pressed="false">Masalas</button></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
