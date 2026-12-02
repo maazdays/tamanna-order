@@ -314,7 +314,7 @@ input,select,textarea{transition:border-color .15s ease,background-color .15s ea
 *{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 </head>
 <body>
 <div class="top">
@@ -346,7 +346,7 @@ input,select,textarea{transition:border-color .15s ease,background-color .15s ea
 <main id="app"><div class="center card">Loading…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
 <script>
 {
 const CFG={url:'https://tefofeybcarizgbwngld.supabase.co',key:'sb_publishable_IxxjnGessIsCoh_nNEFZxA_JPDORiZR',shopWa:'919845860268'};
@@ -443,7 +443,9 @@ setInterval(drawLive,5000);window.addEventListener('online',drawLive);window.add
 /* undo-able actions */
 S.pend={};
 function undoToast(msg,onUndo){document.querySelectorAll('.toast.u').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast u';d.textContent=msg;const b=document.createElement('button');b.className='undo';b.textContent='UNDO';b.onclick=()=>{onUndo();d.remove()};d.appendChild(b);document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-function later(o,label,run){if(S.pend[o.id])return;const tm=setTimeout(async()=>{delete S.pend[o.id];await run()},5000);S.pend[o.id]={label,tm};render();
+function flushPend(){Object.keys(S.pend).forEach(id=>{const pd=S.pend[id];if(pd&&pd.run){clearTimeout(pd.tm);delete S.pend[id];pd.run()}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPend()});window.addEventListener('pagehide',flushPend);
+function later(o,label,run){if(S.pend[o.id])return;const tm=setTimeout(async()=>{if(!S.pend[o.id])return;delete S.pend[o.id];await run()},5000);S.pend[o.id]={label,tm,run};render();
   undoToast(o.code+' · '+label,()=>{clearTimeout(tm);delete S.pend[o.id];render();toast('Undone')})}
 function urg(o){const t=slotTimes(o);const now=Date.now();if(o.status==='delivered'||o.status==='cancelled')return [2,-new Date(o.created_at)];if(t&&now>t.end)return [0,t.end];return [1,t?t.start:Infinity]}
 function agoT(t){const m=Math.round((Date.now()-new Date(t))/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+'h '+(m%60)+'m ago';return time(t)}
@@ -631,7 +633,7 @@ function waText(o,kind){
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed \n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery ${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
-  if(kind==='delivered')return `Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Every 2nd order gets 1 FREE egg, and after your 6th order you get 500g Chicken Curry Cut FREE.`;
+  if(kind==='delivered')return `Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Loyalty card: your 2nd and 4th orders get 1 FREE egg, and your 6th order gets 500g Chicken Curry Cut FREE (the card then starts again).`;
   if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled${o.cancel_reason?' because the payment was not received in time':''}.${o.paid?' Your money ₹'+(Number(o.amount)-Number(o.cancel_fee||0))+(o.cancel_fee?' (after ₹'+o.cancel_fee+' cancellation charge)':'')+' will be refunded to your UPI.':''} For help, call ${S.settings.shop_phone||'99458 94378'}.`;
   return '';
 }
@@ -927,7 +929,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 <script>
 /* auto-refresh when a newer dashboard is published */
-(function(){var BUILD='2026-12-02-1300';var busy=function(){var a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+(function(){var BUILD='2026-12-02-1430';var busy=function(){var a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;
   if(document.hidden||!busy()){location.reload();return}
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}

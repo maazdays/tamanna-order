@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TCM Fresh Delivery</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -136,7 +136,7 @@ input{background:var(--card);color:var(--ink);border-color:var(--border);min-hei
 <div class="login" id="login" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
 <script>
 {
 const CFG={url:'https://tefofeybcarizgbwngld.supabase.co',key:'sb_publishable_IxxjnGessIsCoh_nNEFZxA_JPDORiZR'};
@@ -156,7 +156,7 @@ const skey=o=>String(o.slot||'').replace(/^.*\)\s*/,'').replace(/^(Today|Tomorro
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
 const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way.\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
 const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code}. Please come to the gate. — ${S.me.name}`;
-const msgDone=o=>`Your order ${o.code} has been delivered.\nThank you for ordering from TCM Fresh! Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
+const msgDone=o=>`Your order ${o.code} has been delivered.\nThank you for ordering from TCM Fresh! Loyalty card: your 2nd and 4th orders get 1 FREE egg, and your 6th order gets 500g Chicken Curry Cut FREE (the card then starts again).`;
 const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
 function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
 function dur(ms){const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
