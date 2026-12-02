@@ -1,0 +1,35 @@
+name: Build TCM Store APK
+on:
+  push:
+    paths: ['store-app/**', '.github/workflows/store-apk.yml', '.github/scripts/patch_android.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build APK
+        working-directory: store-app
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          npm install
+          npx cap add android
+          python3 ../.github/scripts/patch_android.py "TCM Store" "android.permission.VIBRATE,android.permission.WAKE_LOCK"
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../tcm-store.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: store-apk
+          name: TCM Fresh Store app
+          body: Download tcm-store.apk on the shop owner or manager's Android phone and install it.
+          files: tcm-store.apk
+          make_latest: false

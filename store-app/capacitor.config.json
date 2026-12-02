@@ -1,0 +1,10 @@
+{
+  "appId": "com.tcmfresh.store",
+  "appName": "TCM Store",
+  "webDir": "www",
+  "server": {
+    "url": "https://maazdays.github.io/tamanna-order/admin/?app=1",
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false, "backgroundColor": "#F3FAEC" }
+}
