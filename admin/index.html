@@ -238,6 +238,37 @@ body.dark a{color:var(--brand)}
 .col.new h3 span{background:var(--yellow);color:#1B3A0E}
 .tabs .phoneonly{display:none}
 @media (max-width:999px){.top #logout{display:none}.tabs.open .phoneonly{display:block;flex:1 1 30%;order:-1;margin:3px;background:var(--bg);color:var(--danger)!important}.tabs.open [data-main],.tabs.open .more{flex:1 1 18%}}
+
+/* ===== Calm order tickets (Dec 2026) ===== */
+.tk{padding:14px}
+.tk .h{align-items:baseline}
+.tk .h .code{font-size:16px}
+.tk .h .ago{font-size:12px;color:var(--muted);font-weight:600}
+.tk .amtbig{font:800 22px/1 Poppins,sans-serif;color:var(--ink);margin-left:auto}
+.tk .who2{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:700}
+.tk .who2 a.call{margin-left:auto;font-size:13px;font-weight:700;border:1.5px solid var(--border);border-radius:999px;padding:5px 12px;text-decoration:none;color:var(--brand-deep)}
+.steps{display:flex;gap:4px;margin:10px 0 4px}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--soft)}
+.steps i.on{background:var(--brand)}
+.steplbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.tk .items{margin:8px 0;padding:0;list-style:none}
+.tk .items li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.tk .items li:last-child{border-bottom:0}
+.tk .items li b{white-space:nowrap}
+.tk .next{display:block;width:100%;margin-top:10px;min-height:50px;font-size:16px}
+.tk .sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tk .sub .btn{flex:1 1 auto;min-height:40px;font-size:13px;padding:8px 10px}
+.tk details.more{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.tk details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);list-style:none}
+.tk details.more summary::-webkit-details-marker{display:none}
+.tk details.more summary:after{content:' ▾'}
+.tk details.more[open] summary:after{content:' ▴'}
+.tk details.more .btn{width:100%;margin-top:8px;min-height:40px;font-size:13px}
+.tk .wait{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF6CC;color:#1B3A0E;font-weight:700;font-size:14px;text-align:center}
+.tk .flabel{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.rlab{display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:700;font-size:14px}
+.rin{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
+.rin span{font-size:12px;color:var(--muted);font-weight:600;min-width:92px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
@@ -284,7 +315,7 @@ const ST={new:'New',confirmed:'Confirmed',out_for_delivery:'Out for delivery',de
 const time=t=>new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'});
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(_){}}return AC}
 document.addEventListener('click',()=>{ac()},true);document.addEventListener('touchstart',()=>{ac()},true);
-function ringOnce(){const a=ac();if(!a||a.state!=='running')return false;try{[0,0.25,0.5,0.75,1.2,1.45,1.7,1.95].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=i%2?988:784;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.35,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.22);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.23)})}catch(_){}return true}
+function ringOnce(){const a=ac();if(!a||a.state!=='running')return false;try{[[0,659.3],[0.18,880],[0.9,659.3],[1.08,880]].forEach(([t,f])=>{[1,2.01].forEach((m,k)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g);g.connect(a.destination);const v=k?0.06:0.32;g.gain.setValueAtTime(0.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(v,a.currentTime+t+0.015);g.gain.exponentialRampToValueAtTime(0.0005,a.currentTime+t+0.9);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.95)})})}catch(_){}return true}
 let ringT=null,wake=null;
 async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();checkRing()}});
@@ -302,8 +333,8 @@ function checkRing(){
   box.hidden=false;
   document.getElementById('ringok').onclick=async e=>{e.target.disabled=true;e.target.textContent='Confirming…';await setStatus(o,'confirmed',{});const o2=S.orders.find(x=>x.id===o.id);if(o2&&o2.status==='confirmed'){toast('Confirmed '+o.code);window.open(waLink(o2,'confirmed'),'_blank')}checkRing()};
   document.getElementById('ringsnd').onclick=()=>{ac();setTimeout(()=>{document.getElementById('ringsnd').hidden=ringOnce()},150)};
-  const r=()=>{const ok=ringOnce();const b=document.getElementById('ringsnd');if(b)b.hidden=ok;try{navigator.vibrate&&navigator.vibrate([700,300,700])}catch(_){}};
-  if(!ringT){r();ringT=setInterval(r,2600)}else{const b=document.getElementById('ringsnd');if(b)b.hidden=!!(AC&&AC.state==='running')}
+  const r=()=>{const ok=ringOnce();const b=document.getElementById('ringsnd');if(b)b.hidden=ok;try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(_){}};
+  if(!ringT){r();ringT=setInterval(r,4000)}else{const b=document.getElementById('ringsnd');if(b)b.hidden=!!(AC&&AC.state==='running')}
 }
 
 function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;
@@ -314,8 +345,9 @@ function timeTag(o){if(o.status==='delivered'||o.status==='cancelled')return '';
   if(now>t.end)return `<span class="tt late">LATE by ${dur(now-t.end)}</span>`;
   if(now>=t.start)return `<span class="tt ${t.end-now<30*6e4?'warn':'now'}">${dur(t.end-now)} left in slot</span>`;
   return `<span class="tt soon">Slot starts in ${dur(t.start-now)}</span>`}
+function agoT(t){const m=Math.round((Date.now()-new Date(t))/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+'h '+(m%60)+'m ago';return time(t)}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
-function beep(){if(!S.sound)return;try{const a=ac();if(!a)return;[0,0.35,0.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
+function beep(){if(!S.sound)return;try{const a=ac();if(!a)return;[0,0.2].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=t?880:659.3;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.3)})}catch(_){}}
 
 /* ---------- auth ---------- */
 const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
@@ -416,8 +448,10 @@ function ratesView(){
   const rows=S.rates.filter(r=>r.active!==false&&!r.coming_soon).slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
   const late=istHour()>=22;
   app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates</h2>
-  <p class="muted">Rates stay the same every day until you change them. Customers see these rates and the total is worked out automatically. Leave blank if an item is not available. For items with skin options, set the Skinless rate too (leave blank if same price).</p>
-  ${rows.map(r=>`<label>${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</label><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="${r.unit==='pc'?'₹ per pack':(r.opts&&r.opts.length?'With skin ₹ / kg':'₹ / kg')}">${r.opts&&r.opts.length?`<input type="number" inputmode="decimal" data-rate2="${r.item_id}" value="${r.price2>0?Number(r.price2):''}" placeholder="Skinless ₹ / kg (blank = same)" style="margin-top:-4px">`:''}`).join('')}
+  <p class="muted">Customers see these rates right away and totals are worked out automatically. Rates stay until you change them. Leave a box empty if the item is not available today.</p>
+  ${rows.map(r=>{const sk=r.opts&&r.opts.length;return `<div class="rlab">${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</div>
+  <div class="rin"><span>${r.unit==='pc'?'₹ per pack':(sk?'With skin ₹/kg':'₹ per kg')}</span><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="not available"></div>
+  ${sk?`<div class="rin"><span>Skinless ₹/kg</span><input type="number" inputmode="decimal" data-rate2="${r.item_id}" value="${r.price2>0?Number(r.price2):''}" placeholder="same as with skin"></div>`:''}`}).join('')}
   <button class="btn alt full" id="r_last" type="button" style="margin-bottom:8px">↺ Same as last rates</button>
   <button class="btn full" id="r_save">Save today's rates</button></div>`;
   app.insertAdjacentHTML('beforeend',itemsManager());bindItems();
@@ -477,7 +511,7 @@ function waText(o,kind){
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed \n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery ${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
-  if(kind==='delivered')return `Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Order again to earn FREE rewards (500g curry cut once, then 1 egg every 2 orders).`;
+  if(kind==='delivered')return `Your order ${o.code} has been delivered \nThank you for ordering from TCM Fresh! Every 2nd order gets 1 FREE egg, and after your 6th order you get 500g Chicken Curry Cut FREE.`;
   if(kind==='cancelled')return `Sorry, your order ${o.code} has been cancelled${o.cancel_reason?' because the payment was not received in time':''}.${o.paid?' Your money ₹'+(Number(o.amount)-Number(o.cancel_fee||0))+(o.cancel_fee?' (after ₹'+o.cancel_fee+' cancellation charge)':'')+' will be refunded to your UPI.':''} For help, call ${S.settings.shop_phone||'99458 94378'}.`;
   return '';
 }
@@ -499,26 +533,41 @@ function render(){
 function ticket(o){
   const p=partnerOf(o);const partners=S.staff.filter(s=>s.active).sort((x,y)=>(x.role==='partner'?0:1)-(y.role==='partner'?0:1));
   const maps=`https://maps.google.com/?q=${o.lat},${o.lng}`;
-  let act='';
-  if(o.status==='new')act=`<div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}" value="${o.amount??''}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
-  if(o.status==='confirmed')act=`${o.partner_id?(o.rider_accepted_at?'<div class="tag paid" style="margin-top:6px">Rider accepted</div>':'<div class="tag unpaid" style="margin-top:6px">Waiting for rider to accept</div>'):'<div class="tag unpaid" style="margin-top:6px">No rider yet – choose below</div>'}<label>Delivery partner</label><select data-partner="${o.id}"><option value="">— choose —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
-    ${o.ready?'<div class="tag paid" style="display:inline-block;margin:6px 0">ITEM READY · will be delivered soon · cannot cancel</div>':`<div class="amt" style="margin:6px 0"><input type="number" step="0.01" inputmode="decimal" placeholder="Actual kg (optional)" data-akg="${o.id}"><button class="btn" style="background:#b36b00" data-act="ready" data-id="${o.id}">Item ready</button></div>`}
-    <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">${o.paid?'WhatsApp: order confirmed':'WhatsApp: confirmed + pay'}</a><button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark unpaid':'Mark paid'}</button><button class="btn" data-act="out" data-id="${o.id}">Out for delivery</button></div>`;
-  if(o.status==='out_for_delivery')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a><button class="btn" data-act="delivered" data-id="${o.id}">Delivered</button></div>`;
-  if(o.status==='delivered')act=`<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">View photo</button>`:''}</div>`;
-  if(o.status==='cancelled')act=`${o.cancel_reason?`<div class="muted" style="color:#C62828;font-weight:700">${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#C62828;font-weight:700">Refund pending</div>':o.refund_status==='done'?'<div class="muted">Refunded </div>':''}<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a></div>`;
-  const cancel=(['new','confirmed'].includes(o.status)&&!o.ready)?(o.paid?`<div class="row"><button class="btn red" data-act="cancelfee" data-id="${o.id}">Cancel – customer asked (₹19 fee)</button><button class="btn red" style="opacity:.85" data-act="cancel" data-id="${o.id}">Cancel – shop issue (full refund)</button></div>`:`<button class="btn red" data-act="cancel" data-id="${o.id}">Cancel</button>`):'';
-  return `<div class="tk ${o.status==='new'&&(o.paid||o.amount==null)?'fresh':''}" ${o.status==='new'&&!o.paid&&o.amount!=null?'style="opacity:.6"':''}>${o.status==='new'&&!o.paid&&o.amount!=null?'<div class="muted" style="font-weight:700">Waiting for customer payment</div>':''}
-    <div class="h"><span class="code">${esc(o.code)}</span><span class="muted">${time(o.created_at)}</span></div>
-    <div>${o.status==='new'?'<span class="tag newt">NEW</span>':''}${o.free_item?(o.free_type==='egg'?'<span class="tag free">FREE 1 egg</span>':'<span class="tag free">FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">READY</span>':''}${o.status!=='new'&&o.status!=='cancelled'?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.amount?`<b>₹${esc(o.amount)}</b>`:''}</div>
-    <div><b>${esc(o.name)}</b> · <a href="tel:+91${esc(o.phone)}">${esc(o.phone)}</a></div>
+  const stepN={new:1,confirmed:2,out_for_delivery:3,delivered:4}[o.status]||0;
+  const stepName={new:'Step 1 of 4 · New order',confirmed:'Step 2 of 4 · Prepare & assign rider',out_for_delivery:'Step 3 of 4 · On the way',delivered:'Done · Delivered',cancelled:'Cancelled'}[o.status]||'';
+  const waitingPay=o.status==='new'&&!o.paid&&o.amount!=null;
+  let act='',sub='';
+  if(o.status==='new'){
+    if(waitingPay)act=`<div class="wait">Waiting for customer to pay ₹${esc(o.amount)}</div>`;
+    else if(o.amount!=null)act=`<button class="btn next" data-act="confirm" data-id="${o.id}">Confirm order${o.paid?' · paid ₹'+esc(o.amount):''}</button>`;
+    else act=`<div class="flabel">Enter order total, then confirm</div><div class="amt"><input type="number" inputmode="decimal" placeholder="Total ₹" data-amt="${o.id}"><button class="btn" data-act="confirm" data-id="${o.id}">Confirm</button></div>`;
+  }
+  if(o.status==='confirmed'){
+    const rs=o.partner_id?(o.rider_accepted_at?'<span class="tag paid">Rider accepted</span>':'<span class="tag unpaid">Waiting for rider to accept</span>'):'<span class="tag unpaid">Choose a rider</span>';
+    act=`<div class="flabel">Delivery rider ${rs}</div><select data-partner="${o.id}"><option value="">— choose rider —</option>${partners.map(s=>`<option value="${s.user_id}" ${s.user_id===o.partner_id?'selected':''}>${esc(s.name)}${s.role==='partner'?'':' ('+esc(ROLE[s.role])+')'}</option>`).join('')}</select>
+    ${o.ready?'<div class="tag paid" style="display:inline-block;margin-top:8px">Item ready · cannot cancel now</div>':`<div class="flabel">Packed? Enter actual kg (optional)</div><div class="amt"><input type="number" step="0.01" inputmode="decimal" placeholder="Actual kg" data-akg="${o.id}"><button class="btn alt" data-act="ready" data-id="${o.id}">Item ready</button></div>`}
+    <button class="btn next" data-act="out" data-id="${o.id}">Send out for delivery</button>`;
+    sub=`<a class="btn alt" target="_blank" rel="noopener" href="${waLink(o,'confirmed')}">${o.paid?'WhatsApp: confirmed':'WhatsApp: confirmed + pay link'}</a>`;
+  }
+  if(o.status==='out_for_delivery'){act=`<button class="btn next" data-act="delivered" data-id="${o.id}">Mark delivered</button>`;sub=`<a class="btn alt" target="_blank" rel="noopener" href="${waLink(o,'out')}">WhatsApp: on the way</a>`}
+  if(o.status==='delivered'){sub=`<a class="btn alt" target="_blank" rel="noopener" href="${waLink(o,'delivered')}">WhatsApp: delivered</a>${o.photo_path?`<button class="btn alt" data-act="photo" data-id="${o.id}">Delivery photo</button>`:''}`}
+  if(o.status==='cancelled'){act=`${o.cancel_reason?`<div class="muted" style="color:#C62828;font-weight:700;margin-top:8px">${esc(o.cancel_reason)}</div>`:''}${o.refund_status==='pending'?'<div class="muted" style="color:#C62828;font-weight:700">Refund pending</div>':o.refund_status==='done'?'<div class="muted">Refunded</div>':''}`;sub=`<a class="btn alt" target="_blank" rel="noopener" href="${waLink(o,'cancelled')}">WhatsApp: cancelled</a>`}
+  const canCancel=['new','confirmed'].includes(o.status)&&!o.ready;
+  const more=(canCancel||o.status==='confirmed')?`<details class="more"><summary>More options</summary>
+    ${o.status==='confirmed'?`<button class="btn alt" data-act="paid" data-id="${o.id}">${o.paid?'Mark as NOT paid':'Mark as paid (cash/other UPI)'}</button>`:''}
+    ${canCancel?(o.paid?`<button class="btn red" data-act="cancelfee" data-id="${o.id}">Cancel – customer asked (₹19 fee)</button><button class="btn red" data-act="cancel" data-id="${o.id}">Cancel – shop issue (full refund)</button>`:`<button class="btn red" data-act="cancel" data-id="${o.id}">Cancel order</button>`):''}</details>`:'';
+  const items=(o.items||[]).map(i=>`<li><span>${esc(i.n)}${i.opt?' <span class="muted">('+esc(i.opt)+')</span>':''}</span><b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b></li>`).join('')+(o.free_item?`<li><span>FREE ${o.free_type==='egg'?'1 egg':'500g Curry Cut'}</span><b>reward</b></li>`:'');
+  return `<div class="tk ${o.status==='new'&&(o.paid||o.amount==null)?'fresh':''}" ${waitingPay?'style="opacity:.75"':''}>
+    <div class="h"><span class="code">${esc(o.code)}</span><span class="ago">${agoT(o.created_at)}</span>${o.amount?`<span class="amtbig">₹${esc(o.amount)}</span>`:''}</div>
+    <div style="margin-top:4px">${o.status==='new'?'<span class="tag newt">NEW</span>':''}${o.status!=='cancelled'&&o.amount!=null?(o.paid?'<span class="tag paid">PAID</span>':'<span class="tag unpaid">NOT PAID</span>'):''}${o.free_item?(o.free_type==='egg'?'<span class="tag free">FREE 1 egg</span>':'<span class="tag free">FREE 500g</span>'):''}${o.ready&&o.status!=='delivered'?'<span class="tag paid">READY</span>':''}</div>
+    ${stepN?`<div class="steps">${[1,2,3,4].map(k=>`<i class="${k<=stepN?'on':''}"></i>`).join('')}</div>`:''}<div class="steplbl">${stepName}</div>
+    <div class="who2">${esc(o.name)}<a class="call" href="tel:+91${esc(o.phone)}">Call ${esc(o.phone)}</a></div>
     ${o.note?`<div class="proof" style="background:#FFF6CC;border-color:#FFD23F">Note: ${esc(o.note)}</div>`:''}
-    <ul>${(o.items||[]).map(i=>`<li>${esc(i.n)} – <b>${esc(i.kg)}${i.u==='pc'?' pack':' kg'}</b>${i.opt?' ('+esc(i.opt)+')':''}</li>`).join('')}</ul>
-    <div class="meta"><b style="color:${dayTag(o)==='Today'?'#2F8A17':'#1B3A0E'}">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg</div>
-    <div>${timeTag(o)}</div>${o.paid?proof(o):''}
-    <div class="meta">${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)}</div>
-    <div class="meta"><a target="_blank" rel="noopener" href="${maps}">${o.near?'Map (near '+esc(o.near)+')':'Open map'}</a>${p?` · ${esc(p.name)}`:''}</div>
-    ${act}<div class="row">${cancel}</div></div>`;
+    <ul class="items">${items}</ul>
+    <div class="meta"><b style="color:${dayTag(o)==='Today'?'var(--brand-deep)':'#1B3A0E'}">${/^(Today|Tomorrow)/.test(o.slot)?'':esc(dayTag(o))+' '}${esc(o.slot)}</b> · ${esc(o.total_kg)} kg ${timeTag(o)}</div>
+    ${o.paid?proof(o):''}
+    <div class="meta" style="margin-top:4px">${esc(o.apartment)}, ${esc(o.flat)} · ${esc(o.address)} · <a target="_blank" rel="noopener" href="${maps}">${o.near?'Map (near '+esc(o.near)+')':'Open map'}</a>${p?` · Rider: ${esc(p.name)}`:''}</div>
+    ${act}${sub?`<div class="sub">${sub}</div>`:''}${more}</div>`;
 }
 function proof(o){const p=(S.pays||[]).find(x=>x.result==='paid'&&x.order_code===o.code);if(!p)return o.paid?'<div class="proof">Marked paid by hand</div>':'';
   return `<div class="proof"><b>UPI payment received ₹${esc(p.amount)}</b> · ${new Date(p.created_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}<br><span>“${esc(p.text)}”</span></div>`}
@@ -601,7 +650,7 @@ app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.id);if(!o)return;
   const a=b.dataset.act;
-  if(a==='confirm'){const v=parseFloat(app.querySelector(`[data-amt="${o.id}"]`).value);if(!(v>0))return toast('Enter total ₹ first');await setStatus(o,'confirmed',{amount:v});const o2=S.orders.find(x=>x.id===o.id);window.open(waLink(o2,'confirmed'),'_blank');return}
+  if(a==='confirm'){const ai=app.querySelector(`[data-amt="${o.id}"]`);const v=ai?parseFloat(ai.value):Number(o.amount);if(!(v>0))return toast('Enter total ₹ first');await setStatus(o,'confirmed',{amount:v});const o2=S.orders.find(x=>x.id===o.id);window.open(waLink(o2,'confirmed'),'_blank');return}
   if(a==='paid')return patch(o,{paid:!o.paid});
   if(a==='out')return setStatus(o,'out_for_delivery');
   if(a==='delivered')return setStatus(o,'delivered');
@@ -709,7 +758,7 @@ function settingsView(){
 boot();
 }
 function newOrderAlert(){try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
-try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A();[0,0.35,0.7].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.4,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+t+0.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.3)})}catch(e){}}
+try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var c=new A();[0,0.2].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=t?880:659.3;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.3,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.01,c.currentTime+t+0.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.3)})}catch(e){}}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
