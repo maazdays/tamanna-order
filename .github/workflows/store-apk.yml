@@ -18,7 +18,7 @@ jobs:
         env:
           KS: ${{ secrets.TCM_DEBUG_KEYSTORE }}
         run: |
-          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore && echo "using fixed key"; else echo "no TCM_DEBUG_KEYSTORE secret, random key"; fi
+          if [ -n "$KS" ]; then echo "$KS" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/tcm.keystore" && echo "SIGN_ARGS=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/tcm.keystore -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android" >> "$GITHUB_ENV" && echo "using fixed key"; else echo "no TCM_DEBUG_KEYSTORE secret, random key"; fi
       - name: Build APK
         working-directory: store-app
         run: |
@@ -29,7 +29,8 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon $SIGN_ARGS
+          keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep -m1 SHA256 || true
           cp app/build/outputs/apk/debug/app-debug.apk ../../tcm-store.apk
       - uses: softprops/action-gh-release@v2
         with:
