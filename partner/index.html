@@ -330,5 +330,16 @@ app.addEventListener('click',e=>{const r=e.target.closest('[data-retry]');if(!r)
 boot();
 }
 </script>
+<script>
+/* in-app update banner (only inside the Android app) */
+(function(KIND){try{var q=new URLSearchParams(location.search);if(q.get('app')!=='1')return;var v=+(q.get('v')||1);
+ try{if(sessionStorage.getItem('tcm_upd_later'))return}catch(_){}
+ fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var x=j[KIND];if(!x||!(x.v>v))return;
+  var d=document.createElement('div');d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;background:#1A1F17;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:600 14px Poppins,system-ui,sans-serif';
+  d.innerHTML='<div style="flex:1">New app update ready<div style="font-weight:500;font-size:12px;opacity:.8">'+(x.note||'')+'</div></div><button type="button" style="background:transparent;color:#fff;border:0;font:600 13px inherit;opacity:.8;cursor:pointer">Later</button><a href="'+x.url+'" style="background:#FFD23F;color:#1B3A0E;border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none;white-space:nowrap">Update</a>';
+  d.querySelector('button').onclick=function(){try{sessionStorage.setItem('tcm_upd_later','1')}catch(_){}d.remove()};
+  document.body.appendChild(d)}).catch(function(){})}catch(_){}})('rider');
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
   "appName": "TCM Rider",
   "webDir": "www",
   "server": {
-    "url": "https://maazdays.github.io/tamanna-order/partner/?app=1",
+    "url": "https://maazdays.github.io/tamanna-order/partner/?app=1&v=2",
     "androidScheme": "https"
   },
   "android": {

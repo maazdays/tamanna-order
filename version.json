@@ -1,0 +1,12 @@
+{
+  "store": {
+    "v": 2,
+    "url": "https://github.com/maazdays/tamanna-order/releases/download/store-apk/tcm-store.apk",
+    "note": "New logo, status bar fix"
+  },
+  "rider": {
+    "v": 2,
+    "url": "https://github.com/maazdays/tamanna-order/releases/download/rider-apk/tcm-rider.apk",
+    "note": "New logo, status bar fix"
+  }
+}
