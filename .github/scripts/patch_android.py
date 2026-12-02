@@ -16,4 +16,12 @@ for d,px in sizes.items():
         out=f'{root}/res/mipmap-{d}/{name}'
         if os.path.exists(out) or name!='ic_launcher_foreground.png':
             shutil.copyfile(f'icons/{d}.png',out)
+# status bar: solid brand green, white icons, content never under it
+vals=f'{root}/res/values'
+open(f'{vals}/tcm_colors.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tcm_green">#3E9E1C</color></resources>\n')
+st=open(f'{vals}/styles.xml').read()
+extra='<item name="android:statusBarColor">@color/tcm_green</item><item name="android:windowLightStatusBar">false</item><item name="android:windowBackground">@color/tcm_green</item><item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>'
+st=re.sub(r'(<style name="AppTheme.NoActionBar"[^>]*>)',lambda m:m.group(1)+extra,st,count=1)
+if 'xmlns:tools' not in st: st=st.replace('<resources>','<resources xmlns:tools="http://schemas.android.com/tools">',1)
+open(f'{vals}/styles.xml','w').write(st)
 print('patched')

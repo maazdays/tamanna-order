@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>TCM Fresh Store</title>
 <meta name="theme-color" content="#2F8A17">
@@ -292,6 +292,8 @@ body.dark a{color:var(--brand)}
 .slotwarn{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF6CC;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .slotwarn .btn{min-height:34px;padding:4px 12px;font-size:12px}
 @media(max-width:700px){.top .date{display:none}#live{flex:1 1 auto}.top #lang,.top #dark{min-width:40px;padding:6px 10px}.top #sound{padding:6px 10px}#store{padding:4px 10px 4px 4px;font-size:12px}#store:before{width:34px;height:20px;background-image:radial-gradient(circle at 70% 50%,#2F8A17 7px,transparent 8px)}#store.closed:before{background-image:radial-gradient(circle at 30% 50%,#fff 7px,transparent 8px)}}
+
+.top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>

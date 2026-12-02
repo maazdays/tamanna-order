@@ -6,5 +6,9 @@
     "url": "https://maazdays.github.io/tamanna-order/admin/?app=1",
     "androidScheme": "https"
   },
-  "android": { "allowMixedContent": false, "backgroundColor": "#F3FAEC" }
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F3FAEC",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
 }
