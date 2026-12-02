@@ -340,6 +340,7 @@ input,select,textarea{transition:border-color .15s ease,background-color .15s ea
   <button data-t="reports">Reports</button>
   <button data-t="settings">Settings</button>
   <button type="button" class="phoneonly" id="logout2">Logout</button>
+  <button type="button" class="phoneonly" id="appver" hidden>App version</button>
   <button type="button" class="more" id="morebtn">More</button>
 </nav>
 <div class="ring" id="ringbox" hidden></div>
@@ -435,6 +436,9 @@ function trDom(root){if(!root)return;const w=document.createTreeWalker(root,Node
   (root.querySelectorAll?root.querySelectorAll('[placeholder]'):[]).forEach(el=>{if(el.dataset.enph==null||el.placeholder!==el.dataset.trph)el.dataset.enph=el.placeholder;const t=trText(el.dataset.enph);el.dataset.trph=t;el.placeholder=t})}
 let trBusy=false;new MutationObserver(ms=>{if(trBusy||LANG==='en')return;trBusy=true;try{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)trDom(n);else if(n.nodeType===3&&n.parentNode)trDom(n.parentNode)}))}finally{trBusy=false}}).observe(document.body,{childList:true,subtree:true});
 function trAll(){trBusy=true;try{trDom(document.body)}finally{trBusy=false}}
+
+(function(){const q=new URLSearchParams(location.search);if(q.get('app')!=='1')return;const b=document.getElementById('appver');b.hidden=false;const v=+(q.get('v')||1);b.textContent='App version '+v+' · check update';
+ b.onclick=()=>fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const x=j.store||{};if(x.v>v){location.href=x.url}else toast('✓ You have the latest app (version '+v+')')}).catch(()=>toast('Could not check. Check your internet.'))})();
 /* live status */
 S.sync=0;S.live=false;
 function drawLive(){const el=document.getElementById('live');if(!el||!S.me)return;el.hidden=false;const age=S.sync?Math.round((Date.now()-S.sync)/1000):null;const ok=S.live&&navigator.onLine!==false&&age!=null&&age<120;
@@ -929,7 +933,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 <script>
 /* auto-refresh when a newer dashboard is published */
-(function(){var BUILD='2026-12-02-1430';var busy=function(){var a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+(function(){var BUILD='2026-12-02-1440';var busy=function(){var a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;
   if(document.hidden||!busy()){location.reload();return}
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
