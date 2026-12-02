@@ -925,5 +925,13 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   d.querySelector('button').onclick=function(){try{sessionStorage.setItem('tcm_upd_later','1')}catch(_){}d.remove()};
   document.body.appendChild(d)}).catch(function(){})}catch(_){}})('store');
 </script>
+<script>
+/* auto-refresh when a newer dashboard is published */
+(function(){var BUILD='2026-12-02-1300';var busy=function(){var a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+ function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;
+  if(document.hidden||!busy()){location.reload();return}
+  var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
+ setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
+</script>
 </body>
 </html>
