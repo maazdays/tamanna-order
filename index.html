@@ -520,7 +520,7 @@ html.ldg .pr[data-alt]::after{display:none}
   .pdback:not([hidden]),#opick:not([hidden]),#sugsheet:not([hidden]){animation:fadeIn .2s ease}
   body.co .rcol{animation:slideIn .3s cubic-bezier(.2,.85,.25,1)}
   .tabin{animation:fadeUp .28s cubic-bezier(.2,.85,.25,1)}
-  .item img,.cmb img,.cats img{animation:imgIn .45s ease both}
+  .cats img{animation:imgIn .45s ease}
   #done:not([hidden]) .dcard{animation:pop .38s cubic-bezier(.2,1.3,.4,1)}
   .bar.bump{animation:bump .32s cubic-bezier(.2,1.4,.4,1)}
   .step:not([hidden]){animation:popIn .2s cubic-bezier(.2,1.3,.4,1)}
@@ -537,6 +537,32 @@ html.ldg .pr[data-alt]::after{display:none}
 @keyframes bump{40%{transform:translateY(-4px) scale(1.02)}}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}}
 @media (min-width:700px){@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}}
+
+/* ===== desktop web layout v2: list left, order panel right ===== */
+@media (min-width:1000px){
+  main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"cats side" "list side";max-width:1240px;padding:0 20px;column-gap:24px;row-gap:0}
+  #cats{grid-area:cats;position:-webkit-sticky;position:sticky;top:76px;z-index:6;background:var(--bg);margin:0;padding:12px 0 10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  #cats button{flex-direction:row;justify-content:center;gap:10px;padding:8px 10px;min-height:0}
+  #cats button img{width:40px!important;height:40px!important}
+  .lcol{grid-area:list;min-width:0}
+  .rcol{grid-area:side;top:88px;max-height:calc(100vh - 110px);padding:16px 0 110px;margin-top:12px}
+  #myo,#resume,.sugcard,.foot,.err{grid-column:1/-1}
+  .lcol section{margin-top:18px}
+  #items,#mutton,#eggs,#addons{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
+  .dbar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
+  .dbar .wrap,header .wrap,.bar .wrap{max-width:1240px;padding-left:20px;padding-right:20px}
+  .dbar .wrap{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+  header{border-radius:0}
+  header{padding:0!important;min-height:0!important}header .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:20px;padding-top:12px!important;padding-bottom:12px!important}
+  header .logo{grid-column:1;grid-row:1;margin:0;font-size:30px}
+  header .headline{grid-column:2;grid-row:1;margin:0;font-size:20px}
+  header .hchips{grid-column:2;grid-row:2;margin-top:6px}
+  header .lang{grid-column:3;grid-row:1/3;position:static}
+  .rcol .cosum:empty::before{content:"Your cart is empty. Tap ADD on any item to start.";display:block;color:#55604F;font-size:14px;padding:6px 0}
+  .rcol::before{content:"Your order";display:block;font:800 20px Poppins,sans-serif;color:#1B3A0E;margin:0 0 8px}
+  .sbanner{padding-left:max(20px,calc((100vw - 1240px)/2 + 20px));padding-right:max(20px,calc((100vw - 1240px)/2 + 20px))}
+}
+@media (min-width:1400px){#items,#mutton,#eggs,#addons{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
