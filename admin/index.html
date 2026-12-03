@@ -900,8 +900,8 @@ function settingsView(){
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
   <label>Auto payment check key (for the shop phone)</label><div class="row"><input id="s_key" value="${esc(S.settings.pay_secret||'')}" readonly><button class="btn alt" type="button" id="s_gen">New key</button></div>
   <label>Special booking (6 kg+): ₹ less per kg</label><input id="s_bulk" type="number" inputmode="decimal" value="${esc(S.settings.bulk_off||'')}" placeholder="e.g. 10 (leave empty to turn off)">
-  <label>Festival pre-booking date (customers can book this day in advance)</label><input id="s_spd" type="date" value="${esc(S.settings.special_day||'')}">
-  <label>Festival name</label><input id="s_spl" value="${esc(S.settings.special_label||'')}" placeholder="e.g. Bakrid">
+  <label>WhatsApp bot (auto order link + 2 order updates)</label><select id="s_wab"><option value="off" ${S.settings.wa_bot!=='on'?'selected':''}>Off</option><option value="on" ${S.settings.wa_bot==='on'?'selected':''}>On</option></select>
+  <label>Last WhatsApp update to customer</label><select id="s_waf"><option value="ofd" ${S.settings.wa_final!=='delivered'?'selected':''}>Out for delivery (with live tracking)</option><option value="delivered" ${S.settings.wa_final==='delivered'?'selected':''}>Delivered</option></select>
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
   <button class="btn full" id="s_save">Save</button></div>
   <div class="card" style="max-width:520px;margin-top:14px"><h2>My password</h2><p class="muted">Set a password so you can log in with your email + password (no email link needed).</p><label>New password (at least 6)</label><input id="s_pw" type="password" autocomplete="new-password"><button class="btn full" id="s_pwb">Set password</button></div>`;
@@ -909,7 +909,7 @@ function settingsView(){
   document.getElementById('s_pwb').onclick=async()=>{const pw=document.getElementById('s_pw').value;if(pw.length<6)return toast('At least 6 characters');const {error}=await sb.auth.updateUser({password:pw});if(error)return toast(error.message);document.getElementById('s_pw').value='';toast('Password set Login: '+S.me.email)};
   document.getElementById('s_gen').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);document.getElementById('s_key').value=Array.from(a,b=>('0'+b.toString(16)).slice(-2)).join('');toast('Key made — press Save')};
   document.getElementById('s_save').onclick=async()=>{
-    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key'],['bulk_off','s_bulk'],['special_day','s_spd'],['special_label','s_spl']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
+    for(const [k,id] of [['upi_id','s_upi'],['shop_phone','s_ph'],['owner_email','s_own'],['pay_secret','s_key'],['bulk_off','s_bulk'],['wa_bot','s_wab'],['wa_final','s_waf']]){const {error}=await sb.from('settings').update({value:document.getElementById(id).value.trim()}).eq('key',k);if(error)return toast(error.message)}
     await loadSettings();toast('Saved');
   };
 }
