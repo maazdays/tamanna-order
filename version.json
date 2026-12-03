@@ -1,13 +1,13 @@
 {
   "store": {
-    "v": 2,
+    "v": 3,
     "url": "https://github.com/maazdays/tamanna-order/releases/download/store-apk/tcm-store.apk",
-    "note": "New logo, status bar fix"
+    "note": "New address tcmfresh.com"
   },
   "rider": {
-    "v": 2,
+    "v": 3,
     "url": "https://github.com/maazdays/tamanna-order/releases/download/rider-apk/tcm-rider.apk",
-    "note": "New logo, status bar fix"
+    "note": "New address tcmfresh.com"
   },
-  "web": 1796294053
+  "web": 1796302423
 }

@@ -3,8 +3,13 @@
   "appName": "TCM Store",
   "webDir": "www",
   "server": {
-    "url": "https://maazdays.github.io/tamanna-order/admin/?app=1&v=2",
-    "androidScheme": "https"
+    "url": "https://tcmfresh.com/admin/?app=1&v=3",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "tcmfresh.com",
+      "*.tcmfresh.com",
+      "maazdays.github.io"
+    ]
   },
   "android": {
     "allowMixedContent": false,

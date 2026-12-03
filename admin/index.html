@@ -664,7 +664,7 @@ async function patch(o,fields){const {error}=await sb.from('orders').update(fiel
 function partnerOf(o){return S.staff.find(s=>s.user_id===o.partner_id)}
 function waText(o,kind){
   const items=(o.items||[]).map(i=>`• ${i.n} – ${i.kg}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+i.opt+')':''}`).join('\n')+(o.free_item?(o.free_type==='egg'?'\n• FREE 1 egg':'\n• FREE 500g Chicken Curry Cut'):'');
-  const upi=o.pay_token?`\nPay here (amount already filled): https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
+  const upi=o.pay_token?`\nPay here (amount already filled): https://tcmfresh.com/pay/?o=${encodeURIComponent(o.code)}&t=${o.pay_token}`:(S.settings.upi_id?`\nUPI: ${S.settings.upi_id}`:'');
   const p=partnerOf(o);
   if(kind==='confirmed')return `Hello ${o.name}, your order ${o.code} from TCM Fresh is confirmed \n\n${items}\n\nTotal: ₹${o.amount??'____'}\n${o.paid?'Payment received Thank you!':'Please pay online (no COD).'+upi}\nDelivery slot: ${o.slot}`;
   if(kind==='out')return `Your order ${o.code} is out for delivery ${p?`\nDelivery partner: ${p.name}${p.phone?' ('+p.phone+')':''}`:''}\nPlease keep your phone reachable. Thank you!`;
@@ -887,7 +887,7 @@ async function teamView(){
       if(!su.data.session)throw new Error('Login made but needs email confirmation — turn off "Confirm email" in Supabase.');
       const c=await tmp.rpc('claim_owner');if(c.error)throw c.error;
       await tmp.auth.signOut({scope:'local'});
-      prompt('Login created Send this to '+n+':','TCM Fresh '+(role==='partner'?'Delivery app: https://maazdays.github.io/tamanna-order/partner/':'Store app: https://maazdays.github.io/tamanna-order/admin/')+'  Phone: '+ph+'  Password: '+pw);
+      prompt('Login created Send this to '+n+':','TCM Fresh '+(role==='partner'?'Delivery app: https://tcmfresh.com/partner/':'Store app: https://tcmfresh.com/admin/')+'  Phone: '+ph+'  Password: '+pw);
     }catch(err){toast(err.message||String(err))}
     btn.disabled=false;btn.textContent='Create login';teamView();
   };
@@ -970,6 +970,6 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796294053;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=1796302423;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>

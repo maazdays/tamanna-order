@@ -13,9 +13,9 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const ORDER_LINK = "https://maazdays.github.io/tamanna-order/";
+const ORDER_LINK = "https://tcmfresh.com/";
 const TRACK = (code: string, token: string) =>
-  `https://maazdays.github.io/tamanna-order/pay/?o=${encodeURIComponent(code)}&t=${token}`;
+  `https://tcmfresh.com/pay/?o=${encodeURIComponent(code)}&t=${token}`;
 const SHOP_CALL = "99458 94378";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
