@@ -529,13 +529,13 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');i
 /* ---------- data ---------- */
 async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
 function storeMode(){const m=S.settings.store_mode;if(m==='busy'||m==='closed')return m;return S.settings.store_open==='false'?'busy':'open'}
-function drawStore(){const b=document.getElementById('store');const m=storeMode();b.textContent={open:'Open · taking orders',busy:'High demand · today full',closed:'Shop closed today'}[m];b.className=m==='open'?'open':'closed';b.title='Tap to change shop status';if(!document.getElementById('store').hidden)drawQsw()}
+function drawStore(){const b=document.getElementById('store');const m=storeMode();b.textContent={open:'Open · taking orders',busy:'High demand · surge',closed:'Shop closed today'}[m];b.className=m==='open'?'open':'closed';b.title='Tap to change shop status';if(!document.getElementById('store').hidden)drawQsw()}
 document.getElementById('store').onclick=()=>{
   const old=document.getElementById('smsheet');if(old){old.remove();return}
   const cur=storeMode(),w=document.createElement('div');w.id='smsheet';
   w.innerHTML='<div class="smbox"><b>Shop status</b><small>What customers see on the order page</small>'+
    [['open','Open','Customers can order for today and tomorrow','#2F8A17'],
-    ['busy','High demand (surge)','Big banner: today full — customers book for tomorrow','#c2410c'],
+    ['busy','High demand (surge)','Banner: high demand — customers book for tomorrow','#c2410c'],
     ['closed','Shop closed today','Big banner: closed today — customers book for tomorrow','#b91c1c']]
    .map(([k,t,d,c])=>'<button type="button" data-m="'+k+'" class="'+(k===cur?'on':'')+'" style="--c:'+c+'"><i></i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+
    '<p>From 10 PM to 7 AM customers automatically see "We\'re closed now · opens 7 AM — you can still book online".</p><button type="button" class="smx">Cancel</button></div>';

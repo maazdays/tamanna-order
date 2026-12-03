@@ -1279,7 +1279,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var e = $('eta');
       if (e && first) e.textContent = 'Earliest delivery: ' + (todayOk ? 'Today' : 'Tomorrow') + ' ' + fmt(first[0]) + ' – ' + fmt(first[1]);
     }
-    if (!todayOk) $('slothint').textContent = (st.closed ? st.mode === 'closed' ? 'Shop closed today. ' : 'High demand – today\'s slots are fully booked. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
+    if (!todayOk) $('slothint').textContent = (st.closed ? st.mode === 'closed' ? 'Shop closed today. ' : 'High demand right now. ' : 'Today\'s slots are over. ') + 'Book for tomorrow below.';
   };
   var istDate = function istDate(add) {
     var d = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000 + add * 864e5);
@@ -1439,7 +1439,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     $('mtxt').textContent = t >= 1 ? t + ' kg selected ' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
     var need = [];
     st.need = need;
-    if (st.closed && st.day === 0) need.unshift(st.mode === 'closed' ? 'choose Tomorrow (shop closed today)' : 'choose Tomorrow (today is fully booked)');
+    if (st.closed && st.day === 0) need.unshift(st.mode === 'closed' ? 'choose Tomorrow (shop closed today)' : 'choose Tomorrow (high demand today)');
     if (st.zone !== 'in') need.push('delivery location');
     if (t < 1) need.push('minimum 1 kg');
     if (!$('nm').value.trim()) need.push('name');
@@ -1969,7 +1969,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     pl.hidden = m !== 'open';
     $('opentxt').textContent = 'Open · 7 AM–10 PM';
     var B = {
-      busy: ['!', 'High demand right now', "Today's slots are full — book for tomorrow.", 'Book'],
+      busy: ['!', 'High demand right now', "Book now for tomorrow's delivery.", 'Book'],
       closed: ['×', 'Shop closed today', 'Book online now for tomorrow.', 'Book'],
       night: ['☾', 'Closed now · opens 7 AM', 'You can still book online now.', 'Book']
     }[m];
@@ -2865,7 +2865,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return;
     }
     if (st.closed && st.day === 0) {
-      $('err').textContent = tx(st.mode === 'closed' ? 'Shop is closed today – please choose Tomorrow' : 'Today is fully booked – please choose Tomorrow');
+      $('err').textContent = tx(st.mode === 'closed' ? 'Shop is closed today – please choose Tomorrow' : 'High demand today – please choose Tomorrow');
       return;
     }
     if (markErrors()) {
@@ -2917,7 +2917,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           openPill();
           renderSlots();
           update();
-          $('err').textContent = st.mode === 'closed' ? 'Sorry, the shop is closed today. Please choose Tomorrow.' : 'Sorry, today just got fully booked due to high demand. Please choose Tomorrow.';
+          $('err').textContent = st.mode === 'closed' ? 'Sorry, the shop is closed today. Please choose Tomorrow.' : 'High demand right now. Please choose Tomorrow.';
           return;
         }
         if (/zone/i.test(err)) {
