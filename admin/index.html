@@ -313,6 +313,22 @@ html{scroll-behavior:smooth}
 input,select,textarea{transition:border-color .15s ease,background-color .15s ease}
 *{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#qsw{position:fixed;right:6px;bottom:96px;z-index:60;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:8px 6px;box-shadow:0 6px 22px rgba(0,0,0,.22);width:60px}
+#qsw small{font-size:10px;font-weight:800;letter-spacing:.08em;color:#777;text-align:center}
+#qsw button{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:#f3f3ee;border-radius:12px;padding:7px 2px;font:inherit;font-size:11.5px;font-weight:800;color:#333;cursor:pointer;min-height:48px}
+#qsw button i{width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.35}
+#qsw button.on{background:var(--c);color:#fff;border-color:var(--c)}#qsw button.on i{background:#fff;opacity:1}
+#qsw.wait{opacity:.6;pointer-events:none}
+#smsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:flex-end;justify-content:center}
+#smsheet .smbox{background:#fff;color:#1d2a16;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px}
+#smsheet .smbox>b{font-size:18px}#smsheet .smbox>small{color:#666;margin-top:-6px}
+#smsheet [data-m]{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #e3e3e3;background:#fff;border-radius:14px;padding:12px;cursor:pointer;font:inherit;color:inherit}
+#smsheet [data-m] i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:0 0 16px}
+#smsheet [data-m] b{display:block;font-size:15.5px}#smsheet [data-m] small{display:block;color:#666;font-size:12.5px}
+#smsheet [data-m].on{border-color:var(--c);background:#f7f7f2}
+#smsheet p{font-size:12.5px;color:#555;margin:2px 0}
+#smsheet .smx{border:0;background:#eee;border-radius:12px;padding:11px;font-weight:700;font:inherit}
+@media(prefers-color-scheme:dark){}
 </style>
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 </head>
@@ -486,7 +502,7 @@ async function boot(){
   if(role==='partner'){app.innerHTML=`<div class="center card"><h2>You are a delivery partner</h2><p>Please use the partner app.</p><a class="btn" href="../partner/">Open partner app</a></div>`;return}
   if(role==='disabled'){app.innerHTML=`<div class="center card"><h2>Access turned off</h2><p>Your access has been disabled by the owner.</p></div>`;return}
   if(role!=='owner'&&role!=='staff'){return requestView()}
-  document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;
+  document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;S.settings&&drawQsw();
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
   keepAwake();await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'))}render();
 }
@@ -512,14 +528,29 @@ document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');i
 
 /* ---------- data ---------- */
 async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
-function drawStore(){const b=document.getElementById('store');const open=S.settings.store_open!=='false';b.textContent=open?'Online orders ON':'Busy · today full';b.className=open?'open':'closed';b.title=open?'Tap to close: customers cannot order':'Tap to open: customers can order'}
-document.getElementById('store').onclick=async e=>{
-  const b=e.target;const open=S.settings.store_open!=='false';
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=open?'Tap again to CLOSE':'Tap again to OPEN';setTimeout(()=>{b.dataset.sure='';drawStore()},4000);return}
-  b.dataset.sure='';
-  const {error}=await sb.from('settings').update({value:open?'false':'true'}).eq('key','store_open');
-  if(error)return toast(error.message);await loadSettings();toast(open?'Busy mode — customers see "High demand, today fully booked" and can book for tomorrow':'Online orders ON — taking today\'s orders');
-};
+function storeMode(){const m=S.settings.store_mode;if(m==='busy'||m==='closed')return m;return S.settings.store_open==='false'?'busy':'open'}
+function drawStore(){const b=document.getElementById('store');const m=storeMode();b.textContent={open:'Open · taking orders',busy:'High demand · today full',closed:'Shop closed today'}[m];b.className=m==='open'?'open':'closed';b.title='Tap to change shop status';if(!document.getElementById('store').hidden)drawQsw()}
+document.getElementById('store').onclick=()=>{
+  const old=document.getElementById('smsheet');if(old){old.remove();return}
+  const cur=storeMode(),w=document.createElement('div');w.id='smsheet';
+  w.innerHTML='<div class="smbox"><b>Shop status</b><small>What customers see on the order page</small>'+
+   [['open','Open','Customers can order for today and tomorrow','#2F8A17'],
+    ['busy','High demand (surge)','Big banner: today full — customers book for tomorrow','#c2410c'],
+    ['closed','Shop closed today','Big banner: closed today — customers book for tomorrow','#b91c1c']]
+   .map(([k,t,d,c])=>'<button type="button" data-m="'+k+'" class="'+(k===cur?'on':'')+'" style="--c:'+c+'"><i></i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+
+   '<p>From 10 PM to 7 AM customers automatically see "We\'re closed now · opens 7 AM — you can still book online".</p><button type="button" class="smx">Cancel</button></div>';
+  document.body.appendChild(w);
+  w.onclick=async e=>{if(e.target===w||e.target.closest('.smx')){w.remove();return}
+    const t=e.target.closest('[data-m]');if(!t)return;const m=t.dataset.m;if(m===cur){w.remove();return}
+    t.disabled=true;w.remove();setMode(m)}};
+async function setMode(m){const q=document.getElementById('qsw');if(q)q.classList.add('wait');
+  const {error}=await sb.rpc('set_store_mode',{p_mode:m});if(q)q.classList.remove('wait');
+  if(error)return toast(error.message);await loadSettings();
+  toast({open:'Open — taking today\'s orders',busy:'High demand — customers see the banner and book for tomorrow',closed:'Closed today — customers can still book for tomorrow'}[m])}
+function drawQsw(){let q=document.getElementById('qsw');if(!q){q=document.createElement('div');q.id='qsw';
+  q.innerHTML='<small>SHOP</small>'+[['open','Open','#2F8A17'],['busy','Busy','#e8590c'],['closed','Closed','#b91c1c']].map(([k,t,c])=>'<button type="button" data-q="'+k+'" style="--c:'+c+'"><i></i>'+t+'</button>').join('');
+  q.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||q.classList.contains('wait'))return;if(b.dataset.q!==storeMode())setMode(b.dataset.q)};document.body.appendChild(q)}
+  const m=storeMode();q.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===m))}
 function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).getHours()}
 async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}
 function rateLive(r){return r.price>0}
