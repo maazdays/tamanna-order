@@ -558,11 +558,26 @@ html.ldg .pr[data-alt]::after{display:none}
   header .headline{grid-column:2;grid-row:1;margin:0;font-size:20px}
   header .hchips{grid-column:2;grid-row:2;margin-top:6px}
   header .lang{grid-column:3;grid-row:1/3;position:static}
+  .bar{left:auto!important;right:max(20px,calc((100vw - 1240px)/2 + 20px))!important;width:380px!important;padding:0 0 16px!important}
+  .bar .wrap{max-width:none!important;padding:8px 8px 8px 14px!important}
+  .bar .sum b{font-size:15px}.bar .sum{font-size:11.5px}
+  .rcol{padding-bottom:140px}
   .rcol .cosum:empty::before{content:"Your cart is empty. Tap ADD on any item to start.";display:block;color:#55604F;font-size:14px;padding:6px 0}
-  .rcol::before{content:"Your order";display:block;font:800 20px Poppins,sans-serif;color:#1B3A0E;margin:0 0 8px}
   .sbanner{padding-left:max(20px,calc((100vw - 1240px)/2 + 20px));padding-right:max(20px,calc((100vw - 1240px)/2 + 20px))}
 }
 @media (min-width:1400px){#items,#mutton,#eggs,#addons{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media (min-width:700px){#opick,#sugsheet{align-items:center}.opbox{border-radius:22px;max-width:460px;padding-bottom:18px}}
+@media (min-width:1000px){#locsheet{top:5vh;bottom:5vh;left:50%;right:auto;width:760px;margin-left:-380px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 20px 60px rgba(0,0,0,.3)}}
+@media (max-width:999px){
+  header{padding-top:12px!important;padding-bottom:12px!important}
+  header .openpill{display:none!important}
+  header .logo{font-size:24px!important;margin:0!important}
+  header .headline{font-size:17px!important;margin:4px 0 6px!important}
+  header .hchips{margin:0!important}
+  header .hchips span{font-size:11px!important;padding:3px 8px!important}
+  .optl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+}
+@media (max-width:999px){body.co .bar .sum b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1025,6 +1040,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       e.textContent = EN[e.dataset.i];
     });
     I18N.set(l);
+    try {
+      drawRates();
+    } catch (_) {}
+    ;
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       return b.setAttribute('aria-pressed', b.dataset.lang === l);
     });
@@ -1440,7 +1459,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var o = st.o[it.id] || it.opts[0];
         var sk = /^skinless/i.test(o);
         e.textContent += '';
-        e.setAttribute('data-alt', sk ? 'With skin ₹' + st.rates[it.id] : 'Skinless ₹' + r2);
+        var _t = function _t(x) {
+          try {
+            return window.I18N && I18N.tr ? I18N.tr(x) : x;
+          } catch (_) {
+            return x;
+          }
+        };
+        e.setAttribute('data-alt', sk ? _t('With skin') + ' ₹' + st.rates[it.id] : _t('Skinless') + ' ₹' + r2);
       } else e.removeAttribute('data-alt');
       if (isPc(it)) {
         var row = $('row-' + it.id);
@@ -1481,8 +1507,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var inCo = document.body.classList.contains('co'),
       mob = isMob();
     var b = document.createElement('b');
-    b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs ? ' · ₹' + rs : '');
-    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? 'Almost done – add your details below' : 'Ready to place';
+    b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs && !(mob && inCo) ? ' · ₹' + rs : '');
+    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? mob ? 'Add your details above' : 'Almost done – add your details' : 'Ready to place';
     var sp = document.createElement('span');
     sp.textContent = tail;
     $('sum').append(b, sp);
@@ -1896,7 +1922,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       $('dpay').href = 'pay/?o=' + encodeURIComponent(code) + '&t=' + d.pay_token;
       $('dpay').textContent = 'Pay now · ₹' + (a % 1 ? a.toFixed(2) : a);
       $('dpay').hidden = false;
-      $('dpaytxt').textContent = 'Pay within 10 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in.';
+      $('dpaytxt').textContent = 'Pay within 10 minutes to confirm your order, otherwise it is cancelled automatically. Your UPI app opens with the amount filled in.' + (a % 1 ? ' A few paise are added so we can match your payment automatically.' : '');
     } else {
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp.';
@@ -2499,7 +2525,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     instEv = e;
   });
   $('inst').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-    var _t;
+    var _t2;
     return _regenerator().w(function (_context) {
       while (1) switch (_context.p = _context.n) {
         case 0:
@@ -2518,7 +2544,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           break;
         case 4:
           _context.p = 4;
-          _t = _context.v;
+          _t2 = _context.v;
         case 5:
           instEv = null;
           $('inst').hidden = true;

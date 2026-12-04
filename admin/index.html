@@ -313,12 +313,15 @@ html{scroll-behavior:smooth}
 input,select,textarea{transition:border-color .15s ease,background-color .15s ease}
 *{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-#qsw{position:fixed;right:6px;bottom:96px;z-index:60;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:8px 6px;box-shadow:0 6px 22px rgba(0,0,0,.22);width:60px}
-#qsw small{font-size:10px;font-weight:800;letter-spacing:.08em;color:#777;text-align:center}
-#qsw button{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:#f3f3ee;border-radius:12px;padding:7px 2px;font:inherit;font-size:11.5px;font-weight:800;color:#333;cursor:pointer;min-height:48px}
-#qsw button i{width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.35}
-#qsw button.on{background:var(--c);color:#fff;border-color:var(--c)}#qsw button.on i{background:#fff;opacity:1}
+#store{display:none!important}
+#qsw{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px;min-height:44px}
+#qsw small{display:none}
+#qsw button{display:flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;min-height:38px}
+#qsw button i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+#qsw button.on{background:#fff;color:var(--c)}#qsw button.on i{box-shadow:none}
 #qsw.wait{opacity:.6;pointer-events:none}
+@media(max-width:420px){#qsw button{padding:8px 9px;font-size:12.5px}}
+.rgh{margin:16px 0 6px;font-size:16px}.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 20px}.ritem{min-width:0}
 #smsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:flex-end;justify-content:center}
 #smsheet .smbox{background:#fff;color:#1d2a16;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px}
 #smsheet .smbox>b{font-size:18px}#smsheet .smbox>small{color:#666;margin-top:-6px}
@@ -549,7 +552,8 @@ async function setMode(m){const q=document.getElementById('qsw');if(q)q.classLis
   toast({open:'Open — taking today\'s orders',busy:'High demand — customers see the banner and book for tomorrow',closed:'Closed today — customers can still book for tomorrow'}[m])}
 function drawQsw(){let q=document.getElementById('qsw');if(!q){q=document.createElement('div');q.id='qsw';
   q.innerHTML='<small>SHOP</small>'+[['open','Open','#2F8A17'],['busy','Busy','#e8590c'],['closed','Closed','#b91c1c']].map(([k,t,c])=>'<button type="button" data-q="'+k+'" style="--c:'+c+'"><i></i>'+t+'</button>').join('');
-  q.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||q.classList.contains('wait'))return;if(b.dataset.q!==storeMode())setMode(b.dataset.q)};document.body.appendChild(q)}
+  q.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||q.classList.contains('wait'))return;if(b.dataset.q!==storeMode())setMode(b.dataset.q)};const st=document.getElementById('store');st.parentNode.insertBefore(q,st)}
+  q.hidden=document.getElementById('store').hidden;
   const m=storeMode();q.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===m))}
 function istHour(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).getHours()}
 async function loadRates(){const {data}=await sb.from('prices').select('*').order('item_id');S.rates=data||[]}
@@ -604,11 +608,11 @@ function shrinkImg(file,max){return new Promise((res,rej)=>{const img=new Image(
 function ratesView(){
   const rows=S.rates.filter(r=>r.active!==false&&!r.coming_soon).slice().sort((a,b)=>(a.sort||100)-(b.sort||100));
   const late=istHour()>=22;
-  app.innerHTML=`<div class="card" style="max-width:520px"><h2>Today's rates</h2>
+  app.innerHTML=`<div class="card" style="max-width:1000px"><h2>Today's rates</h2>
   <p class="muted">Customers see these rates right away and totals are worked out automatically. Rates stay until you change them. Leave a box empty if the item is not available today.</p>
-  ${rows.map(r=>{const sk=r.opts&&r.opts.length;return `<div class="rlab">${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</div>
-  <div class="rin"><span>${r.unit==='pc'?'₹ per piece':(sk?'With skin ₹/kg':'₹ per kg')}</span><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="not available"></div>
-  ${sk?`<div class="rin"><span>Skinless ₹/kg</span><input type="number" inputmode="decimal" data-rate2="${r.item_id}" value="${r.price2>0?Number(r.price2):''}" placeholder="same as with skin"></div>`:''}`}).join('')}
+  ${[['Chicken',r=>!/^(mt_|egg|m_)/.test(r.item_id)],['Mutton',r=>/^mt_/.test(r.item_id)],['Eggs',r=>/^egg/.test(r.item_id)],['Masalas',r=>/^m_/.test(r.item_id)]].map(([g,f])=>{const gr=rows.filter(f);return gr.length?`<h3 class="rgh">${g}</h3><div class="rgrid">`+gr.map(r=>{const sk=r.opts&&r.opts.length;return `<div class="ritem"><div class="rlab">${esc(r.name)} ${rateLive(r)?'<span class="tag paid">LIVE</span>':'<span class="tag unpaid">NOT SET</span>'}</div>
+  <div class="rin"><span>${r.unit==='pc'?'₹ each':(sk?'With skin ₹/kg':'₹ per kg')}</span><input type="number" inputmode="decimal" data-rate="${r.item_id}" value="${rateLive(r)?Number(r.price):''}" placeholder="not available"></div>
+  ${sk?`<div class="rin"><span>Skinless ₹/kg</span><input type="number" inputmode="decimal" data-rate2="${r.item_id}" value="${r.price2>0?Number(r.price2):''}" placeholder="same as with skin"></div>`:''}</div>`}).join('')+'</div>':''}).join('')}
   <button class="btn alt full" id="r_last" type="button" style="margin-bottom:8px">↺ Same as last rates</button>
   <button class="btn full" id="r_save">Save today's rates</button></div>`;
   app.insertAdjacentHTML('beforeend',itemsManager());bindItems();
@@ -784,11 +788,11 @@ async function ridersView(){
     <div class="stats" style="margin:10px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="stat" style="padding:10px"><span class="muted">Online today</span><b style="font-size:20px">${hm(r.online_min)}</b></div><div class="stat" style="padding:10px"><span class="muted">Delivered</span><b style="font-size:20px">${r.delivered||0}</b></div><div class="stat" style="padding:10px"><span class="muted">Avg time</span><b style="font-size:20px">${r.avg_min!=null?r.avg_min+'m':'–'}</b></div><div class="stat" style="padding:10px"><span class="muted">Active</span><b style="font-size:20px">${r.active_orders||0}</b></div></div></div>`).join(''):'<div class="card">No delivery partners yet. Add one in the Team tab.</div>'}</div></div>`;
   app.querySelectorAll('[data-ron]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('rider_set_online',{p_on:b.dataset.on==='1',p_user:b.dataset.ron});if(error)return toast(error.message);toast('Updated');ridersView()});
   if(!window.L)return;if(RMAP){try{RMAP.remove()}catch(_){}}
-  const SHOPP=[12.9262399,77.7008139];RMAP=L.map('rmap',{attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(SHOPP,14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RMAP);
-  const pts=[SHOPP];L.marker(SHOPP,{icon:L.divIcon({html:'<div style="background:#1A1F17;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
-  rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);L.marker([r.last_lat,r.last_lng],{icon:L.divIcon({html:`<div style="background:${r.online?'#2F8A17':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
-  active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#2F8A17',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
+  const SHOPP=[12.9262399,77.7008139];RMAP=window.L.map('rmap',{attributionControl:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false}).setView(SHOPP,14);
+  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(RMAP);
+  const pts=[SHOPP];window.L.marker(SHOPP,{icon:window.L.divIcon({html:'<div style="background:#1A1F17;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900;border:2px solid #fff">S</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(RMAP).bindTooltip('Shop');
+  rs.filter(r=>r.last_lat).forEach(r=>{pts.push([r.last_lat,r.last_lng]);window.L.marker([r.last_lat,r.last_lng],{icon:window.L.divIcon({html:`<div style="background:${r.online?'#2F8A17':'#9aa9a0'};color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(r.name)}</div>`,className:'',iconSize:null,iconAnchor:[20,12]})}).addTo(RMAP).bindTooltip(ago(r.last_seen))});
+  active.forEach(o=>{if(!o.lat)return;pts.push([o.lat,o.lng]);window.L.circleMarker([o.lat,o.lng],{radius:7,color:'#fff',weight:2,fillColor:o.status==='out_for_delivery'?'#b35c00':'#2F8A17',fillOpacity:1}).addTo(RMAP).bindTooltip(o.code+' · '+o.name)});
   if(pts.length>1)RMAP.fitBounds(pts,{padding:[30,30],animate:false});
 }
 function focusBar(list){const now=Date.now();
@@ -850,7 +854,7 @@ async function customersView(){
   const rows=data||[];
   app.innerHTML=`<input id="cq" placeholder="Search name or phone" style="margin-bottom:12px">
   <div class="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th class="n">Orders</th><th class="n">Loyalty</th><th class="n">Free waiting</th><th class="n">Free used</th><th>Since</th></tr></thead><tbody id="cb"></tbody></table></div>`;
-  const draw=q=>{document.getElementById('cb').innerHTML=rows.filter(c=>!q||(c.name||'').toLowerCase().includes(q)||c.phone.includes(q)).map(c=>`<tr><td>${esc(c.name)}</td><td><a href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener">${esc(c.phone)}</a></td><td class="n">${c.total_orders}</td><td class="n">${c.stamps}/6</td><td class="n">${c.rewards_pending}</td><td class="n">${c.rewards_used}</td><td>${new Date(c.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No customers yet</td></tr>'};
+  const draw=q=>{document.getElementById('cb').innerHTML=rows.filter(c=>!q||(c.name||'').toLowerCase().includes(q)||c.phone.includes(q)).map(c=>`<tr><td>${esc(c.name)}</td><td><a href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener">${esc(c.phone)}</a></td><td class="n">${c.total_orders}</td><td class="n">${c.stamps||0}/6</td><td class="n">${[(c.eggs_pending||0)?(c.eggs_pending+' egg'):'',(c.rewards_pending||0)?(c.rewards_pending+' × 500g'):''].filter(Boolean).join(' + ')||'–'}</td><td class="n">${c.rewards_used||0}</td><td>${new Date(c.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No customers yet</td></tr>'};
   draw('');document.getElementById('cq').oninput=e=>draw(e.target.value.toLowerCase().trim());
 }
 
@@ -970,6 +974,6 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796302423;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=1796369146;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>
