@@ -118,7 +118,7 @@ input{background:var(--card);color:var(--ink);border-color:var(--border);min-hei
 .pin-o{background:#2F8A17}
 
 /* ===== Rider UX v3 ===== */
-body.mapsmall #map{height:24vh}body.mapsmall .sheet{top:calc(24vh - 18px)}body.mapsmall .recenter{top:calc(24vh - 52px)}
+
 #map,.sheet,.recenter{transition:height .3s ease,top .3s ease}
 .prog{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,32,26,.06)}
 .prog b{font-size:16px}.prog .bar{height:8px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--brand);border-radius:9px;transition:width .5s ease}
@@ -143,16 +143,113 @@ body.mapsmall #map{height:24vh}body.mapsmall .sheet{top:calc(24vh - 18px)}body.m
 .btn:active,.route a:active,.route button:active,.sw:active,.mbtn:active{transform:scale(.97)}
 *{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Rider v4: premium delivery-partner look ===== */
+:root{--bg:#F2F6EF;--card:#fff;--ink:#14210F;--muted:#5B6756;--soft:#E6F3DC;--border:#DCE8D3;--brand:#2F8A17;--brand-deep:#1E6B12;--btn-ink:#fff;--bar:60px;--mh:32vh;--top:calc(var(--bar) + env(safe-area-inset-top))}
+body.dark{--bg:#0F1411;--card:#18201B;--ink:#E9F1EB;--muted:#9FB0A5;--soft:#203027;--border:#2A3830;--brand:#4CC27F;--brand-deep:#8BE3B0;--btn-ink:#08160E}
+body.mapsmall{--mh:16vh}
+body{font-size:15px;background:var(--bg)}
+.mtop{background:var(--card);height:var(--top);padding:env(safe-area-inset-top) 12px 0;box-shadow:0 1px 0 var(--border),0 4px 14px rgba(0,0,0,.06);pointer-events:auto}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{flex:0 0 38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#6CC924,#1C5E12);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.wt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.wt small{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.2px}.wt small em{font-style:normal;color:var(--brand)}
+.wt b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.sw,.mbtn,.brand{box-shadow:none}
+.sw{border:1.5px solid var(--border);background:var(--bg);min-height:42px;padding:5px 6px 5px 12px;font-size:14px}
+.sw.on{border-color:var(--brand);background:var(--soft)}
+.sw i{width:46px;height:26px}.sw i:after{width:20px;height:20px}.sw.on i:after{left:23px}
+.mbtn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink)}
+#map{top:var(--top);height:var(--mh)}
+.recenter{top:calc(var(--top) + var(--mh) - 62px);background:var(--card);color:var(--brand-deep);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.sheet{top:calc(var(--top) + var(--mh) - 16px);background:var(--bg);border-radius:22px 22px 0 0;padding:6px 12px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.10)}
+.menu{top:calc(var(--top) + 6px)}
+.card,.prog,.route,.offline{animation:none}
+.card.enter{animation:rIn .25s ease-out both}
+.card{border-radius:20px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.04);padding:14px}
+/* summary */
+.prog{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:12px}
+.pg3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.pg3 div+div{border-left:1px solid var(--border)}
+.pg3 b{display:block;font:800 20px/1.1 Poppins,sans-serif;color:var(--ink)}.pg3 span{font-size:11.5px;color:var(--muted);font-weight:600}
+.prog .bar{margin-top:10px;height:6px}
+/* route */
+.route{background:linear-gradient(140deg,#3E9E1C,#1C5E12);color:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 20px rgba(28,94,18,.25)}
+.rh{display:flex;gap:10px;align-items:flex-start}.rh svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:#C6F05A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.route b{font-size:16px}.route .muted{color:rgba(255,255,255,.85);font-size:13px}
+.route .tt{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.route a,.route button{background:#fff;color:#1E6B12;border-radius:14px;min-height:48px;margin-top:10px;display:flex;align-items:center;justify-content:center;font-size:15px}
+/* job card */
+.jt{display:flex;align-items:center;gap:10px}
+.jt .stop{flex:0 0 30px;width:30px;height:30px;line-height:30px;font-size:14px;margin:0;background:var(--ink);color:var(--card)}
+.jid{flex:1;display:flex;flex-direction:column;min-width:0}
+.jid .code{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.jid .slotbig{font:800 19px/1.2 Poppins,sans-serif;color:var(--ink);margin:0}
+.pill{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.r{background:#FFE8E5;color:#C62828}.pill.g{background:var(--soft);color:var(--brand-deep)}.pill.y{background:#FFF3C4;color:#6B4E00}
+body.dark .pill.r{background:#3a1f1d;color:#FF8A80}body.dark .pill.y{background:#3a3417;color:#FFD23F}
+.steps{display:flex;align-items:center;margin:12px 0 4px;gap:0}
+.steps span{flex:1;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);position:relative}
+.steps span+span:before{content:'';position:absolute;left:-12px;width:8px;height:2px;background:var(--border)}
+.steps i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;background:var(--card)}
+.steps .done{color:var(--brand-deep)}.steps .done i{background:var(--brand);border-color:var(--brand);color:var(--btn-ink)}
+.steps .cur{color:var(--ink)}.steps .cur i{border-color:var(--brand);color:var(--brand-deep);box-shadow:0 0 0 3px var(--soft)}
+.chips{margin:2px 0 0}
+.where{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:10px}
+.lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+.where .big{font:800 18px/1.25 Poppins,sans-serif}
+.where .near{font-size:15px;margin-top:4px}
+.where .muted{font-size:13px;margin-top:4px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}
+.qa a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--brand-deep);font-size:12px;font-weight:700;text-align:center;line-height:1.2;padding:10px 4px;border-radius:14px;background:var(--card);border:1.5px solid var(--border);min-height:64px;justify-content:center}
+.qa a:active{transform:scale(.96)}
+.qa svg,.btn.cam svg,.chh svg,.mini svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.items{margin-top:10px;padding:0 2px}.items ul{margin:4px 0 0;padding-left:18px}.items li{margin:2px 0;font-size:14.5px}
+.warn{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mini{display:flex;align-items:center;gap:6px;flex:0 0 auto;background:#C62828;color:#fff;border-radius:999px;padding:7px 12px;text-decoration:none;font-size:13px;font-weight:800}
+.mini svg{width:16px;height:16px}
+body.dark .mini{background:#FF8A80;color:#2a0b08}
+.btn{min-height:56px;font-size:17px;border-radius:16px;gap:10px;margin-top:12px;box-shadow:0 6px 16px rgba(47,138,23,.25)}
+.btn:disabled{box-shadow:none}
+.btn.cam svg{width:24px;height:24px}
+.chk{border:1.5px dashed var(--border);background:var(--bg)}
+.chh{display:flex;align-items:center;gap:8px;color:var(--brand-deep);margin:2px 0 4px}.chh b{font-size:14px;color:var(--ink)}
+.chk label{font-size:15px}
+.waitprep{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;background:var(--soft);color:var(--brand-deep)}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:0 0 18px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.acc{background:#FFF3C4;color:#6B4E00;margin-top:12px}
+.card.new{border:2px solid #FFD23F;box-shadow:0 8px 24px rgba(255,190,0,.22)}
+.card.out{border-color:var(--brand)}
+/* slide to accept */
+.slide{position:relative;height:60px;border-radius:999px;background:var(--brand-deep);margin-top:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 20px rgba(28,94,18,.3)}
+body.dark .slide{background:#1E6B12}
+.sfill{position:absolute;left:0;top:0;bottom:0;width:60px;background:#2F8A17;border-radius:999px}
+.slbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:48px;color:#fff;font-weight:800;font-size:16px;opacity:calc(1 - var(--p,0)*1.4);pointer-events:none}
+.knob{position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:50%;background:#fff;color:#1E6B12;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.25);touch-action:none}
+.slide.back .knob,.slide.back .sfill{transition:transform .22s ease,width .22s ease}
+.slide.hint .knob{animation:nudge .7s ease}
+@keyframes nudge{30%{transform:translateX(26px)}60%{transform:translateX(0)}80%{transform:translateX(10px)}}
+.slide.ok .slbl{opacity:1}.slide.ok .slbl:after{content:'…'}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;border:0;padding:0}
+.slide:focus-within{outline:3px solid #FFD23F}
+.card.dn{padding:12px}
+.stats div{border:1px solid var(--border)}
+.offline{border:1px solid var(--border);border-radius:20px}
+h3{margin:18px 4px 8px}
+@media (min-width:900px){#map{top:var(--top);height:auto;bottom:0;right:440px}.sheet{top:var(--top);padding-top:14px;border-radius:0}.recenter{top:auto;bottom:16px;right:456px}body.mapsmall #map{height:auto}body.mapsmall .sheet{top:var(--top)}}
+body.dark .tt.soon{background:var(--soft);color:var(--muted)}body.dark .tt.now{background:var(--soft);color:var(--brand-deep)}
+@media (max-width:360px){.wt small{display:none}.sw{padding-left:8px}.qa a{font-size:11px}}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div class="mtop">
-  <div class="brand">TCM <span>Fresh</span></div><div class="sp"></div>
+  <div class="who"><span class="av" id="av">T</span><span class="wt"><small>TCM <em>Fresh</em> Partner</small><b id="nm">Delivery partner</b></span></div><div class="sp"></div>
   <button class="sw" id="sw" type="button" hidden><span id="swt">Offline</span><i></i></button>
-  <button class="mbtn" id="mb" type="button" aria-label="Menu" hidden>⋮</button>
+  <button class="mbtn" id="mb" type="button" aria-label="Menu" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </div>
-<button class="mbtn recenter" id="rc" type="button" aria-label="Show me">◎</button>
+<button class="mbtn recenter" id="rc" type="button" aria-label="Show me"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 <div class="menu" id="menu" hidden>
   <button type="button" id="m_alert">Turn off alert sound</button>
   <button type="button" id="m_lang">Language: English</button>
@@ -254,12 +351,12 @@ $('m_ver').onclick=()=>{$('menu').hidden=true;const v=+(new URLSearchParams(loca
   fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const x=j.rider||{};
    const d=document.createElement('div');d.className='pv';d.innerHTML=`<div class="box"><h2>TCM Rider app</h2><p class="muted">Your version: ${v}${x.v?' · Latest: '+esc(x.v):''}</p>${x.v>v?`<a class="btn" href="${esc(x.url)}">Update now</a><p class="muted">Tap Update now → download opens → tap the file → Install.</p>`:'<p><b>✓ You have the latest app.</b></p>'}<button class="btn alt" type="button">Close</button></div>`;
    d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)}).catch(()=>toast('Could not check. Check your internet.'))};
-function applyDark(){let light=false;try{light=localStorage.getItem('tcm_rider_light')==='1'}catch(_){}document.body.classList.toggle('dark',!light);$('m_dark').textContent=light?'Dark mode':'Light mode'}
-applyDark();$('m_dark').onclick=()=>{let light=false;try{light=localStorage.getItem('tcm_rider_light')==='1';localStorage.setItem('tcm_rider_light',light?'0':'1')}catch(_){}applyDark();$('menu').hidden=true};
+function applyDark(){let light=true;try{light=localStorage.getItem('tcm_rider_theme')!=='dark'}catch(_){}document.body.classList.toggle('dark',!light);$('m_dark').textContent=light?'Dark mode':'Light mode'}
+applyDark();$('m_dark').onclick=()=>{try{localStorage.setItem('tcm_rider_theme',document.body.classList.contains('dark')?'light':'dark')}catch(_){}applyDark();$('menu').hidden=true};
 
 /* ---- language (EN / Kannada / Hindi) ---- */
 let LANG='en';try{LANG=localStorage.getItem('tcm_rider_lang')||'en'}catch(_){}
-const TDICT={kn:{"Online": "ಆನ್‌ಲೈನ್", "Offline": "ಆಫ್‌ಲೈನ್", "Turn off alert sound": "ಅಲರ್ಟ್ ಶಬ್ದ ಆಫ್", "Turn on alert sound": "ಅಲರ್ಟ್ ಶಬ್ದ ಆನ್", "Language: English": "ಭಾಷೆ: ಕನ್ನಡ", "Smaller map": "ಚಿಕ್ಕ ನಕ್ಷೆ", "Bigger map": "ದೊಡ್ಡ ನಕ್ಷೆ", "App version · check update": "ಆ್ಯಪ್ ವರ್ಷನ್ · ಅಪ್‌ಡೇಟ್ ನೋಡಿ", "Refresh": "ರಿಫ್ರೆಶ್", "Light mode": "ಲೈಟ್ ಮೋಡ್", "Dark mode": "ಡಾರ್ಕ್ ಮೋಡ್", "Log out": "ಲಾಗ್ ಔಟ್", "You are offline": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ", "Go online to get new orders. Orders already given to you still show below.": "ಹೊಸ ಆರ್ಡರ್‌ಗಾಗಿ ಆನ್‌ಲೈನ್ ಆಗಿ. ಈಗಾಗಲೇ ಕೊಟ್ಟ ಆರ್ಡರ್ ಕೆಳಗೆ ಕಾಣುತ್ತದೆ.", "Go online": "ಆನ್‌ಲೈನ್ ಆಗಿ", "Open route in Google Maps": "Google Maps ನಲ್ಲಿ ದಾರಿ ತೆರೆಯಿರಿ", "Accept order": "ಆರ್ಡರ್ ಒಪ್ಪಿಕೊಳ್ಳಿ", "Call customer": "ಗ್ರಾಹಕರಿಗೆ ಕರೆ", "Navigate": "ದಾರಿ", "Call shop": "ಅಂಗಡಿಗೆ ಕರೆ", "Check every item before you leave": "ಹೊರಡುವ ಮುನ್ನ ಎಲ್ಲಾ ಐಟಂ ಪರಿಶೀಲಿಸಿ", "Picked up – start delivery": "ತೆಗೆದುಕೊಂಡೆ – ಡೆಲಿವರಿ ಶುರು", "Item is being prepared – please wait": "ಐಟಂ ತಯಾರಾಗುತ್ತಿದೆ – ಸ್ವಲ್ಪ ಕಾಯಿರಿ", "Start anyway": "ಆದರೂ ಶುರು ಮಾಡಿ", "Item is NOT ready. Tap again only if the shop told you to go.": "ಐಟಂ ಸಿದ್ಧವಿಲ್ಲ. ಅಂಗಡಿ ಹೇಳಿದರೆ ಮಾತ್ರ ಮತ್ತೆ ಒತ್ತಿ.", "Reached – tell customer": "ತಲುಪಿದೆ – ಗ್ರಾಹಕರಿಗೆ ತಿಳಿಸಿ", "Take photo & mark delivered": "ಫೋಟೋ ತೆಗೆದು ಡೆಲಿವರಿ ಮಾಡಿ", "Customer not answering? Tell the shop": "ಗ್ರಾಹಕರು ಉತ್ತರಿಸುತ್ತಿಲ್ಲವೇ? ಅಂಗಡಿಗೆ ತಿಳಿಸಿ", "On the way": "ದಾರಿಯಲ್ಲಿ", "Accepted": "ಒಪ್ಪಿದೆ", "New": "ಹೊಸ", "Item ready": "ಐಟಂ ಸಿದ್ಧ", "Being prepared": "ತಯಾರಾಗುತ್ತಿದೆ", "Paid": "ಪಾವತಿ ಆಗಿದೆ", "Not paid": "ಪಾವತಿ ಆಗಿಲ್ಲ", "Not paid yet – call the shop before handing over.": "ಇನ್ನೂ ಪಾವತಿ ಆಗಿಲ್ಲ – ಕೊಡುವ ಮುನ್ನ ಅಂಗಡಿಗೆ ಕರೆ ಮಾಡಿ.", "Your numbers": "ನಿಮ್ಮ ಅಂಕಿಅಂಶ", "This week": "ಈ ವಾರ", "Deliveries (7 days)": "ಡೆಲಿವರಿ (7 ದಿನ)", "On time": "ಸಮಯಕ್ಕೆ", "Online today": "ಇಂದು ಆನ್‌ಲೈನ್", "Delivered": "ಡೆಲಿವರಿ ಆಯಿತು", "Avg time": "ಸರಾಸರಿ ಸಮಯ", "Active": "ಚಾಲ್ತಿ", "Delivered in last 24 hours": "ಕಳೆದ 24 ಗಂಟೆಯಲ್ಲಿ ಡೆಲಿವರಿ", "Waiting for orders. Keep the app open.": "ಆರ್ಡರ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಆ್ಯಪ್ ತೆರೆದಿಡಿ.", "No orders right now.": "ಈಗ ಯಾವುದೇ ಆರ್ಡರ್ ಇಲ್ಲ.", "No internet – check your network. The app will update when it is back.": "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ – ನೆಟ್‌ವರ್ಕ್ ನೋಡಿ. ಬಂದ ತಕ್ಷಣ ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.", "Yes, delivered": "ಹೌದು, ಡೆಲಿವರಿ ಆಯಿತು", "Retake photo": "ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ", "Close": "ಮುಚ್ಚಿ", "Update now": "ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ", "✓ You have the latest app.": "✓ ನಿಮ್ಮಲ್ಲಿ ಹೊಸ ಆ್ಯಪ್ ಇದೆ.", "Order accepted ✓": "ಆರ್ಡರ್ ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ ✓", "✓ Delivered on time – great job!": "✓ ಸಮಯಕ್ಕೆ ಡೆಲಿವರಿ – ಶಭಾಷ್!", "✓ Delivered": "✓ ಡೆಲಿವರಿ ಆಯಿತು", "You are online – new orders will come to you": "ನೀವು ಆನ್‌ಲೈನ್ – ಹೊಸ ಆರ್ಡರ್ ಬರುತ್ತವೆ", "Send \"Delivered\" on WhatsApp": "WhatsApp ನಲ್ಲಿ \"Delivered\" ಕಳುಹಿಸಿ", "Log in": "ಲಾಗಿನ್", "Phone number": "ಫೋನ್ ನಂಬರ್", "Password": "ಪಾಸ್‌ವರ್ಡ್", "Use your phone number and the password the shop gave you.": "ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಅಂಗಡಿ ಕೊಟ್ಟ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.", "Delivery partner app": "ಡೆಲಿವರಿ ಪಾರ್ಟ್ನರ್ ಆ್ಯಪ್", "New order for you": "ನಿಮಗೆ ಹೊಸ ಆರ್ಡರ್"},hi:{"Online": "ऑनलाइन", "Offline": "ऑफ़लाइन", "Turn off alert sound": "अलर्ट आवाज़ बंद करें", "Turn on alert sound": "अलर्ट आवाज़ चालू करें", "Language: English": "भाषा: हिंदी", "Smaller map": "छोटा मैप", "Bigger map": "बड़ा मैप", "App version · check update": "ऐप वर्ज़न · अपडेट देखें", "Refresh": "रिफ़्रेश", "Light mode": "लाइट मोड", "Dark mode": "डार्क मोड", "Log out": "लॉग आउट", "You are offline": "आप ऑफ़लाइन हैं", "Go online to get new orders. Orders already given to you still show below.": "नए ऑर्डर के लिए ऑनलाइन हों। जो ऑर्डर पहले मिले हैं वो नीचे दिखेंगे।", "Go online": "ऑनलाइन हों", "Open route in Google Maps": "Google Maps में रास्ता खोलें", "Accept order": "ऑर्डर लें", "Call customer": "ग्राहक को कॉल", "Navigate": "रास्ता", "Call shop": "दुकान को कॉल", "Check every item before you leave": "निकलने से पहले हर आइटम चेक करें", "Picked up – start delivery": "ले लिया – डिलीवरी शुरू", "Item is being prepared – please wait": "आइटम तैयार हो रहा है – रुकें", "Start anyway": "फिर भी शुरू करें", "Item is NOT ready. Tap again only if the shop told you to go.": "आइटम तैयार नहीं है। दुकान ने कहा हो तभी फिर दबाएँ।", "Reached – tell customer": "पहुँच गया – ग्राहक को बताएँ", "Take photo & mark delivered": "फ़ोटो लेकर डिलीवर करें", "Customer not answering? Tell the shop": "ग्राहक जवाब नहीं दे रहा? दुकान को बताएँ", "On the way": "रास्ते में", "Accepted": "ले लिया", "New": "नया", "Item ready": "आइटम तैयार", "Being prepared": "तैयार हो रहा है", "Paid": "पेड", "Not paid": "पेमेंट नहीं", "Not paid yet – call the shop before handing over.": "अभी पेमेंट नहीं हुआ – देने से पहले दुकान को कॉल करें।", "Your numbers": "आपके आंकड़े", "This week": "इस हफ़्ते", "Deliveries (7 days)": "डिलीवरी (7 दिन)", "On time": "समय पर", "Online today": "आज ऑनलाइन", "Delivered": "डिलीवर", "Avg time": "औसत समय", "Active": "चालू", "Delivered in last 24 hours": "पिछले 24 घंटे में डिलीवर", "Waiting for orders. Keep the app open.": "ऑर्डर का इंतज़ार। ऐप खुला रखें।", "No orders right now.": "अभी कोई ऑर्डर नहीं।", "No internet – check your network. The app will update when it is back.": "इंटरनेट नहीं है – नेटवर्क देखें। आते ही ऐप अपडेट होगा।", "Yes, delivered": "हाँ, डिलीवर हो गया", "Retake photo": "फ़ोटो फिर लें", "Close": "बंद करें", "Update now": "अभी अपडेट करें", "✓ You have the latest app.": "✓ आपके पास नया ऐप है।", "Order accepted ✓": "ऑर्डर ले लिया ✓", "✓ Delivered on time – great job!": "✓ समय पर डिलीवर – शाबाश!", "✓ Delivered": "✓ डिलीवर हो गया", "You are online – new orders will come to you": "आप ऑनलाइन हैं – नए ऑर्डर आएँगे", "Send \"Delivered\" on WhatsApp": "WhatsApp पर \"Delivered\" भेजें", "Log in": "लॉगिन", "Phone number": "फ़ोन नंबर", "Password": "पासवर्ड", "Use your phone number and the password the shop gave you.": "अपना फ़ोन नंबर और दुकान का दिया पासवर्ड डालें।", "Delivery partner app": "डिलीवरी पार्टनर ऐप", "New order for you": "आपके लिए नया ऑर्डर"}};
+const TDICT={kn:{"Slide to accept order": "ಒಪ್ಪಿಕೊಳ್ಳಲು ಸ್ಲೈಡ್ ಮಾಡಿ", "Delivered": "ಡೆಲಿವರಿ ಆಗಿದೆ", "To deliver": "ಡೆಲಿವರಿ ಬಾಕಿ", "Online today": "ಇಂದು ಆನ್‌ಲೈನ್", "Deliver to": "ಇಲ್ಲಿಗೆ ಡೆಲಿವರಿ", "Accept": "ಒಪ್ಪಿಕೊಳ್ಳಿ", "Pick up": "ತೆಗೆದುಕೊಳ್ಳಿ", "Deliver": "ಡೆಲಿವರಿ", "New order for you": "ನಿಮಗೆ ಹೊಸ ಆರ್ಡರ್", "Call shop": "ಅಂಗಡಿಗೆ ಕರೆ ಮಾಡಿ", "Online": "ಆನ್‌ಲೈನ್", "Offline": "ಆಫ್‌ಲೈನ್", "Turn off alert sound": "ಅಲರ್ಟ್ ಶಬ್ದ ಆಫ್", "Turn on alert sound": "ಅಲರ್ಟ್ ಶಬ್ದ ಆನ್", "Language: English": "ಭಾಷೆ: ಕನ್ನಡ", "Smaller map": "ಚಿಕ್ಕ ನಕ್ಷೆ", "Bigger map": "ದೊಡ್ಡ ನಕ್ಷೆ", "App version · check update": "ಆ್ಯಪ್ ವರ್ಷನ್ · ಅಪ್‌ಡೇಟ್ ನೋಡಿ", "Refresh": "ರಿಫ್ರೆಶ್", "Light mode": "ಲೈಟ್ ಮೋಡ್", "Dark mode": "ಡಾರ್ಕ್ ಮೋಡ್", "Log out": "ಲಾಗ್ ಔಟ್", "You are offline": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ", "Go online to get new orders. Orders already given to you still show below.": "ಹೊಸ ಆರ್ಡರ್‌ಗಾಗಿ ಆನ್‌ಲೈನ್ ಆಗಿ. ಈಗಾಗಲೇ ಕೊಟ್ಟ ಆರ್ಡರ್ ಕೆಳಗೆ ಕಾಣುತ್ತದೆ.", "Go online": "ಆನ್‌ಲೈನ್ ಆಗಿ", "Open route in Google Maps": "Google Maps ನಲ್ಲಿ ದಾರಿ ತೆರೆಯಿರಿ", "Accept order": "ಆರ್ಡರ್ ಒಪ್ಪಿಕೊಳ್ಳಿ", "Call customer": "ಗ್ರಾಹಕರಿಗೆ ಕರೆ", "Navigate": "ದಾರಿ", "Call shop": "ಅಂಗಡಿಗೆ ಕರೆ", "Check every item before you leave": "ಹೊರಡುವ ಮುನ್ನ ಎಲ್ಲಾ ಐಟಂ ಪರಿಶೀಲಿಸಿ", "Picked up – start delivery": "ತೆಗೆದುಕೊಂಡೆ – ಡೆಲಿವರಿ ಶುರು", "Item is being prepared – please wait": "ಐಟಂ ತಯಾರಾಗುತ್ತಿದೆ – ಸ್ವಲ್ಪ ಕಾಯಿರಿ", "Start anyway": "ಆದರೂ ಶುರು ಮಾಡಿ", "Item is NOT ready. Tap again only if the shop told you to go.": "ಐಟಂ ಸಿದ್ಧವಿಲ್ಲ. ಅಂಗಡಿ ಹೇಳಿದರೆ ಮಾತ್ರ ಮತ್ತೆ ಒತ್ತಿ.", "Reached – tell customer": "ತಲುಪಿದೆ – ಗ್ರಾಹಕರಿಗೆ ತಿಳಿಸಿ", "Take photo & mark delivered": "ಫೋಟೋ ತೆಗೆದು ಡೆಲಿವರಿ ಮಾಡಿ", "Customer not answering? Tell the shop": "ಗ್ರಾಹಕರು ಉತ್ತರಿಸುತ್ತಿಲ್ಲವೇ? ಅಂಗಡಿಗೆ ತಿಳಿಸಿ", "On the way": "ದಾರಿಯಲ್ಲಿ", "Accepted": "ಒಪ್ಪಿದೆ", "New": "ಹೊಸ", "Item ready": "ಐಟಂ ಸಿದ್ಧ", "Being prepared": "ತಯಾರಾಗುತ್ತಿದೆ", "Paid": "ಪಾವತಿ ಆಗಿದೆ", "Not paid": "ಪಾವತಿ ಆಗಿಲ್ಲ", "Not paid yet – call the shop before handing over.": "ಇನ್ನೂ ಪಾವತಿ ಆಗಿಲ್ಲ – ಕೊಡುವ ಮುನ್ನ ಅಂಗಡಿಗೆ ಕರೆ ಮಾಡಿ.", "Your numbers": "ನಿಮ್ಮ ಅಂಕಿಅಂಶ", "This week": "ಈ ವಾರ", "Deliveries (7 days)": "ಡೆಲಿವರಿ (7 ದಿನ)", "On time": "ಸಮಯಕ್ಕೆ", "Online today": "ಇಂದು ಆನ್‌ಲೈನ್", "Delivered": "ಡೆಲಿವರಿ ಆಯಿತು", "Avg time": "ಸರಾಸರಿ ಸಮಯ", "Active": "ಚಾಲ್ತಿ", "Delivered in last 24 hours": "ಕಳೆದ 24 ಗಂಟೆಯಲ್ಲಿ ಡೆಲಿವರಿ", "Waiting for orders. Keep the app open.": "ಆರ್ಡರ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಆ್ಯಪ್ ತೆರೆದಿಡಿ.", "No orders right now.": "ಈಗ ಯಾವುದೇ ಆರ್ಡರ್ ಇಲ್ಲ.", "No internet – check your network. The app will update when it is back.": "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ – ನೆಟ್‌ವರ್ಕ್ ನೋಡಿ. ಬಂದ ತಕ್ಷಣ ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.", "Yes, delivered": "ಹೌದು, ಡೆಲಿವರಿ ಆಯಿತು", "Retake photo": "ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ", "Close": "ಮುಚ್ಚಿ", "Update now": "ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ", "✓ You have the latest app.": "✓ ನಿಮ್ಮಲ್ಲಿ ಹೊಸ ಆ್ಯಪ್ ಇದೆ.", "Order accepted ✓": "ಆರ್ಡರ್ ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ ✓", "✓ Delivered on time – great job!": "✓ ಸಮಯಕ್ಕೆ ಡೆಲಿವರಿ – ಶಭಾಷ್!", "✓ Delivered": "✓ ಡೆಲಿವರಿ ಆಯಿತು", "You are online – new orders will come to you": "ನೀವು ಆನ್‌ಲೈನ್ – ಹೊಸ ಆರ್ಡರ್ ಬರುತ್ತವೆ", "Send \"Delivered\" on WhatsApp": "WhatsApp ನಲ್ಲಿ \"Delivered\" ಕಳುಹಿಸಿ", "Log in": "ಲಾಗಿನ್", "Phone number": "ಫೋನ್ ನಂಬರ್", "Password": "ಪಾಸ್‌ವರ್ಡ್", "Use your phone number and the password the shop gave you.": "ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಅಂಗಡಿ ಕೊಟ್ಟ ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ.", "Delivery partner app": "ಡೆಲಿವರಿ ಪಾರ್ಟ್ನರ್ ಆ್ಯಪ್", "New order for you": "ನಿಮಗೆ ಹೊಸ ಆರ್ಡರ್"},hi:{"Slide to accept order": "ऑर्डर लेने के लिए स्लाइड करें", "Delivered": "डिलीवर हुए", "To deliver": "डिलीवरी बाकी", "Online today": "आज ऑनलाइन", "Deliver to": "यहाँ डिलीवर करें", "Accept": "स्वीकार", "Pick up": "पिक अप", "Deliver": "डिलीवर", "New order for you": "आपके लिए नया ऑर्डर", "Call shop": "दुकान को कॉल करें", "Online": "ऑनलाइन", "Offline": "ऑफ़लाइन", "Turn off alert sound": "अलर्ट आवाज़ बंद करें", "Turn on alert sound": "अलर्ट आवाज़ चालू करें", "Language: English": "भाषा: हिंदी", "Smaller map": "छोटा मैप", "Bigger map": "बड़ा मैप", "App version · check update": "ऐप वर्ज़न · अपडेट देखें", "Refresh": "रिफ़्रेश", "Light mode": "लाइट मोड", "Dark mode": "डार्क मोड", "Log out": "लॉग आउट", "You are offline": "आप ऑफ़लाइन हैं", "Go online to get new orders. Orders already given to you still show below.": "नए ऑर्डर के लिए ऑनलाइन हों। जो ऑर्डर पहले मिले हैं वो नीचे दिखेंगे।", "Go online": "ऑनलाइन हों", "Open route in Google Maps": "Google Maps में रास्ता खोलें", "Accept order": "ऑर्डर लें", "Call customer": "ग्राहक को कॉल", "Navigate": "रास्ता", "Call shop": "दुकान को कॉल", "Check every item before you leave": "निकलने से पहले हर आइटम चेक करें", "Picked up – start delivery": "ले लिया – डिलीवरी शुरू", "Item is being prepared – please wait": "आइटम तैयार हो रहा है – रुकें", "Start anyway": "फिर भी शुरू करें", "Item is NOT ready. Tap again only if the shop told you to go.": "आइटम तैयार नहीं है। दुकान ने कहा हो तभी फिर दबाएँ।", "Reached – tell customer": "पहुँच गया – ग्राहक को बताएँ", "Take photo & mark delivered": "फ़ोटो लेकर डिलीवर करें", "Customer not answering? Tell the shop": "ग्राहक जवाब नहीं दे रहा? दुकान को बताएँ", "On the way": "रास्ते में", "Accepted": "ले लिया", "New": "नया", "Item ready": "आइटम तैयार", "Being prepared": "तैयार हो रहा है", "Paid": "पेड", "Not paid": "पेमेंट नहीं", "Not paid yet – call the shop before handing over.": "अभी पेमेंट नहीं हुआ – देने से पहले दुकान को कॉल करें।", "Your numbers": "आपके आंकड़े", "This week": "इस हफ़्ते", "Deliveries (7 days)": "डिलीवरी (7 दिन)", "On time": "समय पर", "Online today": "आज ऑनलाइन", "Delivered": "डिलीवर", "Avg time": "औसत समय", "Active": "चालू", "Delivered in last 24 hours": "पिछले 24 घंटे में डिलीवर", "Waiting for orders. Keep the app open.": "ऑर्डर का इंतज़ार। ऐप खुला रखें।", "No orders right now.": "अभी कोई ऑर्डर नहीं।", "No internet – check your network. The app will update when it is back.": "इंटरनेट नहीं है – नेटवर्क देखें। आते ही ऐप अपडेट होगा।", "Yes, delivered": "हाँ, डिलीवर हो गया", "Retake photo": "फ़ोटो फिर लें", "Close": "बंद करें", "Update now": "अभी अपडेट करें", "✓ You have the latest app.": "✓ आपके पास नया ऐप है।", "Order accepted ✓": "ऑर्डर ले लिया ✓", "✓ Delivered on time – great job!": "✓ समय पर डिलीवर – शाबाश!", "✓ Delivered": "✓ डिलीवर हो गया", "You are online – new orders will come to you": "आप ऑनलाइन हैं – नए ऑर्डर आएँगे", "Send \"Delivered\" on WhatsApp": "WhatsApp पर \"Delivered\" भेजें", "Log in": "लॉगिन", "Phone number": "फ़ोन नंबर", "Password": "पासवर्ड", "Use your phone number and the password the shop gave you.": "अपना फ़ोन नंबर और दुकान का दिया पासवर्ड डालें।", "Delivery partner app": "डिलीवरी पार्टनर ऐप", "New order for you": "आपके लिए नया ऑर्डर"}};
 const RX=[[/^(Today|Tomorrow): (\d+) delivered · (\d+) left$/,{kn:(m)=>`${m[1]==='Today'?'ಇಂದು':'ನಾಳೆ'}: ${m[2]} ಡೆಲಿವರಿ · ${m[3]} ಬಾಕಿ`,hi:(m)=>`${m[1]==='Today'?'आज':'कल'}: ${m[2]} डिलीवर · ${m[3]} बाकी`}],
  [/^New order for you · waiting (\d+) min – please accept$/,{kn:m=>`ನಿಮಗೆ ಹೊಸ ಆರ್ಡರ್ · ${m[1]} ನಿಮಿಷದಿಂದ ಕಾಯುತ್ತಿದೆ – ಒಪ್ಪಿಕೊಳ್ಳಿ`,hi:m=>`आपके लिए नया ऑर्डर · ${m[1]} मिनट से इंतज़ार – ऑर्डर लें`}],
  [/^New order for you – please accept$/,{kn:()=>'ನಿಮಗೆ ಹೊಸ ಆರ್ಡರ್ – ಒಪ್ಪಿಕೊಳ್ಳಿ',hi:()=>'आपके लिए नया ऑर्डर – ऑर्डर लें'}],
@@ -310,54 +407,65 @@ function shrink(file){return new Promise((res,rej)=>{const img=new Image();const
   img.onerror=()=>rej(new Error('Could not read photo'));img.src=url})}
 
 /* ---------- view ---------- */
+const IC={call:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',nav:'<svg viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8z"/></svg>',wa:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',bag:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',route:'<svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-8a3.5 3.5 0 0 1 0-7H12"/></svg>',shop:'<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg>'};
 function statsHTML(){const s=S.stats||{};const mins=s.online_min||0;
   return `<div class="stats"><div><b>${Math.floor(mins/60)}h ${mins%60}m</b><span>Online today</span></div><div><b>${s.delivered||0}</b><span>Delivered</span></div><div><b>${s.avg_min!=null?s.avg_min+'m':'–'}</b><span>Avg time</span></div><div><b>${S.orders.length}</b><span>Active</span></div></div>`}
 function card(o,n,tot){
-  const out=o.status==='out_for_delivery',acc=!!o.rider_accepted_at;
+  const out=o.status==='out_for_delivery',acc=!!o.rider_accepted_at,isNew=!acc&&o.status==='confirmed';
   const maps=`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
-  const callShop=`<a class="btn alt" href="tel:+91${SHOP_CALL}">Call shop</a>`;
   const items=(o.items||[]).map(i=>({t:`${i.n} – ${i.kg}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+i.opt+')':''}`})).concat(o.free_item?[{t:o.free_type==='egg'?'1 egg FREE':(o.free_type==='250g'?'Chicken Curry Cut – 0.25 kg FREE':'Chicken Curry Cut – 0.5 kg FREE')}]:[]);
+  const step=out?2:acc?1:0;
+  const steps=`<div class="steps s${step}">${['Accept','Pick up','Deliver'].map((t,i)=>`<span class="${i<step?'done':i===step?'cur':''}"><i>${i<step?'✓':i+1}</i>${t}</span>`).join('')}</div>`;
+  const qa=`<div class="qa"><a href="tel:+91${esc(o.phone)}">${IC.call}<span>Call customer</span></a><a target="_blank" rel="noopener" href="${maps}">${IC.nav}<span>Navigate</span></a>${out?`<a target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">${IC.wa}<span>Reached – tell customer</span></a>`:''}</div>`;
   let act='';
-  if(!acc&&o.status==='confirmed'){const since=Math.max(0,Math.round((Date.now()-new Date(o.rider_at||o.created_at))/6e4));
-    act=`<div class="acc">New order for you${since?` · waiting ${since} min`:''} – please accept</div><button class="btn" data-accept="${o.id}">Accept order</button>`}
-  else if(!out){act=`<div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call customer</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div>`+
-    (o.ready?`<div class="chk"><div class="muted" style="font-weight:700">Check every item before you leave</div>${items.map((it,k)=>`<label><input type="checkbox" data-chk="${o.id}">${esc(it.t)}</label>`).join('')}</div><button class="btn" data-start="${o.id}" ${items.length?'disabled':''}>Picked up – start delivery</button>`
-     :`<div class="waitprep">Item is being prepared – please wait</div><button class="linkbtn" type="button" data-start="${o.id}" data-early="1">Start anyway</button>`)}
-  else act=`<div class="two"><a class="btn alt" href="tel:+91${esc(o.phone)}">Call customer</a><a class="btn alt" target="_blank" rel="noopener" href="${maps}">Navigate</a></div>
-    <a class="btn alt" target="_blank" rel="noopener" href="${wa(o,msgReached(o))}">Reached – tell customer</a>
-    <label class="btn" style="margin-top:10px">Take photo &amp; mark delivered<input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label><div id="up-${o.id}" hidden><div class="upl"><i></i></div><span class="muted"></span></div>
+  if(isNew){const since=Math.max(0,Math.round((Date.now()-new Date(o.rider_at||o.created_at))/6e4));
+    act=`<div class="acc">New order for you${since?` · waiting ${since} min`:''}</div><div class="slide" data-slide="${o.id}"><div class="sfill"></div><span class="slbl">Slide to accept order</span><div class="knob">›</div><button type="button" class="sr" data-accept="${o.id}">Accept order</button></div>`}
+  else if(!out){act=o.ready?`<div class="chk"><div class="chh">${IC.bag}<b>Check every item before you leave</b></div>${items.map(it=>`<label><input type="checkbox" data-chk="${o.id}"><span>${esc(it.t)}</span></label>`).join('')}</div><button class="btn" data-start="${o.id}" ${items.length?'disabled':''}>Picked up – start delivery</button>`
+     :`<div class="waitprep"><span class="spin"></span>Item is being prepared – please wait</div><button class="linkbtn" type="button" data-start="${o.id}" data-early="1">Start anyway</button>`}
+  else act=`<label class="btn cam">${IC.cam}<span>Take photo &amp; mark delivered</span><input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label><div id="up-${o.id}" hidden><div class="upl"><i></i></div><span class="muted"></span></div>
     <a class="linkbtn" target="_blank" rel="noopener" href="https://wa.me/91${SHOP_WA}?text=${encodeURIComponent('Customer is not answering for order '+o.code+' ('+o.name+', '+o.flat+' '+o.apartment+'). — '+S.me.name)}">Customer not answering? Tell the shop</a>`;
-  return `<div class="card ${!acc&&o.status==='confirmed'?'new':''}">
-    <div class="h"><span>${n?`<span class="stop">${n}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="tag ${out?'y':acc?'g':'r'}">${out?'On the way':acc?'Accepted':'New'}</span></div>
-    <div class="slotbig">${esc(skey(o)||o.slot||'')}${o.total_kg?` <span class="muted" style="font-size:15px;font-weight:600">· ${esc(o.total_kg)} kg</span>`:''}</div>
-    <div><span class="tag ${o.ready?'g':'n'}">${o.ready?'Item ready':'Being prepared'}</span><span class="tag ${o.paid?'g':'r'}">${o.paid?'Paid':'Not paid'}</span>${o.free_item?`<span class="tag y">${o.free_type==='egg'?'+1 egg free':(o.free_type==='250g'?'+250g free':'+500g free')}</span>`:''}${timeTag(o)}</div>
-    ${out||!o.ready?`<ul>${items.map(it=>`<li>${esc(it.t)}</li>`).join('')}</ul>`:''}
+  return `<div class="card job ${isNew?'new':out?'out':'jacc'}" data-oid="${o.id}">
+    <div class="jt">${n?`<span class="stop">${n}</span>`:''}<div class="jid"><span class="code">${esc(o.code)}</span><span class="slotbig">${esc(skey(o)||o.slot||'')}${o.total_kg?` · ${esc(o.total_kg)} kg`:''}</span></div><span class="pill ${out?'y':acc?'g':'r'}">${out?'On the way':acc?'Accepted':'New'}</span></div>
+    ${steps}
+    <div class="chips"><span class="tag ${o.ready?'g':'n'}">${o.ready?'Item ready':'Being prepared'}</span><span class="tag ${o.paid?'g':'r'}">${o.paid?'Paid':'Not paid'}</span>${o.free_item?`<span class="tag y">${o.free_type==='egg'?'+1 egg free':(o.free_type==='250g'?'+250g free':'+500g free')}</span>`:''}${timeTag(o)}</div>
+    <div class="where"><div class="lbl">Deliver to</div><div class="big">${esc(o.flat)}, ${esc(o.apartment)}</div>${o.near?`<div class="near">Near: ${esc(o.near)}</div>`:''}<div class="muted"><b>${esc(o.name)}</b> · ${esc(o.address)}</div>${isNew?'':qa}</div>
+    ${out||!o.ready||isNew?`<div class="items"><div class="lbl">${items.length} item${items.length===1?'':'s'}</div><ul>${items.map(it=>`<li>${esc(it.t)}</li>`).join('')}</ul></div>`:''}
     ${o.note?`<div class="note">Note: ${esc(o.note)}</div>`:''}
-    <div class="where"><div class="big">${esc(o.flat)}, ${esc(o.apartment)}</div>${o.near?`<div class="near">Near: ${esc(o.near)}</div>`:''}<div class="muted" style="margin-top:4px"><b>${esc(o.name)}</b> · ${esc(o.address)}</div></div>
-    ${o.paid?'':`<div class="warn">Not paid yet – call the shop before handing over.</div>${callShop}`}
+    ${o.paid?'':`<div class="warn"><span>Not paid yet – call the shop before handing over.</span><a class="mini" href="tel:+91${SHOP_CALL}">${IC.call}<span>Call shop</span></a></div>`}
     ${act}</div>`}
 function render(){
   const groups=routeGroups(S.orders);
   const dl=(S.stats&&S.stats.delivered)||0,left=S.orders.length,tot=dl+left;
-  const prog=`<div class="prog"><b>Today: ${dl} delivered · ${left} left</b><div class="bar"><i style="width:${tot?Math.round(dl/tot*100):0}%"></i></div></div>`;
+  const mins=(S.stats&&S.stats.online_min)||0;
+  const prog=`<div class="prog"><div class="pg3"><div><b>${dl}</b><span>Delivered</span></div><div><b>${left}</b><span>To deliver</span></div><div><b>${Math.floor(mins/60)}h ${mins%60}m</b><span>Online today</span></div></div><div class="bar"><i style="width:${tot?Math.round(dl/tot*100):0}%"></i></div></div>`;
+  if(S.me){const nm=$('nm'),av=$('av');if(nm&&nm.textContent!==S.me.name)nm.textContent=S.me.name;if(av)av.textContent=(S.me.name||'T').trim().charAt(0).toUpperCase()}
   const week=S.week&&S.week.n?`<h3>This week</h3><div class="week"><div><b>${S.week.n}</b><span>Deliveries (7 days)</span></div><div><b>${S.week.pct!=null?S.week.pct+'%':'–'}</b><span>On time</span></div></div>`:'';
-  app.innerHTML=(navigator.onLine===false?'<div class="netoff">No internet – check your network. The app will update when it is back.</div>':'')+prog+
+  const H=(navigator.onLine===false?'<div class="netoff">No internet – check your network. The app will update when it is back.</div>':'')+prog+
    (S.online?'':`<div class="offline"><b>You are offline</b><span class="muted">Go online to get new orders. Orders already given to you still show below.</span><button class="btn" id="goon">Go online</button></div>`)+
    (S.orders.length?groups.map(g=>{const nc=g.seq.filter(o=>o.status==='confirmed');
-     return `<div class="route"><b>${esc(dayTag(g.seq[0]))} · ${esc(skey(g.seq[0]))}</b><div class="muted">${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km ${timeTag(g.seq[0])}</div>
+     return `<div class="route"><div class="rh">${IC.route}<div><b>${esc(dayTag(g.seq[0]))} · ${esc(skey(g.seq[0]))}</b><div class="muted">${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km ${timeTag(g.seq[0])}</div></div></div>
       <a target="_blank" rel="noopener" href="${routeLink(g.seq)}">Open route in Google Maps</a>${nc.length>1&&nc.every(o=>o.rider_accepted_at)?`<button type="button" data-startall="${nc.map(o=>o.id).join(',')}">Start all ${nc.length} deliveries</button>`:''}</div>`+
       g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')}).join(''):`<div class="card empty">${S.online?'Waiting for orders. Keep the app open.':'No orders right now.'}</div>`)+
    `<h3>Your numbers</h3>`+statsHTML()+week+
    `<h3>Delivered in last 24 hours (${S.done.length})</h3>`+
-   S.done.map(o=>`<div class="card" style="padding:12px"><div class="h"><b>${esc(o.code)}</b><span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${o.picked_at?' · '+dur(new Date(o.delivered_at)-new Date(o.picked_at)):''}</span></div><span class="muted">${esc(o.name)}</span></div>`).join('');
+   S.done.map(o=>`<div class="card dn"><div class="h"><b>${esc(o.code)}</b><span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${o.picked_at?' · '+dur(new Date(o.delivered_at)-new Date(o.picked_at)):''}</span></div><span class="muted">${esc(o.name)}</span></div>`).join('');
+  if(H!==S.lastH){const sc=app.closest('.sheet'),top=sc?sc.scrollTop:0;const had=S.drawn||new Set();app.innerHTML=H;S.lastH=H;
+    const now=new Set();app.querySelectorAll('[data-oid]').forEach(c=>{now.add(c.dataset.oid);if(S.drawn&&!had.has(c.dataset.oid))c.classList.add('enter')});S.drawn=now;if(sc)sc.scrollTop=top;bindSlides()}
   const g=$('goon');if(g)g.onclick=()=>setOnline(true);
   drawMap();
 }
+function bindSlides(){app.querySelectorAll('.slide').forEach(sl=>{if(sl._b)return;sl._b=1;const k=sl.querySelector('.knob'),f=sl.querySelector('.sfill');let x0=0,dx=0,drag=false,max=0;
+  const set=v=>{k.style.transform='translateX('+v+'px)';f.style.width=(v+k.offsetWidth)+'px';sl.style.setProperty('--p',max?v/max:0)};
+  const end=()=>{if(!drag)return;drag=false;sl.classList.remove('drag');if(dx>=max*.85){set(max);sl.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}sl.querySelector('[data-accept]').click()}else{sl.classList.add('back');set(0);setTimeout(()=>sl.classList.remove('back'),250)}};
+  k.addEventListener('pointerdown',e=>{if(sl.classList.contains('ok'))return;drag=true;x0=e.clientX;dx=0;max=sl.clientWidth-k.offsetWidth-8;sl.classList.add('drag');try{k.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  k.addEventListener('pointermove',e=>{if(!drag)return;dx=Math.max(0,Math.min(max,e.clientX-x0));set(dx)});
+  k.addEventListener('pointerup',end);k.addEventListener('pointercancel',end);k.addEventListener('lostpointercapture',end);
+  sl.addEventListener('click',e=>{if(e.target.closest('[data-accept]'))return;if(!drag&&!sl.classList.contains('ok')){sl.classList.add('hint');setTimeout(()=>sl.classList.remove('hint'),700)}})})}
 app.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const id=c.dataset.chk;const all=[...app.querySelectorAll(`[data-chk="${id}"]`)];const b=app.querySelector(`[data-start="${id}"]`);if(b)b.disabled=!all.every(x=>x.checked);S.busy=all.some(x=>x.checked)});
 window.addEventListener('online',()=>{if(S.me){load(false).then(render)}});window.addEventListener('offline',()=>{if(S.me)render()});
 app.addEventListener('click',async e=>{
   const a=e.target.closest('[data-accept]');
-  if(a){a.disabled=true;const {error}=await sb.from('orders').update({rider_accepted_at:new Date().toISOString()}).eq('id',a.dataset.accept);if(error){a.disabled=false;return toast(navigator.onLine===false?'No internet – try again when network is back':error.message)}toast('Order accepted ✓');await load(true);return render()}
+  if(a){a.disabled=true;const {error}=await sb.from('orders').update({rider_accepted_at:new Date().toISOString()}).eq('id',a.dataset.accept);if(error){a.disabled=false;const sl=a.closest('.slide');if(sl){sl.classList.remove('ok');sl.querySelector('.knob').style.transform='';sl.querySelector('.sfill').style.width=''}return toast(navigator.onLine===false?'No internet – try again when network is back':error.message)}toast('Order accepted');await load(true);return render()}
   const sa=e.target.closest('[data-startall]');
   if(sa){const ids=sa.dataset.startall.split(',').map(Number);const os=S.orders.filter(o=>ids.includes(o.id));
     if(os.some(o=>!o.ready)&&sa.dataset.sure!=='1'){sa.dataset.sure='1';sa.textContent='Some items not ready – tap again to start anyway';return}
@@ -425,5 +533,6 @@ boot();
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;if(document.hidden||!busy())location.reload()}).catch(function(){})}
  setTimeout(check,5000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
+<script>(function(){var W=1796475324;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>
