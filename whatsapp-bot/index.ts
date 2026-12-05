@@ -550,7 +550,12 @@ export function parseInbound(m: any): Inbound {
 
 // ---------- live server (Supabase Edge Function) ----------
 if (!Deno.env.get("WA_TEST")) {
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // new projects use SUPABASE_SECRET_KEYS (JSON); older ones the legacy service role key
+  const SK = (() => {
+    try { const j = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); const v = (j as any).default ?? Object.values(j)[0]; if (v) return String(v); } catch (_) { /* ignore */ }
+    return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  })();
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, SK, { auth: { persistSession: false } });
   const KEY = Deno.env.get("YCLOUD_API_KEY") ?? "";
   const HOOK = Deno.env.get("YCLOUD_WEBHOOK_SECRET") ?? "";
   const FROM = Deno.env.get("WA_FROM") ?? "+919845860268";
@@ -563,6 +568,7 @@ if (!Deno.env.get("WA_TEST")) {
     });
     if (!r.ok) {
       const j = await r.text();
+      console.error("ycloud send failed", r.status, j.slice(0, 300));
       // location request / pay button not supported on some phones -> fall back to plain text
       const it: any = (msg as any).interactive;
       if (it && (it.type === "location_request_message" || it.type === "cta_url")) {
@@ -586,7 +592,7 @@ if (!Deno.env.get("WA_TEST")) {
   const bot = createBot({
     now: () => new Date(),
     getSession: async (phone) => (await db.from("wa_session").select("*").eq("phone", ph10(phone)).maybeSingle()).data ?? null,
-    saveSession: async (s) => { await db.from("wa_session").upsert({ ...s, phone: ph10(s.phone) }); },
+    saveSession: async (s) => { const { error } = await db.from("wa_session").upsert({ ...s, phone: ph10(s.phone) }); if (error) console.error("session save failed", error.message); },
     lastOrder: async (phone) => (await db.from("orders").select("name,apartment,flat,address,lat,lng,near,items")
       .eq("phone", ph10(phone)).neq("status", "cancelled").order("created_at", { ascending: false }).limit(1).maybeSingle()).data ?? null,
     openOrder: async (phone) => (await db.from("orders").select("code,pay_token").eq("phone", ph10(phone))
@@ -617,8 +623,9 @@ if (!Deno.env.get("WA_TEST")) {
       await db.from("wa_log").insert({ kind: "bad_signature", ok: false, error: (req.headers.get("YCloud-Signature") ?? "none").slice(0, 120) });
       return new Response("bad signature", { status: 401 });
     }
-    const { data: on } = await db.from("settings").select("value").eq("key", "wa_bot").maybeSingle();
-    if ((on?.value ?? "off") !== "on") return new Response("ok");
+    const { data: on, error: onErr } = await db.from("settings").select("value").eq("key", "wa_bot").maybeSingle();
+    if (onErr) console.error("settings read failed", onErr.message);
+    if ((on?.value ?? "off") !== "on") { console.log("bot is off, ignoring"); return new Response("ok"); }
     try {
       const ev = JSON.parse(raw || "{}");
       if (ev.type === "whatsapp.inbound_message.received") {
@@ -634,7 +641,7 @@ if (!Deno.env.get("WA_TEST")) {
         if (m.to) await bot.shopReplied(m.to);
       }
     } catch (e) {
-      console.error("bot error", e);
+      console.error("bot error", String((e as Error)?.stack ?? e).slice(0, 800));
     }
     return new Response("ok"); // always 200 so YCloud does not retry endlessly
   });
