@@ -332,6 +332,56 @@ input,select,textarea{transition:border-color .15s ease,background-color .15s ea
 #smsheet p{font-size:12.5px;color:#555;margin:2px 0}
 #smsheet .smx{border:0;background:#eee;border-radius:12px;padding:11px;font-weight:700;font:inherit}
 @media(prefers-color-scheme:dark){}
+
+/* ===== v4: quick-commerce store look ===== */
+.tk a[href^="tel:"],.tk .when{white-space:nowrap}
+.top{border-radius:0;padding:10px 14px;min-height:56px;gap:8px;box-shadow:0 2px 10px rgba(20,60,10,.18)}
+.top h1.logo{font-size:20px}
+.top button{min-height:36px;padding:6px 12px;font-size:12.5px}
+#lang,#dark{min-width:36px;padding:6px 10px}
+.tk,.card,.stat{border-radius:16px}
+.stat b{font-size:24px}
+.stabs button{min-height:40px}
+.stabs{position:sticky;top:var(--hh,60px);z-index:12;background:var(--bg);padding:8px 0;margin:0 0 6px}
+.tabs button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:999px){
+  .top .date{display:none}
+  #live{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #qsw{order:10;flex:1 1 100%;display:flex;background:rgba(0,0,0,.16);min-height:42px}
+  #qsw[hidden]{display:none}
+  #qsw button{flex:1 1 0;justify-content:center;padding:8px 4px;font-size:13px;min-height:36px}
+  .stats{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -12px 12px;padding:2px 12px;scroll-snap-type:x mandatory}
+  .stats::-webkit-scrollbar{display:none}
+  .stats .stat{flex:0 0 46%;min-width:140px;padding:10px 12px;scroll-snap-align:start}
+  .stats .stat b{font-size:21px;margin:2px 0}
+  .tabs button{padding:6px 2px 4px;font-size:11.5px;font-weight:700;min-height:56px;border-radius:14px}
+  .tabs.open{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;padding:12px 8px calc(6px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+  .tabs.open button{margin:0!important}
+  .tabs.open button:not([data-main]):not(.more):not([hidden]),.tabs.open .phoneonly:not([hidden]){grid-column:span 5;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+  .tabs.open button:not([data-main]):not(.more) svg{display:block;width:18px;height:18px;margin:0}
+  .tabs.open [data-main],.tabs.open .more{grid-column:span 3}
+  .tabs.open .phoneonly:not([hidden]){grid-column:1/-1;min-height:44px}
+  .tabs.open [data-main] svg,.tabs.open .more svg{display:block}
+  .top h1.logo small{display:none}
+  #live span{display:none}
+  #live{flex:1 1 auto}
+  .top button{padding:6px 10px}
+  .stats{margin:0 -16px 12px;padding:2px 16px;scroll-padding-left:16px}
+  main#app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (min-width:1000px){.tabs button svg{display:inline-block;vertical-align:-5px;margin:0 10px 0 0;width:20px;height:20px}}
+
+.tabs.open .phoneonly:not([hidden]){grid-column:1/-1!important}
+body.dark .card[style*="#fff4f3"]{background:#3A1F1D!important;border-color:#E57373!important}
+body.dark .card[style*="#FFF6CC"]{background:#3A3417!important}
+body.dark .proof[style*="background:#fff"]{background:var(--card)!important;border-color:#6b3a36!important}
+@media (max-width:380px){
+  .top h1.logo{font-size:18px}
+  #sound{font-size:0;width:38px;min-width:38px;padding:0;position:relative}
+  #sound:before{content:'';position:absolute;inset:0;margin:auto;width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m23 9-6 6M17 9l6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m23 9-6 6M17 9l6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+  #sound.on:before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E")}
+  #qsw button{font-size:12.5px}
+}
 </style>
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 </head>
@@ -633,7 +683,7 @@ async function reviewsView(){app.innerHTML='<div class="card">Loading reviews…
   const rv=(data||[]).filter(f=>f.kind==='review'),sg=(data||[]).filter(f=>f.kind==='suggestion');
   const avg=rv.length?(rv.reduce((a,f)=>a+f.rating,0)/rv.length).toFixed(1):'–';
   const st=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-  const row=f=>`<div class="card" style="margin-bottom:8px;${f.seen?'':'border-left:4px solid #F5B700'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${f.kind==='review'?'<span style="color:#F5B700">'+st(f.rating)+'</span>':'💡 Suggestion'}</b><span class="muted">${new Date(f.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></div>
+  const row=f=>`<div class="card" style="margin-bottom:8px;${f.seen?'':'border-left:4px solid #F5B700'}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${f.kind==='review'?'<span style="color:#F5B700">'+st(f.rating)+'</span>':'Suggestion'}</b><span class="muted">${new Date(f.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></div>
     ${f.message?`<p style="margin:6px 0">${esc(f.message)}</p>`:''}<div class="muted">${esc(f.name||'')} ${f.order_code?'· '+esc(f.order_code):''} ${f.phone?`· <a href="https://wa.me/91${f.phone}" target="_blank" rel="noopener">WhatsApp ${f.phone}</a>`:''}</div>
     ${f.seen?'':`<button class="btn alt" data-seen="${f.id}" style="margin-top:6px">Mark as read</button>`}</div>`;
   app.innerHTML=`<div class="card"><h2>Reviews & suggestions</h2><p class="muted">Average rating <b style="font-size:20px;color:#2F8A17">${avg}</b> from ${rv.length} reviews · ${sg.length} suggestions. Customers rate after delivery; anyone can send a suggestion from the order page. The rating shows on the order page once there are 5 reviews.</p></div>
@@ -744,7 +794,7 @@ function daySummary(){const t=istToday();const yd=(()=>{const d=new Date(t+'T00:
   const vs=yrev>0?(()=>{const pc=Math.round((rev-yrev)/yrev*100);return `<div class="vs ${pc<0?'dn':''}">${pc>=0?'+':''}${pc}% ${L('vs yesterday')} (₹${Math.round(yrev).toLocaleString('en-IN')})</div>`})():'<div class="muted">paid online</div>';
   const pend=today.filter(o=>!o.paid&&o.amount!=null).length,del=today.filter(o=>o.status==='delivered').length;
   const left=today.filter(o=>o.status!=='delivered').length,ref=S.orders.filter(o=>o.refund_status==='pending').length;
-  return `<div class="stats"><div class="stat"><div class="muted">${L("Today's orders")}</div><b>${today.length}</b><div class="muted">${kg} kg · ${left} left</div></div><div class="stat"><div class="muted">${L("Today's sales")}</div><b>₹${Math.round(rev).toLocaleString('en-IN')}</b>${vs}</div><div class="stat"><div class="muted">${L('Pending payments')}</div><b style="${pend?'color:#B8860B':''}">${pend}</b><div class="muted">${ref?ref+' refund pending':'no refunds pending'}</div></div><div class="stat"><div class="muted">${L('Delivered')}</div><b>${del}</b><div class="muted">today</div></div></div>`+slotBars(today)}
+  return `<div class="stats"><div class="stat"><div class="muted">${L("Today's orders")}</div><b>${today.length}</b><div class="muted">${kg} kg · ${left} left</div></div><div class="stat"><div class="muted">${L("Today's sales")}</div><b>₹${Math.round(rev).toLocaleString('en-IN')}</b>${vs}</div><div class="stat"><div class="muted">${L('Pending payments')}</div><b style="${pend?'color:#B8860B':''}">${pend}</b><div class="muted">${ref?ref+' refund pending':'no refunds pending'}</div></div><div class="stat"><div class="muted">${L('Delivered')}</div><b>${del}</b><div class="muted">today</div></div></div>`}
 function slotBars(today){const m={};today.forEach(o=>{const k=skey(o);if(k)m[k]=(m[k]||0)+1});const ks=Object.keys(m);
   const ord=k=>{const x=/^(\d+)\s*(AM|PM)/i.exec(k);if(!x)return 99;let h=+x[1]%12;if(/PM/i.test(x[2]))h+=12;return h};ks.sort((a,b)=>ord(a)-ord(b));
   if(!ks.length)return '';
@@ -816,11 +866,12 @@ function ordersView(){
   S.stab=S.stab||'new';
   const cnt=k=>list.filter(o=>o.status===k).length;
   const hadFocus=document.activeElement&&document.activeElement.id==='oq';
-  app.innerHTML=focusBar(base)+ratesBanner()+daySummary()+refundBox()+unmatched()+`<input id="oq" class="osearch" type="search" placeholder="${L('Search phone, name or order code')}" value="${esc(S.q||'')}">
+  const tdy=S.orders.filter(o=>o.delivery_date===t&&o.status!=='cancelled');
+  app.innerHTML=focusBar(base)+ratesBanner()+refundBox()+unmatched()+daySummary()+`<input id="oq" class="osearch" type="search" placeholder="${L('Search phone, name or order code')}" value="${esc(S.q||'')}">
   <div class="seg"><button data-f="active" aria-pressed="${S.filter==='active'}">Today, tomorrow + active</button><button data-f="all" aria-pressed="${S.filter==='all'}">Last 30 days</button></div>
   <div class="stabs">${cols.concat([['cancelled','Cancelled']]).map(([k,tt])=>`<button type="button" data-stab="${k}" aria-pressed="${S.stab===k}" class="${k==='new'&&cnt('new')?'hasnew':''}">${L(tt)}<span>${cnt(k)}</span></button>`).join('')}</div>
   <div class="board">${cols.map(([k,tt])=>{const xs=list.filter(o=>o.status===k);return `<div class="col ${k}${S.stab===k?' sel':''}"><h3>${L(tt)}<span>${xs.length}</span></h3>${xs.map(ticket).join('')||'<p class="muted">No orders</p>'}</div>`}).join('')}
-  ${`<div class="col cancelled${S.stab==='cancelled'?' sel':''}"><h3>${L('Cancelled')}<span>${cancelled.length}</span></h3><div class="list">${cancelled.map(ticket).join('')}</div>${cancelled.length?'':'<p class="muted">No cancelled orders</p>'}</div>`}</div>`;
+  ${`<div class="col cancelled${S.stab==='cancelled'?' sel':''}"><h3>${L('Cancelled')}<span>${cancelled.length}</span></h3><div class="list">${cancelled.map(ticket).join('')}</div>${cancelled.length?'':'<p class="muted">No cancelled orders</p>'}</div>`}</div>`+slotBars(tdy);
   const qi=document.getElementById('oq');qi.oninput=()=>{S.q=qi.value;ordersView()};if(hadFocus){qi.focus();const n=qi.value.length;try{qi.setSelectionRange(n,n)}catch(_){}}
 }
 app.addEventListener('click',async e=>{
@@ -975,6 +1026,11 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796473170;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=1796473981;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var I={orders:'<path d="M6 2h12l2 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M4 6h16M9 10h6M9 14h6"/>',rates:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',riders:'<circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h2l3 8.5M5.5 17.5 9 9h5l3 8.5M12 9V6"/>',customers:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',prep:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',weekly:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',reviews:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',team:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',reports:'<path d="M3 3v18h18M7 15l4-4 3 3 6-6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+function ic(){document.querySelectorAll('#tabs button').forEach(function(b){var k=b.dataset.t||(b.classList.contains('more')?'more':'');if(!I[k]||b.querySelector('svg'))return;b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')})}
+function hh(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
+ic();hh();addEventListener('resize',hh);try{new ResizeObserver(hh).observe(document.querySelector('.top'))}catch(e){}
+try{new MutationObserver(ic).observe(document.getElementById('tabs'),{childList:true,subtree:true,characterData:true})}catch(e){}})();</script>
 </body>
 </html>
