@@ -12,6 +12,8 @@
 //   WA_FROM             +919845860268
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
 export type Lang = "en" | "kn" | "hi";
 export type Item = { id: string; en: string; kn: string; hi: string; u: string; opts: boolean };
 export type Line = { id: string; opt: string | null; q: number };
@@ -548,7 +550,6 @@ export function parseInbound(m: any): Inbound {
 
 // ---------- live server (Supabase Edge Function) ----------
 if (!Deno.env.get("WA_TEST")) {
-  const { createClient } = await import("jsr:@supabase/supabase-js@2");
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const KEY = Deno.env.get("YCLOUD_API_KEY") ?? "";
   const HOOK = Deno.env.get("YCLOUD_WEBHOOK_SECRET") ?? "";
