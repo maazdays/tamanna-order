@@ -56,7 +56,7 @@ const ITEMS: Item[] = [{"id": "curry", "en": "Chicken Curry Cut", "kn": "ಚಿ�
 const T: Record<string, Record<Lang, string>> = {
   hi: { en: "Hi {n}! TCM Fresh – fresh chicken, mutton and eggs, cut after you order.", kn: "ನಮಸ್ಕಾರ {n}! TCM Fresh – ತಾಜಾ ಚಿಕನ್, ಮಟನ್, ಮೊಟ್ಟೆ. ನೀವು ಆರ್ಡರ್ ಮಾಡಿದ ಮೇಲೆ ಕಟ್ ಮಾಡುತ್ತೇವೆ.", hi: "नमस्ते {n}! TCM Fresh – ताज़ा चिकन, मटन और अंडे, ऑर्डर के बाद काटे जाते हैं।" },
   web: { en: "Tap the button to order on our website – takes 1 minute, free delivery.", kn: "ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ – 1 ನಿಮಿಷ, ಉಚಿತ ಡೆಲಿವರಿ.", hi: "बटन दबाकर वेबसाइट पर ऑर्डर करें – 1 मिनट, फ्री डिलीवरी।" },
-  or_reply: { en: "Or reply with a number:", kn: "ಅಥವಾ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ:", hi: "या नंबर भेजें:" },
+  or_reply: { en: "Need help? Reply with a number:", kn: "ಸಹಾಯ ಬೇಕೇ? ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ:", hi: "मदद चाहिए? नंबर भेजें:" },
   o_chat: { en: "Order here in chat", kn: "ಇಲ್ಲೇ ಚಾಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್", hi: "यहीं चैट में ऑर्डर" },
   o_repeat: { en: "Repeat last order", kn: "ಹಿಂದಿನ ಆರ್ಡರ್ ಮತ್ತೆ", hi: "पिछला ऑर्डर दोबारा" },
   o_human: { en: "Talk to the shop", kn: "ಅಂಗಡಿಯವರ ಜೊತೆ ಮಾತಾಡಿ", hi: "दुकान से बात करें" },
@@ -194,9 +194,9 @@ export function createBot(d: Deps) {
     const open = await d.openOrder(s.phone);
     let body = t("hi", l, { n: first(name) }).replace(" !", "!");
     if (open) body += "\n\n" + t("open_order", l, { c: open.code, u: TRACK(open.code, open.pay_token) });
-    const last = await d.lastOrder(s.phone);
-    const opts = last?.items?.length ? ["chat", "repeat", "human", "lang"] : ["chat", "human", "lang"];
-    const lab: Record<string, string> = { chat: t("o_chat", l), repeat: t("o_repeat", l), human: t("o_human", l), lang: "Language / ಭಾಷೆ / भाषा" };
+    // orders are taken only on the website; the chat just points there
+    const opts = ["human", "lang"];
+    const lab: Record<string, string> = { human: t("o_human", l), lang: "Language / ಭಾಷೆ / भाषा" };
     body += "\n\n" + t("web", l) + "\n\n" + t("or_reply", l) + "\n" + opts.map((o, i) => `${i + 1} – ${lab[o]}`).join("\n");
     s.step = "menu"; s.data = { opts };
     await say(s, M.cta(body, t("order_now", l), SITE));
@@ -391,9 +391,12 @@ export function createBot(d: Deps) {
     }
 
     try {
-      if (reset && !id) { await welcome(s, name); return; }
-      if (!s.step || s.step === "done") {
-        if (!id) { await welcome(s, name); return; }
+      // website-only ordering: menu, language and "talk to the shop" are all the chat does
+      if (id !== "human" && id !== "lang" && !id.startsWith("L:")) {
+        if (reset || s.step !== "menu") { await welcome(s, name); return; }
+        // a second free-text message after the menu: hand it to the shop once, then stay quiet
+        s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
+        await say(s, M.text(t("human", s.lang ?? "en"))); return;
       }
       if (id === "chat") { s.lang ? await catMenu(s) : await langMenu(s); s.data.next = s.lang ? undefined : "chat"; return; }
       if (id === "repeat") {
@@ -411,7 +414,7 @@ export function createBot(d: Deps) {
       if (id === "lang") { await langMenu(s); return; }
       if (id.startsWith("L:")) {
         const wasNext = s.data?.next; s.lang = id.slice(2) as Lang;
-        if (wasNext === "chat" || s.cart.length) { await catMenu(s); } else { await welcome(s, name); }
+        void wasNext; await welcome(s, name);
         return;
       }
       if (id.startsWith("C:")) { await itemMenu(s, id.slice(2)); return; }
