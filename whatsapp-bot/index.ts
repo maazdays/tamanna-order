@@ -499,19 +499,28 @@ export function createBot(d: Deps) {
   return { handle, shopReplied };
 }
 
-// ---------- order update: only "payment received, order confirmed" (cheapest) ----------
+// ---------- order updates (templates, about ₹0.115 each) ----------
+// "paid": payment received + tracking link. "ofd": out for delivery + delivery partner name/phone (only if the store turns it on).
 export async function orderEvent(db: any, send: (to: string, m: Record<string, unknown>) => Promise<void>, orderId: number, kind: string) {
-  if (kind !== "paid") return { skipped: "only payment confirmation is sent" };
-  const { data: o } = await db.from("orders").select("id,code,name,phone,amount,slot,pay_token").eq("id", orderId).maybeSingle();
+  if (kind !== "paid" && kind !== "ofd") return { skipped: "not sent for " + kind };
+  const { data: o } = await db.from("orders").select("id,code,name,phone,amount,slot,pay_token,partner_id").eq("id", orderId).maybeSingle();
   if (!o) return { skipped: "no order" };
   const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
   if (ph.length !== 10) return { skipped: "bad phone" };
   const { data: done } = await db.from("wa_log").select("id").eq("order_id", o.id).eq("kind", kind).eq("ok", true).limit(1);
   if (done && done.length) return { skipped: "already sent" };
-  const amt = Number(o.amount || 0);
-  const params = [first(o.name) || "there", o.code, amt % 1 ? amt.toFixed(2) : String(amt), o.slot || "your slot", TRACK(o.code, o.pay_token)];
+  let name = "tcm_order_confirmed", params: string[];
+  if (kind === "paid") {
+    const amt = Number(o.amount || 0);
+    params = [first(o.name) || "there", o.code, amt % 1 ? amt.toFixed(2) : String(amt), o.slot || "your slot", TRACK(o.code, o.pay_token)];
+  } else {
+    const { data: r } = o.partner_id ? await db.from("staff").select("name,phone").eq("user_id", o.partner_id).maybeSingle() : { data: null };
+    const { data: sp } = await db.from("settings").select("value").eq("key", "shop_phone").maybeSingle();
+    name = "tcm_out_for_delivery";
+    params = [first(o.name) || "there", o.code, r?.name || "Our delivery partner", r?.phone || sp?.value || SHOP_CALL, TRACK(o.code, o.pay_token)];
+  }
   try {
-    await send("+91" + ph, { type: "template", template: { name: "tcm_order_confirmed", language: { code: "en" },
+    await send("+91" + ph, { type: "template", template: { name, language: { code: "en" },
       components: [{ type: "body", parameters: params.map((x) => ({ type: "text", text: String(x) })) }] } });
     await db.from("wa_log").insert({ phone: ph, order_id: o.id, kind, ok: true });
     return { sent: kind };
@@ -521,7 +530,6 @@ export async function orderEvent(db: any, send: (to: string, m: Record<string, u
   }
 }
 
-// ---------- YCloud webhook signature: t=<unix>,s=<hex HMAC-SHA256 of "t.body"> ----------
 export async function verifySig(header: string | null, raw: string, secret: string, nowSec: number) {
   if (!header || !secret) return false;
   const parts = Object.fromEntries(header.split(",").map((p) => p.trim().split("=", 2)));

@@ -935,8 +935,8 @@ function settingsView(){
   <label>Shop phone (shown when an order is cancelled)</label><input id="s_ph" value="${esc(S.settings.shop_phone||'')}">
   <label>Auto payment check key (for the shop phone)</label><div class="row"><input id="s_key" value="${esc(S.settings.pay_secret||'')}" readonly><button class="btn alt" type="button" id="s_gen">New key</button></div>
   <label>Special booking (6 kg+): ₹ less per kg</label><input id="s_bulk" type="number" inputmode="decimal" value="${esc(S.settings.bulk_off||'')}" placeholder="e.g. 10 (leave empty to turn off)">
-  <label>WhatsApp bot (replies with order link, chat ordering, payment confirmation)</label><select id="s_wab"><option value="off" ${S.settings.wa_bot!=='on'?'selected':''}>Off</option><option value="on" ${S.settings.wa_bot==='on'?'selected':''}>On</option></select>
-  <label>WhatsApp updates per order</label><select id="s_waf"><option value="none" selected>1 – Payment confirmed only (about ₹0.12)</option></select>
+  <label>WhatsApp bot (replies with the Order button and sends order updates)</label><select id="s_wab"><option value="off" ${S.settings.wa_bot!=='on'?'selected':''}>Off</option><option value="on" ${S.settings.wa_bot==='on'?'selected':''}>On</option></select>
+  <label>WhatsApp updates per order</label><select id="s_waf"><option value="none"${(S.settings.wa_final||"none")==="none"?" selected":""}>1 – Payment confirmed only (about ₹0.12 per order)</option><option value="ofd"${S.settings.wa_final==="ofd"?" selected":""}>2 – Payment confirmed + Out for delivery with partner number (about ₹0.23 per order)</option></select>
   <label>Owner email (who becomes owner on first login)</label><input id="s_own" value="${esc(S.settings.owner_email||'')}">
   <button class="btn full" id="s_save">Save</button></div>
   <div class="card" style="max-width:520px;margin-top:14px"><h2>My password</h2><p class="muted">Set a password so you can log in with your email + password (no email link needed).</p><label>New password (at least 6)</label><input id="s_pw" type="password" autocomplete="new-password"><button class="btn full" id="s_pwb">Set password</button></div>`;
@@ -974,6 +974,6 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796454668;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=1796466447;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>
