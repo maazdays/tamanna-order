@@ -82,12 +82,14 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
 .plang{position:absolute;top:10px;right:10px;display:flex;gap:4px}.plang button{border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700}.plang button[aria-pressed=true]{background:#F5C518;color:#1B3A0E;border-color:#F5C518}header{position:relative}
 .pm{margin:14px 0 4px;text-align:left}.pm h4{margin:0 0 8px;font-size:14px}.pm .o{display:flex;align-items:center;gap:10px;border:1.5px solid #CFE3C2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.pm .o.on{border-color:#2F8A17;background:#F2FAEC}.pm .o b{display:block;font-size:14px;color:#1A1F17}.pm .o small{display:block;font-size:12px;color:#55604F}.pm .o div{flex:1;min-width:0}.pm .r{width:18px;height:18px;border-radius:50%;border:2px solid #9DB58F;flex:0 0 auto}.pm .on .r{border:5px solid #2F8A17}.pm .o.na{opacity:.55;background:#F6F6F4;border-color:#E3E3DE}.pm .na em{font-style:normal;font-size:11px;font-weight:700;color:#7A7F76}
 .rv{margin-top:16px;padding:14px;border-radius:16px;background:#FFF8D6;border:1px solid #F5D86A;text-align:center}.rv b{display:block;font-size:16px}.rv p{margin:4px 0 8px;font-size:13px;color:#55604F}.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}.stars button,.stars span{font-size:34px;line-height:1;border:0;background:none;color:#D6D6CF;cursor:pointer;padding:0}.stars .f{color:#F5B700}.rv textarea{width:100%;min-height:70px;border:1px solid #DDE6D2;border-radius:12px;padding:10px;font:inherit;margin-bottom:8px;box-sizing:border-box}
+.home{display:block;margin:14px auto 28px;text-align:center;font-weight:700;color:var(--brand-deep);text-decoration:none;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#fff;max-width:420px}
+header a.hb{color:inherit;text-decoration:none}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-<header><div class="plang notr"><button type="button" data-pl="en">EN</button><button type="button" data-pl="kn">ಕನ</button><button type="button" data-pl="hi">हि</button></div>TCM <span class="lime">Fresh</span><small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
+<header><div class="plang notr"><button type="button" data-pl="en">EN</button><button type="button" data-pl="kn">ಕನ</button><button type="button" data-pl="hi">हि</button></div><a class="hb" href="../">TCM <span class="lime">Fresh</span></a><small>Tamanna Chicken &amp; Mutton Center · Online payment</small></header>
 <main>
   <div id="msg" class="card"><div class="note">Loading your order…</div></div>
 
@@ -152,6 +154,7 @@ header small{font:500 13px Poppins,sans-serif;margin-top:6px}
       <a class="btn wa" id="waBtn" href="#">Send screenshot on WhatsApp</a>
     </div>
   </div>
+  <a class="home notr" href="../" id="homeb">‹ Back to shop</a>
 </main>
 <script src="../i18n.js?v=31"></script>
 <script>(function(){var l='en';try{l=localStorage.getItem('tcm_lang')||'en'}catch(e){}function mark(){var b=document.querySelectorAll('[data-pl]');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-pl')===l))}
