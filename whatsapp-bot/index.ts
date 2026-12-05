@@ -62,6 +62,7 @@ const T: Record<string, Record<Lang, string>> = {
   o_repeat: { en: "Repeat last order", kn: "ಹಿಂದಿನ ಆರ್ಡರ್ ಮತ್ತೆ", hi: "पिछला ऑर्डर दोबारा" },
   o_human: { en: "Talk to the shop", kn: "ಅಂಗಡಿಯವರ ಜೊತೆ ಮಾತಾಡಿ", hi: "दुकान से बात करें" },
   open_order: { en: "Your order {c} is in progress. Track it: {u}", kn: "ನಿಮ್ಮ ಆರ್ಡರ್ {c} ನಡೆಯುತ್ತಿದೆ. ಟ್ರ್ಯಾಕ್ ಮಾಡಿ: {u}", hi: "आपका ऑर्डर {c} चल रहा है। ट्रैक करें: {u}" },
+  help: { en: "Facing any problem? Our team will reach you soon.", kn: "ಏನಾದರೂ ಸಮಸ್ಯೆ ಇದೆಯೇ? ನಮ್ಮ ತಂಡ ಬೇಗ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.", hi: "कोई परेशानी है? हमारी टीम जल्द आपसे संपर्क करेगी।" },
   nudge: { en: "Please place your order on our website – it takes just 1 minute. Tap the button below. Need the shop? Reply 1.", kn: "ದಯವಿಟ್ಟು ನಮ್ಮ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ – ಕೇವಲ 1 ನಿಮಿಷ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. ಅಂಗಡಿಯವರು ಬೇಕೇ? 1 ಕಳುಹಿಸಿ.", hi: "कृपया हमारी वेबसाइट पर ऑर्डर करें – सिर्फ़ 1 मिनट। नीचे का बटन दबाएँ। दुकान से बात करनी है? 1 भेजें।" },
   order_now: { en: "Order now", kn: "ಈಗ ಆರ್ಡರ್ ಮಾಡಿ", hi: "अभी ऑर्डर करें" },
   pick_lang: { en: "Choose your language", kn: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ", hi: "अपनी भाषा चुनें" },
@@ -197,12 +198,10 @@ export function createBot(d: Deps) {
     const open = await d.openOrder(s.phone);
     let body = t("hi", l, { n: first(name) }).replace(" !", "!");
     if (open) body += "\n\n" + t("open_order", l, { c: open.code, u: TRACK(open.code, open.pay_token) });
-    // orders are taken only on the website; the chat just points there
-    const opts = ["human", "lang"];
-    const lab: Record<string, string> = { human: t("o_human", l), lang: "Language / ಭಾಷೆ / भाषा" };
-    body += "\n\n" + t("web", l) + "\n\n" + t("or_reply", l) + "\n" + opts.map((o, i) => `${i + 1} – ${lab[o]}`).join("\n");
+    // simple: one reply with the website link; the team handles anything else by hand
+    body += "\n\n" + t("web", l) + "\n\n" + t("help", l);
     const voiced = !!s.data?.voiced;
-    s.step = "menu"; s.data = { opts, voiced: voiced || undefined };
+    s.step = "menu"; s.data = { voiced: voiced || undefined };
     await say(s, M.cta(body, t("order_now", l), SITE));
     // short welcome voice note, only for new customers (no past order) and only once
     if (!voiced && !(await d.lastOrder(s.phone))) {
@@ -388,114 +387,10 @@ export function createBot(d: Deps) {
       s.human_until = null;
     }
 
-    if (inb.kind === "media") {
-      s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
-      await say(s, M.text(t("media", s.lang ?? "en"))); await d.saveSession(s); return;
-    }
-
-    // typed number -> the option with that number
-    let id = inb.kind === "reply" ? inb.id : "";
-    if (inb.kind === "text" && /^\d{1,2}$/.test(raw) && s.step !== "qty" && Array.isArray(s.data?.opts)) {
-      const k = Number(raw) - 1; if (s.data.opts[k]) id = s.data.opts[k];
-    }
-
+    // one reply per visit: the website link (+ voice note for new customers). Anything more is for the team.
     try {
-      // website-only ordering: menu, language and "talk to the shop" are all the chat does
-      if (id !== "human" && id !== "lang" && !id.startsWith("L:")) {
-        if (reset || s.step !== "menu") { await welcome(s, name); return; }
-        // typed text after the menu (e.g. "1 kg chicken"): point to the website once, then stay quiet.
-        // Only "Talk to the shop" reaches a person, so the chat never turns into an ordering line.
-        if (!s.data?.nudged) {
-          const l = s.lang ?? "en";
-          s.data = { ...(s.data || {}), nudged: true };
-          await say(s, M.cta(t("nudge", l), t("order_now", l), SITE));
-        }
-        return;
-      }
-      if (id === "chat") { s.lang ? await catMenu(s) : await langMenu(s); s.data.next = s.lang ? undefined : "chat"; return; }
-      if (id === "repeat") {
-        const last = await d.lastOrder(s.phone);
-        s.cart = (last?.items ?? []).filter((x: any) => byId(x.id)).slice(0, 10)
-          .map((x: any) => ({ id: String(x.id), opt: x.opt ?? null, q: Number(x.kg) || 1 }));
-        if (!s.cart.length) { await catMenu(s); return; }
-        if (!s.lang) s.lang = "en";
-        await cartMsg(s, t("repeat", s.lang)); return;
-      }
-      if (id === "human") {
-        s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
-        await say(s, M.text(t("human", s.lang ?? "en"))); return;
-      }
-      if (id === "lang") { await langMenu(s); return; }
-      if (id.startsWith("L:")) {
-        const wasNext = s.data?.next; s.lang = id.slice(2) as Lang;
-        void wasNext; await welcome(s, name);
-        return;
-      }
-      if (id.startsWith("C:")) { await itemMenu(s, id.slice(2)); return; }
-      if (id.startsWith("P:")) { const [, c, pg] = id.split(":"); await itemMenu(s, c, Number(pg)); return; }
-      if (id.startsWith("I:")) { await qtyMenu(s, id.slice(2)); return; }
-      if (id === "more" || id === "change") { await catMenu(s); return; }
-      if (id === "clear") { s.cart = []; await catMenu(s); return; }
-      if (id === "checkout") { await checkout(s); return; }
-      if (id === "cancel") { s.cart = []; s.step = null; s.data = {}; await say(s, M.text(t("cancelled", s.lang ?? "en"))); return; }
-
-      // quantity: list reply or typed number
-      if (s.step === "qty") {
-        const it = byId(s.data.item); if (!it) { await catMenu(s); return; }
-        let q = NaN, opt: string | null = null;
-        if (id.startsWith("Q:")) { const [, o, v] = id.split(":"); q = Number(v); opt = o === "S" ? "Skinless" : o === "W" ? "With skin" : null; }
-        else if (raw) {
-          const m = low.replace(",", ".").match(/(\d+(\.\d+)?)/); q = m ? Number(m[1]) : NaN;
-          if (/kg|kilo/.test(low) === false && /g(ram)?s?\b/.test(low) && q >= 50) q = q / 1000; // "500 g"
-          if (it.opts) opt = /skin\s*less|without|bina|ರಹಿತ/i.test(low) ? "Skinless" : "With skin";
-        }
-        const max = it.u === "kg" ? 20 : 10;
-        if (!(q > 0) || q > max || (it.u !== "kg" && !Number.isInteger(q))) { await say(s, M.text(t("didnt", s.lang ?? "en"))); return; }
-        if (it.u === "kg") q = Math.round(q * 4) / 4 || 0.25;
-        const ex = s.cart.find((x) => x.id === it.id && x.opt === opt);
-        if (ex) ex.q = Math.min(max, ex.q + q); else s.cart.push({ id: it.id, opt, q });
-        if (s.cart.length > 10) s.cart = s.cart.slice(-10);
-        await cartMsg(s); return;
-      }
-
-      if (s.step === "addr" && id === "same") {
-        const last = s.data.last;
-        s.data.addr = { name: last.name || first(name) || "Customer", apartment: last.apartment, flat: last.flat, address: last.address, lat: last.lat, lng: last.lng, near: last.near };
-        await slotMenu(s); return;
-      }
-      if (s.step === "addr" && id === "new") { await askLoc(s); return; }
-
-      if (s.step === "loc") {
-        if (inb.kind !== "loc") { await askLoc(s); return; }
-        const l = s.lang ?? "en";
-        if (!(await d.inZone(inb.lat, inb.lng))) { s.step = "menu"; await say(s, M.text(t("outside", l, { p: SHOP_CALL }))); return; }
-        s.data = { ...keep(s), addr: { lat: inb.lat, lng: inb.lng, address: inb.address || "", near: nearest(inb.lat, inb.lng) } };
-        s.step = "flat"; await say(s, M.text(t("ask_flat", l))); return;
-      }
-      if (s.step === "flat") {
-        if (raw.length < 2) { await say(s, M.text(t("ask_flat", s.lang ?? "en"))); return; }
-        s.data.addr.flat = raw.slice(0, 120);
-        const last = await d.lastOrder(s.phone);
-        const nm = last?.name || first(name);
-        if (nm) { s.data.addr.name = last?.name || name.trim().slice(0, 60); await slotMenu(s); return; }
-        s.step = "name"; await say(s, M.text(t("ask_name", s.lang ?? "en"))); return;
-      }
-      if (s.step === "name") {
-        if (raw.length < 2) { await say(s, M.text(t("ask_name", s.lang ?? "en"))); return; }
-        s.data.addr.name = raw.slice(0, 60); await slotMenu(s); return;
-      }
-      if (s.step === "slot" && id.startsWith("S:")) {
-        const [, add, ab] = id.split(":"); const [a, b] = ab.split("-").map(Number);
-        s.data.date = istDate(now, Number(add));
-        s.data.slot = `${dayLabel(now, Number(add))} ${fmtH(a)} – ${fmtH(b)}`;
-        s.data.slotTxt = `${t(Number(add) === 0 ? "today" : "tomorrow", s.lang ?? "en")} ${fmtH(a)} – ${fmtH(b)}`;
-        await confirmMsg(s); return;
-      }
-      if (s.step === "confirm" && id === "place") { await place(s); return; }
-
-      // anything else: gently repeat
-      if (s.step === "menu") { await welcome(s, name); return; }
-      await say(s, M.text(t("didnt", s.lang ?? "en")));
+      if (s.step === "menu" && !(inb.kind === "text" && /^(0|menu)$/i.test(low))) return;
+      await welcome(s, name);
     } finally {
       s.updated_at = d.now().toISOString();
       await d.saveSession(s);
