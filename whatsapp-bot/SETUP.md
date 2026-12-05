@@ -1,72 +1,72 @@
-# TCM Fresh WhatsApp bot – setup
+# TCM Fresh WhatsApp bot – setup (98458 60268, same number as the WhatsApp Business app)
 
-What the bot sends (nothing else, so customers are never irritated):
+What the bot does (kept cheap – Meta charges ₹0.115 per bot message, first 1,000 chat messages a month free):
 
-1. **Customer messages the shop number** → one reply with the order link (at most once every 12 hours). If they already have an order running, they get its tracking link instead.
-2. **Order paid** → "Payment received, order confirmed" with amount, slot and tracking link.
-3. **Order out for delivery** → "Out for delivery" with live tracking link.
-   (Dashboard → Settings can switch this last one to "Delivered" instead.)
+1. Customer says "hi" → one reply with a big **Order now** button (tcmfresh.com) + small options:
+   1 Order here in chat · 2 Repeat last order · 3 Talk to the shop · 4 Language
+2. Order by chat (for elderly / blind customers): tap menus or type numbers, English / ಕನ್ನಡ / हिंदी,
+   share location, pick a time, get a **Pay by UPI** button.
+3. Only one order update: **"Payment received, order confirmed"**. Out-for-delivery shows on the tracking page (free).
+4. Voice note, photo, "Talk to the shop", or you replying from the WhatsApp Business app → the bot stays quiet
+   for that customer for 2 hours. Customer can send **0** to get the menu back.
 
-Cost: Meta charges only per message (no monthly fee). Replies to customers: first 1,000 a month free. Order updates: about ₹0.12–0.15 each.
+The bot code and database are already live. Only these owner steps are left (about 30 minutes):
 
 ---
 
-## Step 1 – Meta account (owner does this, about 30 minutes)
+## Step 1 – YCloud free account and connect the number (coexistence)
 
-1. Get a **new SIM number for the bot** (keep 98458 60268 on the normal WhatsApp Business app). The bot number must not be on any WhatsApp app.
-2. Go to **developers.facebook.com** → My Apps → Create App → type **Business** → name it "TCM Fresh Bot".
-3. In the app, add the product **WhatsApp** → follow "API Setup":
-   - Create / pick the Meta Business account "TCM Fresh".
-   - **Add phone number** → enter the new SIM number → verify by SMS code.
-   - Display name: **TCM Fresh** (Meta reviews the name).
-4. Copy the **Phone number ID** (a long number on the API Setup page). Not secret, but keep it.
-5. Business settings → Users → **System users** → Add → role Admin → **Generate token** → choose the app, tick `whatsapp_business_messaging` and `whatsapp_business_management`, expiry **Never**. Copy the token (this is secret).
-6. WhatsApp → Payment settings → add a card (for the per-message charges).
+1. Update the **WhatsApp Business app** on the shop phone to the latest version (needs 2.24.17 or newer).
+2. Go to **ycloud.com** → Sign up (free plan, no card needed) with maaz3062002@gmail.com.
+3. In YCloud: **Channels / WhatsApp → Connect → "Connect existing WhatsApp Business App" (Coexistence)**.
+4. Log in with Facebook → create or choose the business **TCM Fresh** → enter **+91 98458 60268**.
+5. The WhatsApp Business app on the shop phone shows a message / code – confirm it there.
+   (Allow chat history sharing if asked – optional.)
+6. Wait until YCloud shows the number as **Connected / Active**.
 
-## Step 2 – Message templates (WhatsApp Manager → Message templates → Create)
+Keep opening the WhatsApp Business app at least once every 13 days, or Meta disconnects the bot.
 
-Category **Utility**, language **English**. Copy exactly; `{{1}}` etc. are filled in automatically.
+## Step 2 – Wallet for Meta charges
 
-**Name:** `tcm_order_confirmed`
+YCloud → **Billing / Wallet** → add ₹300–500 by UPI or card. (YCloud adds no markup; Meta's charges are taken from here.)
+
+## Step 3 – One message template
+
+YCloud → **WhatsApp → Templates → Create**
+- Name: `tcm_order_confirmed`
+- Category: **Utility** · Language: **English**
+- Body (copy exactly):
+
 ```
-Hi {{1}}, payment received ✅ Your TCM Fresh order {{2}} of ₹{{3}} is confirmed.
-Delivery slot: {{4}}
+Hi {{1}}, payment received. Your TCM Fresh order {{2}} of ₹{{3}} is confirmed.
+Delivery: {{4}}
 Track your order: {{5}}
 ```
 
-**Name:** `tcm_out_for_delivery`
-```
-Hi {{1}}, your TCM Fresh order {{2}} is out for delivery 🛵
-Track the rider live: {{3}}
-```
+Sample values if asked: `Fatima`, `T0512-1234`, `460`, `Today 5 PM – 7 PM`, `https://tcmfresh.com/pay/`
+Submit – Meta usually approves Utility templates within minutes.
 
-**Name:** `tcm_order_delivered` (only needed if you choose "Delivered" in Settings)
-```
-Hi {{1}}, your TCM Fresh order {{2}} has been delivered. Thank you!
-Rate your order: {{3}}
-```
+## Step 4 – API key and webhook
 
-Meta usually approves Utility templates within minutes to a few hours.
+1. YCloud → **Developers → API Keys** → Create → copy the key (secret – don't share in chat).
+2. YCloud → **Developers → Webhooks → Add endpoint**
+   - URL: `https://tefofeybcarizgbwngld.supabase.co/functions/v1/wa-bot`
+   - Events: `whatsapp.inbound_message.received` and `whatsapp.smb.message.echoes`
+   - Save → copy the **signing secret** (starts with `whsec_`).
 
-## Step 3 – Secrets in Supabase (owner types these, never share them in chat)
+## Step 5 – Put the 3 secrets in Supabase (type them yourself)
 
-Supabase → project → **Edge Functions → Secrets** → add:
+Supabase → project **tamanna-orders** → **Edge Functions → Secrets → Add**:
 
 | Name | Value |
 |---|---|
-| `WA_TOKEN` | the System User token from Step 1.5 |
-| `WA_PHONE_ID` | the Phone number ID from Step 1.4 |
-| `WA_VERIFY` | any word you invent, e.g. `tcmfresh2026` |
+| `YCLOUD_API_KEY` | the API key from Step 4.1 |
+| `YCLOUD_WEBHOOK_SECRET` | the signing secret from Step 4.2 |
+| `WA_FROM` | `+919845860268` |
 
-## Step 4 – Webhook (so the bot sees incoming messages)
+## Step 6 – Turn it on
 
-Meta app → WhatsApp → **Configuration** → Webhook → Edit:
-- Callback URL: `https://tefofeybcarizgbwngld.supabase.co/functions/v1/wa-bot`
-- Verify token: the same word as `WA_VERIFY`
-- Click **Verify and save**, then under Webhook fields **subscribe to `messages`**.
+Store app → **More → Settings → WhatsApp bot: On** → Save.
 
-## Step 5 – Turn it on
-
-Dashboard → More → Settings → **WhatsApp bot: On** → Save.
-
-Test: message the bot number "hi" from another phone → you should get the order link. Place a test order and mark it paid → you get the confirmation.
+Test from another phone: send "hi" to 98458 60268 → you get the **Order now** button.
+Send **1** → order a small item by chat → pay → you get "Payment received".
