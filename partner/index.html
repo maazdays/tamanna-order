@@ -188,7 +188,7 @@ const skey=o=>String(o.slot||'').replace(/^.*\)\s*/,'').replace(/^(Today|Tomorro
 const wa=(o,text)=>'https://wa.me/91'+o.phone+'?text='+encodeURIComponent(text);
 const msgOut=o=>`Hello ${o.name}, your TCM Fresh order ${o.code} is on the way.\nDelivery partner: ${S.me.name}${S.me.phone?' ('+S.me.phone+')':''}`;
 const msgReached=o=>`Hello ${o.name}, I have reached your location with order ${o.code}. Please come to the gate. — ${S.me.name}`;
-const msgDone=o=>`Your order ${o.code} has been delivered.\nThank you for ordering from TCM Fresh! Loyalty card: your 2nd and 4th orders get 1 FREE egg, and your 6th order gets 500g Chicken Curry Cut FREE (the card then starts again).`;
+const msgDone=o=>`Your order ${o.code} has been delivered.\nThank you for ordering from TCM Fresh! Loyalty card: your 2nd and 4th orders get 1 FREE egg, and your 6th order gets 500g Chicken Curry Cut FREE on the first card, 250g after (the card then starts again).`;
 const loginId=x=>{x=(x||'').trim().toLowerCase();if(x.includes('@'))return x;const d=x.replace(/\D/g,'').slice(-10);return d.length===10?d+'@staff.tamanna.app':''};
 function slotTimes(o){const m=/(\d{1,2})\s*(AM|PM)\s*[–-]\s*(\d{1,2})\s*(AM|PM)/i.exec(o.slot||'');if(!m||!o.delivery_date)return null;const h=(n,ap)=>(+n%12)+(/PM/i.test(ap)?12:0);const base=new Date(o.delivery_date+'T00:00:00+05:30').getTime();return {start:base+h(m[1],m[2])*36e5,end:base+h(m[3],m[4])*36e5}}
 function dur(ms){const m=Math.max(0,Math.round(ms/6e4));return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
@@ -316,7 +316,7 @@ function card(o,n,tot){
   const out=o.status==='out_for_delivery',acc=!!o.rider_accepted_at;
   const maps=`https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;
   const callShop=`<a class="btn alt" href="tel:+91${SHOP_CALL}">Call shop</a>`;
-  const items=(o.items||[]).map(i=>({t:`${i.n} – ${i.kg}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+i.opt+')':''}`})).concat(o.free_item?[{t:o.free_type==='egg'?'1 egg FREE':'Chicken Curry Cut – 0.5 kg FREE'}]:[]);
+  const items=(o.items||[]).map(i=>({t:`${i.n} – ${i.kg}${i.u==='pc'?' pack':' kg'}${i.opt?' ('+i.opt+')':''}`})).concat(o.free_item?[{t:o.free_type==='egg'?'1 egg FREE':(o.free_type==='250g'?'Chicken Curry Cut – 0.25 kg FREE':'Chicken Curry Cut – 0.5 kg FREE')}]:[]);
   let act='';
   if(!acc&&o.status==='confirmed'){const since=Math.max(0,Math.round((Date.now()-new Date(o.rider_at||o.created_at))/6e4));
     act=`<div class="acc">New order for you${since?` · waiting ${since} min`:''} – please accept</div><button class="btn" data-accept="${o.id}">Accept order</button>`}
@@ -330,7 +330,7 @@ function card(o,n,tot){
   return `<div class="card ${!acc&&o.status==='confirmed'?'new':''}">
     <div class="h"><span>${n?`<span class="stop">${n}</span>`:''}<span class="code">${esc(o.code)}</span></span><span class="tag ${out?'y':acc?'g':'r'}">${out?'On the way':acc?'Accepted':'New'}</span></div>
     <div class="slotbig">${esc(skey(o)||o.slot||'')}${o.total_kg?` <span class="muted" style="font-size:15px;font-weight:600">· ${esc(o.total_kg)} kg</span>`:''}</div>
-    <div><span class="tag ${o.ready?'g':'n'}">${o.ready?'Item ready':'Being prepared'}</span><span class="tag ${o.paid?'g':'r'}">${o.paid?'Paid':'Not paid'}</span>${o.free_item?`<span class="tag y">${o.free_type==='egg'?'+1 egg free':'+500g free'}</span>`:''}${timeTag(o)}</div>
+    <div><span class="tag ${o.ready?'g':'n'}">${o.ready?'Item ready':'Being prepared'}</span><span class="tag ${o.paid?'g':'r'}">${o.paid?'Paid':'Not paid'}</span>${o.free_item?`<span class="tag y">${o.free_type==='egg'?'+1 egg free':(o.free_type==='250g'?'+250g free':'+500g free')}</span>`:''}${timeTag(o)}</div>
     ${out||!o.ready?`<ul>${items.map(it=>`<li>${esc(it.t)}</li>`).join('')}</ul>`:''}
     ${o.note?`<div class="note">Note: ${esc(o.note)}</div>`:''}
     <div class="where"><div class="big">${esc(o.flat)}, ${esc(o.apartment)}</div>${o.near?`<div class="near">📍 Near: ${esc(o.near)}</div>`:''}<div class="muted" style="margin-top:4px"><b>${esc(o.name)}</b> · ${esc(o.address)}</div></div>

@@ -580,6 +580,91 @@ html.ldg .pr[data-alt]::after{display:none}
 @media (max-width:999px){body.co .bar .sum b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
 html.big body{zoom:1.18}html.big .bar,html.big #tt2{zoom:1}
 .trk{text-align:center;margin:14px 0 4px}.trk a{color:#2A7E14;font-weight:700;font-size:14px}
+
+/* ===== v3: Blinkit/Zepto-style app shell (Dec 2026) ===== */
+body{font-size:14px;line-height:1.45;background:#F5F7F3;padding-bottom:150px}
+header{display:none!important}
+.dbar{background:#fff;box-shadow:0 1px 0 #E3EEDC;padding:10px 14px}
+.dbar small{font:700 16px/1.25 Poppins,sans-serif;color:#1E1E1E;letter-spacing:0}
+.dbar b{font-size:12px;color:#5E5550;font-weight:500}
+.dbar .chg{border:0;background:#EEF6E8;color:#1F5F0F;font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;min-height:34px}
+.srch{height:42px;border-radius:12px;background:#F6F8F4;border-color:#E3EEDC}
+.srch input{font-size:14px}
+.tline{display:flex;gap:14px;flex-wrap:wrap;padding:10px 2px 0;font-size:12px;font-weight:600;color:#1B7F3B}
+.tline span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hloy,.loyal.hloy{background:#FFF3C4!important;border:0!important;border-radius:12px!important;color:#5C3D00!important;font-size:12px!important}
+.cats button span{font-size:12px!important}
+section{border-radius:14px;padding:14px;margin-top:10px}
+h2.s{font:600 16px/1.3 Poppins,sans-serif!important;color:#1E1E1E}
+.hint{font-size:12px}
+.item{border-radius:14px;padding:8px}
+.item .n{font-size:13px;font-weight:600;line-height:1.3}
+.item .d,.item .kn{font-size:11.5px}
+.item .pr{font-size:14px;font-weight:700;color:#1F5F0F}
+.addb{min-height:34px;font-size:13px;border-radius:9px;background:#fff!important}
+.item .step{min-height:34px;border-radius:9px}
+.item .step button{height:34px;width:34px}
+.item .step output{font-size:13px}
+.vall{font-size:13px}
+.bar{bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:57;padding:6px 10px 8px}
+.bar .wrap{border-radius:14px;padding:6px 6px 6px 14px;background:#2A7E14}
+.bar .sum b{font-size:14px}.bar .sum span{font-size:11px}
+.send{font-size:14px;padding:10px 14px;min-height:42px;border-radius:10px}
+.bar.empty{display:none}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:57;background:#fff;border-top:1px solid #E3EEDC;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px))}
+.bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:#5E5550;font:600 11px Poppins,sans-serif;cursor:pointer}
+.bnav button[aria-current=page]{color:#2A7E14}
+.bnav svg{width:22px;height:22px}
+body.co .bnav,body.pdopen .bnav{display:none}
+body.co .bar{bottom:0}
+body.co .cohead{background:#fff!important;color:#1E1E1E!important;box-shadow:0 1px 0 #E3EEDC}
+body.co .cohead button{color:#1E1E1E!important;background:#F5F7F3!important}
+#locsheet{z-index:70}#done{z-index:72}
+.pgx{position:fixed;top:0;left:0;right:0;bottom:0;z-index:56;background:#F5F7F3;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 140px}
+.pgx[hidden]{display:none}
+.pgh{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:#fff;box-shadow:0 1px 0 #E3EEDC;padding:14px 16px;font:600 18px Poppins,sans-serif}
+.pgb{max-width:640px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.oc{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.oc.live{border:1.5px solid #2A7E14}
+.oc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oc .h b{font:600 14px Poppins,sans-serif}
+.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:#EEF6E8;color:#1B7F3B;white-space:nowrap}
+.pill.y{background:#FFF3C4;color:#7A4E00}.pill.r{background:#FDECEA;color:#9E1B1B}
+.oc .it{font-size:12px;color:#5E5550}
+.oc .btns{display:flex;gap:8px}
+.oc .btns a,.oc .btns button{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font:600 13px Poppins,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid #E3EEDC;background:#fff;color:#1E1E1E}
+.oc .btns .p{background:#2A7E14;border-color:#2A7E14;color:#fff}
+.oc .prog{display:flex;gap:4px}.oc .prog i{flex:1;height:4px;border-radius:2px;background:#E3EEDC}.oc .prog i.on{background:#2A7E14}
+.empty-st{background:#fff;border-radius:14px;padding:28px 16px;text-align:center;color:#5E5550}
+.empty-st b{display:block;color:#1E1E1E;font:600 16px Poppins,sans-serif;margin-bottom:4px}
+.empty-st button{margin-top:14px;border:0;background:#2A7E14;color:#fff;border-radius:10px;padding:12px 20px;font:600 14px Poppins,sans-serif;cursor:pointer}
+.acc-top{display:flex;align-items:center;gap:12px;padding:4px 4px 0}
+.acc-av{width:52px;height:52px;border-radius:999px;background:#2A7E14;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Poppins,sans-serif;flex:none}
+.acc-top b{display:block;font:600 17px Poppins,sans-serif}.acc-top span{font-size:13px;color:#5E5550}
+.lcard{background:#FFF3C4;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lcard .h{display:flex;justify-content:space-between;align-items:center}.lcard .h b{font:700 14px Poppins,sans-serif}.lcard .h span{font-size:12px;font-weight:600;color:#7A4E00}
+.lgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.lgrid span{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#fff;border:1.5px dashed #C9A227;color:#7A4E00}
+.lgrid span.on{background:#2A7E14;border:0;color:#fff}.lgrid span.gift{background:#FFC107;border:0;color:#1E1E1E}.lgrid span.gift.on{background:#2A7E14;color:#fff}
+.lcard p{margin:0;font-size:12px;color:#7A4E00}
+.alist{background:#fff;border-radius:14px;overflow:hidden}
+.arow{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;border-top:1px solid #E3EEDC;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:#1E1E1E;text-decoration:none;cursor:pointer}
+.arow:first-child{border-top:0}
+.arow svg{flex:none}
+.arow .t{flex:1;min-width:0}.arow .t b{display:block;font-size:14px;font-weight:600}.arow .t span{display:block;font-size:12px;color:#5E5550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button{border:1px solid #E3EEDC;background:#fff;border-radius:999px;padding:6px 12px;font:600 12px Poppins,sans-serif;color:#1E1E1E;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:#2A7E14;border-color:#2A7E14;color:#fff}
+.acc-out{align-self:center;border:0;background:none;color:#5E5550;font:600 13px Poppins,sans-serif;padding:10px 16px;cursor:pointer}
+.catpg{padding-bottom:150px}
+@media (min-width:1000px){.bnav{left:50%;right:auto;width:520px;margin-left:-260px;border:1px solid #E3EEDC;border-bottom:0;border-radius:16px 16px 0 0}.bar{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}}
+@media (prefers-reduced-motion:no-preference){.pgx:not([hidden]){animation:pgin .18s ease-out}}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.stc .st{border-radius:9px!important;aspect-ratio:auto!important;height:32px;max-width:none!important;font-size:11px!important;white-space:nowrap}
+.stc .st.ms{font-size:11px!important}.stc .st.big{font-size:11px!important;background:#FFC107;border:0!important;color:#1E1E1E}
+.stc .st.done{font-size:13px!important}
+.cphead{background:#fff!important;color:#1E1E1E!important;box-shadow:0 1px 0 #E3EEDC}.cphead button{background:#F5F7F3!important;color:#1E1E1E!important}.cphead span{color:#5E5550!important}
+#myo{display:none!important}
 </style>
 </head>
 <body>
@@ -623,6 +708,7 @@ html.big body{zoom:1.18}html.big .bar,html.big #tt2{zoom:1}
 </div></header>
 
 <main>
+<div class="tline"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cut after order</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Never frozen</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Halal</span></div>
 <div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=3" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=3" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=3" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=3" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=3" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
@@ -637,12 +723,12 @@ html.big body{zoom:1.18}html.big .bar,html.big #tt2{zoom:1}
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="loyal on hloy" id="hloyal" hidden></div>
   <div class="again" id="again" hidden></div>
-  <p class="hint sechint">Minimum order 1 kg · tap a photo for details</p>
+  <p class="hint sechint">Start from 500 g · FREE delivery on ₹199+ · tap a photo for details</p>
   <div id="items"></div>
   <div class="packs" id="packs"></div>
   <div class="special" id="special" hidden></div>
   <div class="meter" id="meter"><i></i></div>
-  <div class="mtxt" id="mtxt">0 kg selected — add at least 1 kg</div>
+  <div class="mtxt" id="mtxt">Start from 500 g · FREE delivery on ₹199+ of chicken or mutton</div>
 </section>
 
 <section>
@@ -991,13 +1077,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var b = $('bill');
     if (!b) return;
     var t = total();
-    if (!t && !rs0) {
+    if (!cartLines().length && !rs0) {
       b.innerHTML = '<div class="r"><span>Add items to see your bill</span></div><div class="joke">' + JOKES[st.jk] + '</div>';
       return;
     }
     var off = bulkOff();
     var sub = rs0;
-    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
+    b.innerHTML = (sub != null ? '<div class="r"><span>Item total (' + t + ' kg)</span><b>₹' + sub + '</b></div>' : '<div class="r"><span>Item total (' + t + ' kg)</span><b>rate updating</b></div>') + (off ? '<div class="r"><span>Special booking discount</span><b class="free">−₹' + Math.round(off) + '</b></div>' : '') + (feeNow() ? '<div class="r"><span>Delivery charge</span><b>₹' + feeNow() + '</b></div><div class="r" style="color:#7A4E00;font-size:12.5px"><span>Add ₹' + freeMore() + ' more of chicken or mutton for FREE delivery</span></div>' : '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>') + '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>' + '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>' + (sub != null ? '<div class="r tot"><span>Grand total</span><span>₹' + Math.round(sub - off + feeNow()) + '</span></div>' : '') + '<div class="joke">' + JOKES[st.jk] + '</div>';
   };
   var drawSpecial = function drawSpecial() {
     var sp = $('special');
@@ -1058,19 +1144,83 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var tagsOf = function tagsOf(it) {
     return (it.n + ' ' + (it.d || '') + ' ' + (SYN[it.id] || '')).toLowerCase();
   };
+  var near = function near(a, b) {
+    if (a.length < 4 || b.length < 3) return false;
+    if (b.indexOf(a) === 0) return true;
+    var L = a.length >= 7 ? 2 : 1;
+    if (Math.abs(a.length - b.length) > L) return false;
+    var prev = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [i];
+      var mn = i;
+      for (var _j = 1; _j <= b.length; _j++) {
+        cur[_j] = Math.min(prev[_j] + 1, cur[_j - 1] + 1, prev[_j - 1] + (a[i - 1] === b[_j - 1] ? 0 : 1));
+        if (cur[_j] < mn) mn = cur[_j];
+      }
+      if (mn > L) return false;
+      prev = cur;
+    }
+    return prev[b.length] <= L;
+  };
   var doSearch = function doSearch() {
     var q = $('q').value.trim().toLowerCase();
     document.body.classList.toggle('searching', !!q);
     $('qx').hidden = !q;
     var words = q.split(/\s+/).filter(Boolean);
     var hit = 0;
+    var SW = {
+      chicken: 1,
+      chiken: 1,
+      murga: 1,
+      murgi: 1,
+      kg: 1,
+      half: 1,
+      aadha: 1,
+      ka: 1,
+      ki: 1,
+      ke: 1,
+      de: 1,
+      do: 1,
+      please: 1,
+      want: 1,
+      need: 1,
+      chahiye: 1,
+      bekagide: 1,
+      beku: 1,
+      piece: 1,
+      pieces: 1,
+      and: 1,
+      with: 1,
+      '1': 1,
+      '2': 1,
+      '500': 1,
+      g: 1,
+      gm: 1,
+      gram: 1
+    };
+    var ws = words.filter(function (w) {
+      return !SW[w];
+    });
+    var useW = ws.length ? ws : words;
+    var sc = {};
+    var best = 0;
+    ITEMS.forEach(function (it) {
+      var tg = tagsOf(it),
+        tk = tg.split(/[^a-z0-9]+/);
+      var n = 0;
+      useW.forEach(function (w) {
+        if (tk.some(function (t) {
+          return t.indexOf(w) === 0 || near(w, t);
+        }) || w.length >= 5 && tg.indexOf(w) >= 0) n++;
+      });
+      sc[it.id] = n;
+      if (n > best) best = n;
+    });
     ITEMS.forEach(function (it) {
       var row = $('row-' + it.id);
       if (!row) return;
-      var tg = tagsOf(it);
-      var ok = !words.length || words.every(function (w) {
-        return tg.indexOf(w) >= 0;
-      });
+      var ok = !words.length || best > 0 && sc[it.id] === best;
       row.hidden = !ok;
       if (ok && words.length) hit++;
     });
@@ -1355,6 +1505,49 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return a + (st.q[it.id] || 0);
     }, 0);
   };
+  var hasTray = function hasTray() {
+    return (st.q.egg_30 || 0) > 0;
+  };
+  var hasAddon = function hasAddon() {
+    return ITEMS.some(function (it) {
+      return isPc(it) && it.id !== 'egg_30' && st.q[it.id];
+    });
+  };
+  var orderOk = function orderOk() {
+    var t = total();
+    return cartLines().length > 0 && (t >= 0.5 || hasTray() && !hasAddon());
+  };
+  var needMsg = function needMsg() {
+    var t = total();
+    if (!cartLines().length) return 'Add items to continue';
+    if (t < 0.5 && hasAddon()) return 'Eggs and masala are add-ons – add any chicken or mutton';
+    if (t < 0.5 && !hasTray()) return 'Add at least 500 g of chicken or mutton';
+    return '';
+  };
+  var meatRs = function meatRs() {
+    var r = 0,
+      ok = true;
+    cartLines().forEach(function (l) {
+      if (isPc(l.it)) return;
+      var rr = rateFor(l.it.id, l.opt);
+      if (rr) r += l.q * rr;else ok = false;
+    });
+    return ok ? Math.max(0, r - bulkOff()) : null;
+  };
+  var feeNow = function feeNow() {
+    if (!cartLines().length || !FEE.small) return 0;
+    var m = meatRs();
+    if (m == null) return 0;
+    return m < FEE.above ? FEE.small : 0;
+  };
+  var freeMore = function freeMore() {
+    var m = meatRs();
+    if (m == null) return null;
+    return Math.max(0, Math.ceil(FEE.above - m));
+  };
+  var freeLbl = function freeLbl(f) {
+    return f === 'egg' ? '1 egg' : f === '250g' ? '250 g Chicken Curry Cut' : '500 g Chicken Curry Cut';
+  };
   /* ---- feel: haptics, cart bump, swipe-to-close sheets ---- */
   var buzz = function buzz() {
     try {
@@ -1491,12 +1684,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var m = $('meter');
     m.querySelector('i').style.width = Math.min(t, 1) * 100 + '%';
     m.classList.toggle('ok', t >= 1);
-    $('mtxt').textContent = t >= 1 ? t + ' kg selected ' : t + ' kg selected — add ' + (1 - t) + ' kg more (minimum 1 kg)';
+    {
+      var mr = meatRs() || 0,
+        fm = freeMore();
+      m.querySelector('i').style.width = Math.min(mr / (FEE.above || 1), 1) * 100 + '%';
+      m.classList.toggle('ok', !feeNow() && t > 0);
+      $('mtxt').textContent = !t ? tx('Start from 500 g · FREE delivery on ₹' + FEE.above + '+ of chicken or mutton') : fm ? tx('Add ₹' + fm + ' more of chicken or mutton for FREE delivery') : tx('FREE delivery unlocked');
+    }
     var need = [];
     st.need = need;
     if (st.closed && st.day === 0) need.unshift(st.mode === 'closed' ? 'choose Tomorrow (shop closed today)' : 'choose Tomorrow (high demand today)');
     if (st.zone !== 'in') need.push('delivery location');
-    if (t < 1) need.push('minimum 1 kg');
+    if (needMsg()) need.push(needMsg());
     if (!$('nm').value.trim()) need.push('name');
     if (!/^\d{10}$/.test($('ph').value.replace(/\D/g, '').slice(-10))) need.push('phone');
     if (!$('ap').value.trim() && !$('ad').value.trim()) need.push('address');
@@ -1504,23 +1703,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!st.slot) need.push('delivery slot');
     $('sum').innerHTML = '';
     var rs0 = rupees();
-    var rs = rs0 != null ? Math.round(rs0 - bulkOff()) : null;
+    var rs = rs0 != null ? Math.round(rs0 - bulkOff() + feeNow()) : null;
     drawBill(rs0);
     var nIt = cartLines().length;
     var inCo = document.body.classList.contains('co'),
       mob = isMob();
     var b = document.createElement('b');
-    b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + ' · ' + t + ' kg' : 'Your cart is empty') + (rs && !(mob && inCo) ? ' · ₹' + rs : '');
-    var tail = !t ? 'Add items to continue' : t < 1 ? 1 - t + ' kg more needed – minimum order is 1 kg' : mob && !inCo ? 'Tap Checkout to continue' : need.length ? mob ? 'Add your details above' : 'Almost done – add your details' : 'Ready to place';
+    b.textContent = (nIt ? nIt + ' ' + (nIt > 1 ? 'items' : 'item') + (t ? ' · ' + t + ' kg' : '') : 'Your cart is empty') + (rs && !mob ? ' · ₹' + rs : '');
+    var tail = needMsg() ? needMsg() : mob && !inCo ? feeNow() && freeMore() ? 'Add ₹' + freeMore() + ' more for FREE delivery' : 'Tap View cart to continue' : need.length ? mob ? 'Add your details above' : 'Almost done – add your details' : 'Ready to place';
     var sp = document.createElement('span');
     sp.textContent = tail;
     $('sum').append(b, sp);
-    document.querySelector('.bar').classList.toggle('empty', !t);
+    document.querySelector('.bar').classList.toggle('empty', !nIt);
     $('chg').textContent = st.zone === 'in' ? 'Change' : 'Set';
     var s = $('send');
-    if (!busy) s.textContent = mob && !inCo ? 'Checkout ›' : 'Place order' + (rs ? ' · ₹' + rs : '');
-    s.setAttribute('aria-disabled', t < 1 ? 'true' : 'false');
-    if ((inCo || !mob) && t && typeof drawCo === 'function') drawCo();
+    if (!busy) s.textContent = mob && !inCo ? 'View cart ›' : 'Place order' + (rs ? ' · ₹' + rs : '');
+    s.setAttribute('aria-disabled', orderOk() ? 'false' : 'true');
+    if ((inCo || !mob) && nIt && typeof drawCo === 'function') drawCo();
     if (typeof syncOpts === 'function') syncOpts();
     if (typeof SHEET !== 'undefined' && SHEET) drawPd();
     if (typeof drawCombos === 'function') drawCombos();
@@ -1530,7 +1729,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return "\u2022 ".concat(l.it.n, " \u2013 ").concat(l.q).concat(isPc(l.it) ? ' pack' : ' kg').concat(l.opt ? ' (' + l.opt + ')' : '');
     });
     var slot = slotText();
-    return ["*New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? [free === 'egg' ? '• FREE 1 egg (loyalty reward)' : '• FREE 500g Chicken Curry Cut (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "".concat($('nm').value.trim()), "".concat($('ph').value.trim()), "".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "".concat($('ad').value.trim()), "https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (inside delivery zone, near ").concat(st.near, ")"), "Slot: ".concat(slot), "Payment: Online UPI"]).join('\n');
+    return ["*New Order ".concat(id, "* \u2013 TCM Fresh (Tamanna Chicken & Mutton Center)"), ''].concat(_toConsumableArray(lines), _toConsumableArray(free ? ['• FREE ' + freeLbl(free) + ' (loyalty reward)'] : []), ["*Total: ".concat(total(), " kg*"), '', "".concat($('nm').value.trim()), "".concat($('ph').value.trim()), "".concat($('ap').value.trim(), ", ").concat($('fl').value.trim()), "".concat($('ad').value.trim()), "https://maps.google.com/?q=".concat(st.pt[0].toFixed(6), ",").concat(st.pt[1].toFixed(6), " (inside delivery zone, near ").concat(st.near, ")"), "Slot: ".concat(slot), "Payment: Online UPI"]).join('\n');
   };
   var relatedOf = function relatedOf(it) {
     var c = catOf(it);
@@ -1584,14 +1783,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!it) return;
     var c = catOf(it),
       q = selQ(it.id);
-    var act = it.off ? '<div class="desc"><b>Coming soon</b></div>' : !okToAdd(it) ? '<div class="desc"><b>Not available today</b></div>' : q > 0 ? "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output>").concat(q).concat(isPc(it) ? q > 1 ? ' packs' : ' pack' : ' kg', "</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>") : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD").concat(isPc(it) ? '' : ' 0.5 kg', "</button>");
+    var act = it.off ? '<div class="desc"><b>Out of stock</b></div>' : !okToAdd(it) ? '<div class="desc"><b>Not available today</b></div>' : q > 0 ? "<div class=\"step\"><button type=\"button\" data-m=\"".concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output>").concat(q).concat(isPc(it) ? q > 1 ? ' packs' : ' pack' : ' kg', "</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>") : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD").concat(isPc(it) ? '' : ' 0.5 kg', "</button>");
     var combos = (COMBO[it.id] || []).map(byId).filter(function (x) {
       return x && okToAdd(x);
     }).slice(0, 2);
     var rel = relatedOf(it);
     $('pd').innerHTML = "<div class=\"grab\"></div><button type=\"button\" class=\"x\" id=\"pdx\" aria-label=\"Close\">\xD7</button>\n  <img class=\"big\" src=\"".concat(imgOf(it), "\" alt=\"").concat(it.n, "\" onerror=\"this.style.visibility='hidden'\">\n  <h3>").concat(it.n, "</h3>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "\n  <div class=\"pp\">").concat(priceTxt(it), "</div>\n  <div class=\"pts\">").concat((PTS[c] || []).map(function (x) {
       return "<span>".concat(x, "</span>");
-    }).join(''), "</div>\n  <div class=\"desc\">").concat(it.d ? it.d + '. ' : '').concat(DESC[c] || '').concat(c === 'chicken' || c === 'mutton' ? ' Minimum order 1 kg in total.' : '', "</div>\n  ").concat(it.opts ? "<div class=\"opts\">".concat(it.opts.map(function (o) {
+    }).join(''), "</div>\n  <div class=\"desc\">").concat(it.d ? it.d + '. ' : '').concat(DESC[c] || '').concat(c === 'chicken' || c === 'mutton' ? ' Start from 500 g.' : it.id === 'egg_30' ? ' Can be ordered on its own.' : ' Add-on with any chicken or mutton.', "</div>\n  ").concat(it.opts ? "<div class=\"opts\">".concat(it.opts.map(function (o) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat((st.o[it.id] || it.opts[0]) === o, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  <div class=\"act\">").concat(act, "</div>\n  ").concat(rel.length ? "<h4>".concat(c === 'masala' ? 'Goes well with' : 'Customers also buy', "</h4><div class=\"rel\">").concat(rel.map(function (r) {
       return "<div class=\"rc\" data-open=\"".concat(r.id, "\"><img src=\"").concat(imgOf(r), "\" alt=\"\" loading=\"lazy\" onerror=\"this.style.visibility='hidden'\"><b>").concat(r.n, "</b><span>").concat(priceTxt(r), "</span>").concat(okToAdd(r) ? "<button type=\"button\" class=\"mini\" data-p=\"".concat(r.id, "\">").concat((st.q[r.id] || 0) > 0 ? 'Added · ' + st.q[r.id] + (isPc(r) ? '' : ' kg') : 'ADD', "</button>") : '', "</div>");
@@ -1739,6 +1938,206 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       } catch (_) {}
     }
   };
+  var navMark = function navMark(n) {
+    document.querySelectorAll('.bnav [data-nav]').forEach(function (b) {
+      if (b.dataset.nav === n) b.setAttribute('aria-current', 'page');else b.removeAttribute('aria-current');
+    });
+  };
+  var hidePg = function hidePg() {
+    if (!PG) return;
+    $(PG).hidden = true;
+    PG = null;
+    document.body.classList.remove('cpopen');
+  };
+  var closePg = function closePg(fromPop) {
+    if (!PG) return;
+    hidePg();
+    navMark('home');
+    if (!fromPop) {
+      try {
+        if (history.state && history.state.pg) history.back();
+      } catch (_) {}
+    }
+  };
+  var openPg = function openPg(id) {
+    if (typeof SHEET !== 'undefined' && SHEET) closePd(true);
+    if (CP || !$('catpg').hidden) closeCat(true);
+    var wasPg = !!PG;
+    hidePg();
+    PG = id;
+    $(id).hidden = false;
+    $(id).scrollTop = 0;
+    document.body.classList.add('cpopen');
+    try {
+      if (wasPg || history.state && (history.state.cp || history.state.pg)) history.replaceState({
+        pg: id
+      }, '');else history.pushState({
+        pg: id
+      }, '');
+    } catch (_) {}
+  };
+  var esc2 = function esc2(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  };
+  var dShort = function dShort(ms) {
+    try {
+      return new Date(ms).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short'
+      });
+    } catch (_) {
+      return '';
+    }
+  };
+  var stOf = function stOf(o) {
+    if (o.status === 'cancelled') return ['Cancelled', 'r', 0];
+    if (o.status === 'delivered') return ['Delivered', '', 4];
+    if (o.status === 'out_for_delivery') return ['Out for delivery', 'y', 3];
+    if (o.ready) return ['Ready', 'y', 2];
+    if (o.paid) return ['Confirmed', 'y', 1];
+    return ['Pay now', 'y', 0];
+  };
+  var drawOrders = function drawOrders() {
+    var b = $('ordbody');
+    var L = [];
+    try {
+      L = JSON.parse(load('tcm_orders') || '[]');
+    } catch (_) {}
+    L = L.filter(function (x) {
+      return x && x.c && x.t;
+    }).slice(0, 15);
+    if (!L.length) {
+      b.innerHTML = '<div class="empty-st"><b>No orders yet</b>Your orders will show here after you order.<br><button type="button" data-nav="home">Start shopping</button></div>';
+      return;
+    }
+    b.innerHTML = L.map(function (x) {
+      return '<div class="oc" id="oc-' + esc2(x.c) + '"><div class="h"><b>Order ' + esc2(x.c) + '</b><span class="pill y">Checking…</span></div><div class="it">' + (x.a ? '₹' + esc2(x.a) + ' · ' : '') + dShort(x.at) + '</div><div class="btns"><a href="pay/?o=' + encodeURIComponent(x.c) + '&t=' + encodeURIComponent(x.t) + '">Track order</a></div></div>';
+    }).join('');
+    L.forEach(function (x) {
+      return rpc('order_payment', {
+        p_code: x.c,
+        p_token: x.t
+      }, function (e, o) {
+        var el = document.getElementById('oc-' + x.c);
+        if (!el || e || !o) return;
+        ORD[x.c] = o;
+        var s = stOf(o);
+        var its = (o.items || []).map(function (i) {
+          return esc2(i.n) + ' ' + esc2(i.kg) + (i.u === 'pc' ? ' pc' : ' kg');
+        }).join(', ');
+        var live = o.paid && o.status !== 'delivered' && o.status !== 'cancelled';
+        el.classList.toggle('live', live);
+        var prog = live ? '<div class="prog">' + [1, 2, 3, 4].map(function (k) {
+          return '<i class="' + (k <= s[2] ? 'on' : '') + '"></i>';
+        }).join('') + '</div>' : '';
+        var rider = o.status === 'out_for_delivery' && o.rider_phone ? '<div class="it"><b style="color:#1E1E1E">' + esc2(o.rider_name || 'Delivery partner') + '</b> is on the way · <a href="tel:' + esc2(String(o.rider_phone).replace(/[^\d+]/g, '')) + '" style="color:#2A7E14;font-weight:600">Call</a></div>' : '';
+        var trk = '<a href="pay/?o=' + encodeURIComponent(x.c) + '&t=' + encodeURIComponent(x.t) + '"' + (s[0] === 'Pay now' ? ' class="p"' : '') + '>' + (s[0] === 'Pay now' ? 'Pay now' : 'Track order') + '</a>';
+        var reo = (o.status === 'delivered' || o.status === 'cancelled') && (o.items || []).length ? '<button type="button" class="p" data-reo="' + esc2(x.c) + '">Reorder</button>' : '';
+        el.innerHTML = '<div class="h"><b>Order ' + esc2(o.code) + '</b><span class="pill ' + s[1] + '">' + s[0] + '</span></div>' + prog + '<div class="it">' + its + (o.amount ? ' · ₹' + esc2(+o.amount) : '') + ' · ' + dShort(x.at) + '</div>' + rider + '<div class="btns">' + reo + trk + '</div>';
+      });
+    });
+  };
+  var reorder = function reorder(code) {
+    var o = ORD[code];
+    if (!o) return;
+    var q = {},
+      op = {},
+      qo = {};
+    var skip = 0;
+    (o.items || []).forEach(function (i) {
+      var it = byId(i.id);
+      if (!it || !okToAdd(it)) {
+        skip++;
+        return;
+      }
+      var k = Math.max(isPc(it) ? 1 : 0.5, Number(i.kg) || 0);
+      q[i.id] = (q[i.id] || 0) + k;
+      if (i.opt && it.opts) {
+        op[i.id] = i.opt;
+        qo[i.id] = qo[i.id] || {};
+        qo[i.id][i.opt] = (qo[i.id][i.opt] || 0) + k;
+      }
+    });
+    if (!Object.keys(q).length) {
+      toast2('These items are out of stock right now');
+      return;
+    }
+    closePg();
+    setCart(q, op, qo);
+    toast2(skip ? 'Added to cart · some items are out of stock' : 'Added to your cart');
+  };
+  var drawAccount = function drawAccount() {
+    var b = $('accbody');
+    var nm = load('tm_nm') || '',
+      ph = (load('tm_ph') || '').replace(/\D/g, '').slice(-10);
+    var addr = [load('tm_ap'), load('tm_fl')].filter(Boolean).join(', ') || load('tm_ad') || '';
+    var lang = load('tcm_lang') || 'en';
+    var big = document.documentElement.classList.contains('big');
+    var ic = function ic(d) {
+      return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A7E14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    };
+    var chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E5550" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    b.innerHTML = '<div class="acc-top"><div class="acc-av">' + esc2((nm.trim()[0] || 'T').toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + esc2(nm || 'Welcome to TCM Fresh') + '</b><span>' + (ph ? '+91 ' + esc2(ph) : 'Your details are saved when you order') + '</span></div></div>' + '<div class="lcard" id="acclc"><div class="h"><b>Loyalty card</b><span id="acclcs">' + (ph ? 'Loading…' : 'Order once to start') + '</span></div><div class="lgrid" id="acclg">' + [1, 2, 3, 4, 5, 6].map(function (i) {
+      return '<span class="' + (i === 6 ? 'gift' : '') + '">' + (i === 2 || i === 4 ? 'Egg' : i === 6 ? FEE.big === '250g' ? '250 g' : '500 g' : i) + '</span>';
+    }).join('') + '</div><p>1 egg FREE on your 2nd and 4th order · curry cut FREE on the 6th (500 g on your first card, 250 g after)</p></div>' + '<div class="alist">' + '<button type="button" class="arow" data-acc="orders">' + ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>') + '<span class="t"><b>My orders</b><span>Track, pay or reorder</span></span>' + chev + '</button>' + '<button type="button" class="arow" data-acc="addr">' + ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') + '<span class="t"><b>Delivery address</b><span>' + esc2(addr || $('dto').textContent) + '</span></span>' + chev + '</button>' + '<div class="arow" style="cursor:default">' + ic('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5"/>') + '<span class="t"><b>Language</b><span class="seg">' + [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['hi', 'हिंदी']].map(function (x) {
+      return '<button type="button" data-acclang="' + x[0] + '" aria-pressed="' + (lang === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</span></span></div>' + '<div class="arow" style="cursor:default">' + ic('<path d="M4 7V5h10v2M9 5v14M7 19h4M14 12h7M17.5 12v7M16 19h3"/>') + '<span class="t"><b>Text size</b><span class="seg"><button type="button" data-accbig="0" aria-pressed="' + !big + '">Normal</button><button type="button" data-accbig="1" aria-pressed="' + big + '">Large</button></span></span></div>' + '<a class="arow" href="pay/">' + ic('<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>') + '<span class="t"><b>Track an order</b><span>With your Order ID</span></span>' + chev + '</a>' + '<a class="arow" href="https://wa.me/' + SHOP + '" target="_blank" rel="noopener">' + ic('<path d="M12 21a9 9 0 1 0-9-9c0 1.6.4 3 1.1 4.3L3 21l4.7-1.1A9 9 0 0 0 12 21z"/>') + '<span class="t"><b>Help on WhatsApp</b><span>98458 60268</span></span>' + chev + '</a>' + '<a class="arow" href="tel:+919945894378">' + ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>') + '<span class="t"><b>Call the shop</b><span>99458 94378 · 7 AM – 10 PM</span></span>' + chev + '</a>' + '<button type="button" class="arow" data-acc="sugg">' + ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/>') + '<span class="t"><b>Suggest an item</b><span>Tell us what to add</span></span>' + chev + '</button>' + '<div class="arow" style="cursor:default">' + ic('<path d="M12 8v.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9"/>') + '<span class="t"><b>TCM Fresh</b><span style="white-space:normal">Tamanna Chicken &amp; Mutton Center, Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103</span></span></div>' + '</div>' + (nm || ph ? '<button type="button" class="acc-out" data-acc="forget">Forget my details on this phone</button>' : '');
+    if (ph.length === 10) rpc('loyalty_status', {
+      p_phone: ph
+    }, function (e, d) {
+      if (e || !d) return;
+      if (d.big) FEE.big = d.big;
+      var n = d.stamps || 0;
+      var g = $('acclg');
+      if (!g) return;
+      g.innerHTML = [1, 2, 3, 4, 5, 6].map(function (i) {
+        return '<span class="' + (i === 6 ? 'gift' : '') + (i <= n ? ' on' : '') + '">' + (i <= n ? '✓' : i === 2 || i === 4 ? 'Egg' : i === 6 ? FEE.big === '250g' ? '250 g' : '500 g' : i) + '</span>';
+      }).join('');
+      $('acclcs').textContent = d.rewards > 0 ? 'FREE ' + freeLbl(d.reward) + ' on your next order' : n + ' of 6 orders';
+    });
+  };
+  var goNav = function goNav(n) {
+    if (n === 'home') {
+      if (typeof SHEET !== 'undefined' && SHEET) closePd(true);
+      closeCat(true);
+      hidePg();
+      navMark('home');
+      try {
+        if (history.state && (history.state.cp || history.state.pg)) history.back();
+      } catch (_) {}
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (n === 'cats') {
+      hidePg();
+      try {
+        if (history.state && history.state.pg) history.replaceState(null, '');
+      } catch (_) {}
+      navMark('cats');
+      openCat('items');
+      return;
+    }
+    if (n === 'orders') {
+      openPg('ordpg');
+      navMark('orders');
+      drawOrders();
+      return;
+    }
+    if (n === 'account') {
+      openPg('accpg');
+      navMark('account');
+      drawAccount();
+      return;
+    }
+  };
   var toast2 = function toast2(m) {
     var t = document.getElementById('tt2');
     if (!t) {
@@ -1845,8 +2244,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }).join('');
     var rs0 = rupees();
     var off = bulkOff();
-    var rs = rs0 != null ? Math.round(rs0 - off) : null;
-    $('cosum').innerHTML = "<b style=\"font-size:15px\">".concat(tx('Your order'), "</b>").concat(lines).concat(off ? "<div class=\"r\"><span>".concat(tx('Special booking discount'), "</span><span>\u2212\u20B9").concat(Math.round(off), "</span></div>") : '', "<div class=\"r\"><span>").concat(tx('Delivery'), "</span><span style=\"color:var(--brand-deep)\">").concat(tx('FREE'), "</span></div><div class=\"r tot\"><span>").concat(tx('Total'), " \xB7 ").concat(t, " kg</span><span>").concat(rs != null ? '₹' + rs : '', "</span></div><button type=\"button\" class=\"edit\" id=\"coedit\">").concat(tx('Edit items'), "</button>");
+    var fee = feeNow();
+    var rs = rs0 != null ? Math.round(rs0 - off + fee) : null;
+    $('cosum').innerHTML = "<b style=\"font-size:15px\">".concat(tx('Your order'), "</b>").concat(lines).concat(off ? "<div class=\"r\"><span>".concat(tx('Special booking discount'), "</span><span>\u2212\u20B9").concat(Math.round(off), "</span></div>") : '').concat(fee ? "<div class=\"r\"><span>".concat(tx('Delivery'), "</span><span>\u20B9").concat(fee, "</span></div><div class=\"r\" style=\"color:#7A4E00;font-size:12.5px\"><span>").concat(tx('Add ₹' + freeMore() + ' more of chicken or mutton for FREE delivery'), "</span></div>") : "<div class=\"r\"><span>".concat(tx('Delivery'), "</span><span style=\"color:var(--brand-deep)\">").concat(tx('FREE'), "</span></div>"), "<div class=\"r tot\"><span>").concat(tx('Total')).concat(t ? ' · ' + t + ' kg' : '', "</span><span>").concat(rs != null ? '₹' + rs : '', "</span></div><button type=\"button\" class=\"edit\" id=\"coedit\">").concat(tx('Edit items'), "</button>");
     $('coloc').textContent = $('dto').textContent;
     drawCoMap();
     $('cosub').textContent = cartLines().length + ' ' + (cartLines().length === 1 ? 'item' : 'items') + (rs != null ? ' · ₹' + rs : '');
@@ -1932,7 +2332,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       $('dpay').hidden = true;
       $('dpaytxt').textContent = 'We will confirm your order and send the exact total and payment link on WhatsApp.';
     }
-    $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? free === 'egg' ? 'Your FREE egg is added to this order!' : 'Your FREE 500g Chicken Curry Cut is added to this order!' : '';
+    $('dfree').textContent = !d ? 'Please tap the green button below and press Send in WhatsApp to complete your order.' : free ? 'Your FREE ' + freeLbl(free) + ' is added to this order!' : '';
     $('dwa').href = 'https://wa.me/' + SHOP + '?text=' + encodeURIComponent(message(code, free));
     {
       var dl = $('dloyal');
@@ -1962,14 +2362,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     for (var i = 1; i <= 6; i++) {
       var done = i <= n,
         ms = i % 2 === 0;
-      h += '<span class="st' + (done ? ' done' : '') + (ms ? ' ms' : '') + (i === 6 ? ' big' : '') + '">' + (done ? '✓' : i === 6 ? '🍗' : ms ? '🥚' : i) + '</span>';
+      h += '<span class="st' + (done ? ' done' : '') + (ms ? ' ms' : '') + (i === 6 ? ' big' : '') + '">' + (done ? '✓' : i === 6 ? FEE.big === '250g' ? '250 g' : '500 g' : ms ? 'Egg' : i) + '</span>';
     }
     var r = nextReward(n);
-    h += '</div><div class="stt"><b>' + (r.left === 1 ? '1 more order to unlock ' : r.left + ' more orders to unlock ') + (r.big ? '500g curry cut FREE' : '1 egg FREE') + '</b><small>Free item is added to your next order automatically · Every 2nd order: 1 egg FREE · Every 6th order: 500g curry cut FREE</small></div>';
+    h += '</div><div class="stt"><b>' + (r.left === 1 ? '1 more order to unlock ' : r.left + ' more orders to unlock ') + (r.big ? (FEE.big === '250g' ? '250 g' : '500 g') + ' curry cut FREE' : '1 egg FREE') + '</b><small>Free item is added to your next order automatically · 2nd and 4th order: 1 egg FREE · 6th order: 500 g curry cut FREE on your first card, 250 g after</small></div>';
     return h;
   };
   var winCard = function winCard(d) {
-    return '<div class="stt"><b>🎉 ' + (d.reward === 'egg' ? 'You unlocked 1 egg FREE!' : 'You unlocked 500g Chicken Curry Cut FREE!') + '</b><small>It will be added to your next order automatically.</small></div>';
+    return '<div class="stt"><b>' + 'You unlocked ' + freeLbl(d.reward) + ' FREE!' + '</b><small>It will be added to your next order automatically.</small></div>';
   };
   var homeLoyal = function homeLoyal() {
     var ph = (load('tm_ph') || '').replace(/\D/g, '').slice(-10);
@@ -1979,6 +2379,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       p_phone: ph
     }, function (e, d) {
       if (e || !d) return;
+      if (d.big) FEE.big = d.big;
       if (d.rewards > 0) {
         b.className = 'loyal on hloy win';
         b.innerHTML = winCard(d);
@@ -2006,9 +2407,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         box.className = 'loyal';
         return;
       }
+      if (d.big) FEE.big = d.big;
       if (d.rewards > 0) {
         box.className = 'loyal on win';
-        box.innerHTML = '<div class="stt"><b>🎉 ' + (d.reward === 'egg' ? 'You have a FREE egg! It will be added to this order.' : 'You have a FREE 500g Chicken Curry Cut! It will be added to this order.') + '</b></div>';
+        box.innerHTML = '<div class="stt"><b>You have a FREE ' + freeLbl(d.reward) + '! It will be added to this order.</b></div>';
         return;
       }
       box.className = 'loyal on';
@@ -2319,7 +2721,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var BSL = ['curry', 'mt_curry', 'egg_12', 'm_chicken'];
   var rowHTML = function rowHTML(it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Coming soon</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Out of stock</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   };
@@ -2328,6 +2730,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   setTimeout(function () {
     return document.documentElement.classList.remove('ldg');
   }, 6000);
+  rpc('fee_rules', {}, function (e, d) {
+    if (!e && d) {
+      FEE.small = +d.small_fee || 0;
+      FEE.above = +d.free_above || 0;
+      try {
+        update();
+      } catch (_) {}
+    }
+  });
   rpc('catalog', {}, function (e, d) {
     document.documentElement.classList.remove('ldg');
     if (e || !d || !d.length) return;
@@ -2359,7 +2770,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     drawAgain();
     update();
   });
-  var JOKES = ['Other apps charge delivery fee, handling fee, platform fee, small-cart fee, rain fee… We only charge for chicken. ', 'Handling fee? Our butcher handles the chicken, not your wallet. ', 'No "small cart fee" here – even 1 kg gets VIP treatment. ', 'Platform fee ₹0 – our only platform is the chopping board. '];
+  var JOKES = ['No handling fee, no platform fee – only a small delivery fee on orders under ₹199. ', 'Handling fee? Our butcher handles the chicken, not your wallet. ', 'Cut fresh after you order – never frozen. ', 'Platform fee ₹0 – our only platform is the chopping board. '];
   st.jk = Math.floor(Math.random() * 4);
   var T = {
     kn: {
@@ -2438,35 +2849,44 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (T.kn[k] || T.hi[k]) I18N.add(EN[k], T.kn[k], T.hi[k]);
   });
   var SYN = {
-    curry: 'curry gravy pieces murga murgi koli kozhi nonveg',
-    biryani: 'biryani dum pulao rice',
-    boneless: 'boneless breast keema mince cutlet',
-    kabab: 'kabab kebab tikka bbq grill tandoori cubes starter',
-    legs: 'leg legs drumstick tangdi lollipop tandoori fry',
-    whole: 'whole full bird roast',
-    mutton: 'mutton goat lamb',
-    c_keema: 'keema mince qeema chicken',
-    wings: 'wings fry starter',
-    mt_curry: 'mutton goat curry gravy bakra',
-    mt_biryani: 'mutton goat biryani',
-    mt_boneless: 'mutton goat boneless',
-    mt_keema: 'mutton goat keema mince qeema',
-    mt_chops: 'mutton goat chops ribs fry',
-    egg_1: 'egg eggs anda motte single one',
-    egg_6: 'egg eggs anda motte',
-    egg_12: 'egg eggs anda motte dozen',
-    egg_30: 'egg eggs anda motte tray',
-    m_chicken: 'masala curry spice',
-    m_biryani: 'masala biryani spice',
-    m_kabab: 'masala kabab kebab tikka',
-    m_tandoori: 'masala tandoori grill bbq',
-    m_65: 'masala 65 fry starter',
-    m_chilli: 'masala chilli spicy',
-    m_pepper: 'masala pepper fry',
-    m_butter: 'masala butter gravy',
-    m_fry: 'masala fry sukka dry',
-    m_ghee: 'masala ghee roast mangalore',
-    m_garam: 'masala garam spice'
+    curry: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn curry kari gravy pieces piece boti salan saalan nonveg skin skinless',
+    biryani: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn biryani biriyani briyani biryni dum pulao rice',
+    boneless: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn boneless bonless boneles bina haddi without bone cubes chilli 65 manchurian',
+    kabab: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn kabab kebab kabob tikka bbq grill tandoori cubes starter',
+    legs: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn leg legs drumstick drumsticks tangdi tangri taang leg piece tandoori fry',
+    whole: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn whole full bird roast poora pura saboot',
+    c_keema: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn keema kheema kima qeema mince minced cutlet samosa',
+    wings: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn wings wing pankh starter fry',
+    c_breast: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn breast brest boneless fillet salad grill sandwich protein gym',
+    c_legbl: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn leg boneless thigh juicy kebab tikka',
+    c_wholeleg: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn whole leg thigh roast curry',
+    lollipop: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn lollipop lolipop lollypop starter fry',
+    c_liver: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn liver kaleji kalegi gizzard pota pote',
+    c_soup: 'chicken chiken chikan chikken murga murgi murg kozhi koli koi chikn soup bones haddi stock yakhni shorba',
+    mt_curry: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu curry kari gravy salan boti',
+    mt_biryani: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu biryani biriyani briyani dum',
+    mt_boneless: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu boneless bonless sukka pepper fry',
+    mt_keema: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu keema kheema kima qeema mince kofta kebab',
+    mt_chops: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu chops chop ribs rib pasli fry',
+    mt_paya: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu paya paye paaya trotters leg soup kaal',
+    mt_liver: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu liver kaleji kalegi kaleja',
+    mt_kidney: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu kidney gurda gurde',
+    mt_brain: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu brain bheja bhejja maghaz magaz',
+    mt_soup: 'mutton muton matan mattan goat bakra bakri gosht gosh meat lamb kuri kurimamsa mamsa aadu soup bones haddi stock yakhni nalli',
+    egg_1: 'egg eggs ege anda ande andey motte mottai single one 1 piece',
+    egg_12: 'egg eggs ege anda ande andey motte mottai dozen 12 darjan',
+    egg_30: 'egg eggs ege anda ande andey motte mottai tray 30 full peti',
+    m_chicken: 'masala masaala spice powder curry chicken',
+    m_biryani: 'masala masaala spice powder biryani',
+    m_kabab: 'masala masaala spice powder kebab tikka kabab',
+    m_tandoori: 'masala masaala spice powder grill bbq tandoori',
+    m_65: 'masala masaala spice powder fry starter 65 sixty five',
+    m_chilli: 'masala masaala spice powder spicy chilli chili',
+    m_pepper: 'masala masaala spice powder fry pepper',
+    m_butter: 'masala masaala spice powder gravy butter',
+    m_fry: 'masala masaala spice powder sukka dry fry',
+    m_ghee: 'masala masaala spice powder mangalore ghee roast',
+    m_garam: 'masala masaala spice powder garam garam'
   };
   var PH = ['curry cut', 'mutton', 'eggs', 'biryani', 'kabab', 'boneless', 'keema', 'masala'];
   var phi = 0;
@@ -2571,6 +2991,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   } catch (_) {}
   var REF = (location.search.match(/[?&]ref=(\d{10})/) || [])[1] || load('tcm_ref') || '';
   if (REF) store('tcm_ref', REF);
+  var FEE = {
+    small: 29,
+    above: 199,
+    big: '500g'
+  };
   document.addEventListener('click', function (e) {
     if (e.target.closest('#sugbtn')) {
       $('sugsheet').hidden = false;
@@ -2629,7 +3054,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       st.o[id] = o;
       qoOf(id);
       var tt = total();
-      addQ(id, tt < 1 ? Math.max(0.5, Math.ceil((1 - tt) * 2) / 2) : 1);
+      addQ(id, 0.5);
       $('opick').hidden = true;
       syncOptsSafe();
       update();
@@ -2679,11 +3104,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return;
       }
       var pc = isPc(it0);
-      var st1 = pc ? 1 : 0.5;
-      if (!pc && !selQ(it0.id) && t.classList.contains('addb')) {
-        var tt = total();
-        if (tt < 1) st1 = Math.max(0.5, Math.ceil((1 - tt) * 2) / 2);
+      if (pc && it0.id !== 'egg_30' && total() < 0.5) {
+        toast2(tx('Eggs and masala are add-ons – add any chicken or mutton first'));
+        return;
       }
+      var st1 = pc ? 1 : 0.5;
       addQ(t.dataset.p, st1);
     } else if (t.dataset.m) {
       var _st = isPc(ITEMS.find(function (x) {
@@ -2769,7 +3194,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var priceTxt = function priceTxt(it) {
     var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
-    return it.off ? 'Coming soon' : r ? '₹' + +r + (isPc(it) ? '' : ' / kg') : isPc(it) ? 'Not available today' : 'Today\'s rate: updating';
+    return it.off ? 'Out of stock' : r ? '₹' + +r + (isPc(it) ? '' : ' / kg') : isPc(it) ? 'Not available today' : 'Today\'s rate: updating';
   };
   var okToAdd = function okToAdd(it) {
     return !it.off && !(isPc(it) && !st.rates[it.id]);
@@ -2875,6 +3300,82 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (CP && !(history.state && history.state.cp) && !SHEET) closeCat(true);
   });
   showTab('sec-items', true);
+  /* ===== v3 app shell: bottom menu, Orders, Account ===== */
+  var PG = null;
+  window.addEventListener('popstate', function () {
+    if (PG && !(history.state && history.state.pg)) closePg(true);
+    if (!PG && !CP) navMark('home');
+  });
+  var ORD = {};
+  document.addEventListener('click', function (e) {
+    var nv = e.target.closest('[data-nav]');
+    if (nv) {
+      e.preventDefault();
+      goNav(nv.dataset.nav);
+      return;
+    }
+    var ro = e.target.closest('[data-reo]');
+    if (ro) {
+      reorder(ro.dataset.reo);
+      return;
+    }
+    var al = e.target.closest('[data-acclang]');
+    if (al) {
+      setLang(al.dataset.acclang);
+      drawAccount();
+      return;
+    }
+    var ab = e.target.closest('[data-accbig]');
+    if (ab) {
+      var want = ab.dataset.accbig === '1';
+      if (want !== document.documentElement.classList.contains('big')) $('bigt').click();
+      drawAccount();
+      return;
+    }
+    var ac = e.target.closest('[data-acc]');
+    if (ac) {
+      var k = ac.dataset.acc;
+      if (k === 'orders') {
+        goNav('orders');
+        return;
+      }
+      if (k === 'addr') {
+        closePg();
+        _openSheet();
+        return;
+      }
+      if (k === 'sugg') {
+        closePg();
+        var sb = $('sugbtn');
+        if (sb) sb.click();
+        return;
+      }
+      if (k === 'forget') {
+        if (ac.dataset.sure !== '1') {
+          ac.dataset.sure = '1';
+          ac.textContent = 'Tap again to forget your name, phone and address';
+          return;
+        }
+        ['tm_nm', 'tm_ph', 'tm_ap', 'tm_fl', 'tm_ad', 'tm_loc'].forEach(function (x) {
+          try {
+            localStorage.removeItem(x);
+          } catch (_) {}
+        });
+        ['nm', 'ph', 'ap', 'fl', 'ad'].forEach(function (x) {
+          if ($(x)) $(x).value = '';
+        });
+        toast2('Your details are removed from this phone');
+        drawAccount();
+        try {
+          update();
+        } catch (_) {}
+        return;
+      }
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#cpback')) navMark('home');
+  }, true);
   var busy = false;
   window.addEventListener('popstate', function () {
     if (document.body.classList.contains('co') && !(history.state && history.state.co)) closeCo(true);
@@ -2912,9 +3413,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
   $('send').addEventListener('click', function () {
     var t = total();
-    if (t < 1) {
+    if (!orderOk()) {
       var m = $('meter');
-      toast2(t ? 1 - t + ' kg more needed – minimum order is 1 kg' : tx('Add items to continue – minimum order is 1 kg'));
+      toast2(tx(needMsg()));
       var bar = document.querySelector('.bar .wrap');
       bar.classList.remove('shake');
       void bar.offsetWidth;
@@ -3000,7 +3501,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           return;
         }
         if (/Minimum/i.test(err)) {
-          $('err').textContent = 'Minimum order is 1 kg.';
+          $('err').textContent = 'Add at least 500 g of chicken or mutton.';
+          return;
+        }
+        if (/add-on|need chicken/i.test(err)) {
+          $('err').textContent = 'Eggs and masala are add-ons – add any chicken or mutton.';
+          return;
+        }
+        if (/Out of stock/i.test(err)) {
+          $('err').textContent = String(err).replace(/^.*Out of stock:/i, 'Sorry, this just went out of stock:') + '. Please remove it and try again.';
           return;
         }
         if (/Slot full/i.test(err)) {
@@ -3213,6 +3722,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
 })();
 </script>
+<nav class="bnav" aria-label="Main"><button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-nav="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Categories</span></button><button type="button" data-nav="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Orders</span></button><button type="button" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Account</span></button></nav>
+<div class="pgx" id="ordpg" hidden role="region" aria-label="My orders"><div class="pgh">My orders</div><div class="pgb" id="ordbody"></div></div>
+<div class="pgx" id="accpg" hidden role="region" aria-label="Account"><div class="pgh">Account</div><div class="pgb" id="accbody"></div></div>
 <div class="pdback" id="pdback" hidden></div>
 <div class="pd" id="pd" hidden role="dialog" aria-modal="true" aria-label="Product details"></div>
 <div class="catpg" id="catpg" hidden><div class="cphead"><button type="button" id="cpback" aria-label="Back">‹</button><div><b id="cptitle"></b><span id="cpsub"></span></div></div><div class="cpbody"><div id="cpslot"></div><h4>Explore more</h4><div class="cpmore" id="cpmore"></div></div></div>

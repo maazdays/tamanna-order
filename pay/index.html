@@ -254,16 +254,16 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   $('upiTxt').innerHTML='UPI ID: <b>'+o.upi_id+'</b>';
   try{var qr=qrcode(0,'M');qr.addData('upi://pay?'+params);qr.make();$('qr').innerHTML=qr.createSvgTag(5,0)}catch(e){$('qr').hidden=true}
   $('waBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent('I have paid ₹'+amt+' for order '+o.code+'. Screenshot attached.');
-  var JK=['Other apps charge delivery fee, handling fee, platform fee, small-cart fee… we only charge for chicken.','Handling fee? Our butcher handles the chicken, not your wallet.','No small-cart fee here – even 1 kg gets VIP treatment.','Platform fee ₹0 – our only platform is the chopping board.'];
+  var JK=['No handling fee, no platform fee – only a small delivery fee on orders under ₹199.','Handling fee? Our butcher handles the chicken, not your wallet.','Cut fresh after you order – never frozen.','Platform fee ₹0 – our only platform is the chopping board.'];
   var its=(o.items||[]).map(function(i){return '<div class="r"><span>'+String(i.n).replace(/[<>&]/g,'')+' × '+i.kg+(i.u==='pc'?' pack':' kg')+(i.opt?' ('+String(i.opt).replace(/[<>&]/g,'')+')':'')+'</span></div>'}).join('');
   $('pbill').innerHTML='<h4>Bill details</h4>'+its+(o.free_item?'<div class="r"><span>Loyalty reward</span><b class="free">FREE</b></div>':'')+
-    '<div class="r"><span>Item total</span><b>₹'+Number(o.amount)+'</b></div>'+
-    '<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>'+
+    '<div class="r"><span>Item total</span><b>₹'+Math.round((Number(o.amount)-(+o.delivery_fee||0))*100)/100+'</b></div>'+
+    ((+o.delivery_fee)?'<div class="r"><span>Delivery charge</span><b>₹'+(+o.delivery_fee)+'</b></div>':'<div class="r"><span>Delivery charge</span><span><s>₹30</s> <b class="free">FREE</b></span></div>')+
     '<div class="r"><span>Handling charge</span><span><s>₹19</s> <b class="free">FREE</b></span></div>'+
     '<div class="r"><span>Platform fee</span><span><s>₹9</s> <b class="free">FREE</b></span></div>'+
     '<div class="r tot"><span>Grand total</span><span>₹'+Number(o.amount)+'</span></div>'+
     '<div class="joke">'+JK[Math.floor(Math.random()*JK.length)]+'</div>'+
-    '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: every 2nd order 1 egg FREE, every 6th order 500g curry cut FREE.')+'</div>';
+    '<div class="loycard">'+(o.free_item?'Loyalty reward added to this order – enjoy!':'Every order counts: 1 egg FREE on your 2nd and 4th order, curry cut FREE on the 6th (500 g first card, 250 g after).')+'</div>';
   $('cxlwrap').innerHTML=cancelBtn(o);bindCancel(o);
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+10*60000;
