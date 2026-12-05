@@ -974,6 +974,6 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796369146;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=1796451855;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>
