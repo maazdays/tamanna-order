@@ -1,152 +1,640 @@
 // TCM Fresh WhatsApp bot – Supabase Edge Function "wa-bot"
-// 1) Customer messages the shop number  -> one reply with the order link (max once every 12 hours per customer)
-// 2) Order is paid                       -> "Payment received, order confirmed" (template: tcm_order_confirmed)
-// 3) Order is out for delivery           -> "Out for delivery + live tracking" (template: tcm_out_for_delivery)
-//    (setting wa_final = 'delivered' sends "Delivered" (template: tcm_order_delivered) instead of step 3)
-// Only 3 messages per customer per order – nothing else.
+// Runs on 98458 60268 together with the WhatsApp Business app (Meta "coexistence", connected through YCloud free plan).
+// Kept cheap on purpose (Meta charges per bot message):
+//   • "hi" -> ONE reply with the order link + buttons: Order by chat | Talk to shop | Language
+//   • Order by chat: short steps with tap menus, typed numbers also work (good for elderly and TalkBack users)
+//   • Only ONE order update: "payment received, order confirmed" (template tcm_order_confirmed)
+//   • Talk to shop / voice note / photo / staff replying from the app -> bot stays quiet for 2 hours
 //
-// Secrets to add in Supabase -> Edge Functions -> Secrets (the owner adds these, never paste them in chat):
-//   WA_TOKEN      permanent access token from Meta (System User token with whatsapp_business_messaging)
-//   WA_PHONE_ID   the Phone number ID shown in Meta -> WhatsApp -> API Setup
-//   WA_VERIFY     any word you choose; type the same word in Meta's webhook "Verify token" box
+// Secrets (Supabase -> Edge Functions -> Secrets, typed by the owner, never pasted in chat):
+//   YCLOUD_API_KEY      YCloud -> Developers -> API key
+//   YCLOUD_WEBHOOK_SECRET  YCloud -> Developers -> Webhooks -> the endpoint's signing secret (whsec_...)
+//   WA_FROM             +919845860268
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
-import { createClient } from "jsr:@supabase/supabase-js@2";
-
-const ORDER_LINK = "https://tcmfresh.com/";
-const TRACK = (code: string, token: string) =>
-  `https://tcmfresh.com/pay/?o=${encodeURIComponent(code)}&t=${token}`;
-const SHOP_CALL = "99458 94378";
-
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-  auth: { persistSession: false },
-});
-const TOKEN = Deno.env.get("WA_TOKEN") ?? "";
-const PHONE_ID = Deno.env.get("WA_PHONE_ID") ?? "";
-const VERIFY = Deno.env.get("WA_VERIFY") ?? "";
-
-const to91 = (p: string) => {
-  const d = (p || "").replace(/\D/g, "").slice(-10);
-  return d.length === 10 ? "91" + d : "";
+export type Lang = "en" | "kn" | "hi";
+export type Item = { id: string; en: string; kn: string; hi: string; u: string; opts: boolean };
+export type Line = { id: string; opt: string | null; q: number };
+export type Session = {
+  phone: string; lang: Lang | null; step: string | null; cart: Line[];
+  data: Record<string, any>; human_until: string | null; updated_at?: string;
 };
-const first = (n: string) => (n || "").trim().split(/\s+/)[0] || "there";
+export type Inbound =
+  | { kind: "reply"; id: string; title?: string }
+  | { kind: "text"; text: string }
+  | { kind: "loc"; lat: number; lng: number; address: string }
+  | { kind: "media"; type: string };
+export type LastOrder = { name: string; apartment: string; flat: string; address: string; lat: number; lng: number; near: string; items: any[] } | null;
+export type Deps = {
+  now(): Date;
+  getSession(phone: string): Promise<Session | null>;
+  saveSession(s: Session): Promise<void>;
+  lastOrder(phone: string): Promise<LastOrder>;
+  openOrder(phone: string): Promise<{ code: string; pay_token: string } | null>;
+  prices(): Promise<Record<string, { r: number | null; r2: number | null; u?: string }>>;
+  info(): Promise<{ mode: string }>;
+  slotCounts(date: string): Promise<Record<string, number>>;
+  inZone(lat: number, lng: number): Promise<boolean>;
+  placeOrder(p: Record<string, unknown>): Promise<any>;
+  send(to: string, msg: Record<string, unknown>): Promise<void>;
+};
 
-async function wa(body: Record<string, unknown>) {
-  const r = await fetch(`https://graph.facebook.com/v21.0/${PHONE_ID}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", ...body }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 400));
-  return j;
+export const SITE = "https://tcmfresh.com/";
+export const SHOP_CALL = "99458 94378";
+const TRACK = (code: string, token: string) => `${SITE}pay/?o=${encodeURIComponent(code)}&t=${token}`;
+const SLOTS: [number, number][] = [[7, 9], [9, 11], [11, 13], [13, 15], [15, 17], [17, 19], [19, 21], [21, 22]];
+const CUTOFF = 30, SLOT_MAX = 25, HUMAN_HOURS = 2, SESSION_HOURS = 6;
+const AREAS: [string, number, number][] = [
+  ["Bhoganahalli", 12.9262, 77.7008], ["Panathur", 12.935, 77.706], ["Kadubeesanahalli", 12.938, 77.6975],
+  ["Cessna Business Park", 12.9345, 77.693], ["Embassy TechVillage", 12.9305, 77.6895],
+  ["Devarabeesanahalli", 12.925, 77.688], ["Adarsh Palm Retreat", 12.919, 77.696], ["Doddakannelli Road", 12.9165, 77.695]];
+const ITEMS: Item[] = [{"id": "curry", "en": "Chicken Curry Cut", "kn": "ಚಿಕನ್ ಕರಿ ಕಟ್", "hi": "चिकन करी कट", "u": "kg", "opts": true}, {"id": "biryani", "en": "Chicken Biryani Cut", "kn": "ಚಿಕನ್ ಬಿರಿಯಾನಿ ಕಟ್", "hi": "चिकन बिरयानी कट", "u": "kg", "opts": true}, {"id": "boneless", "en": "Chicken Boneless", "kn": "ಬೋನ್‌ಲೆಸ್ ಚಿಕನ್", "hi": "बोनलेस चिकन", "u": "kg", "opts": false}, {"id": "kabab", "en": "Chicken Kabab Cut", "kn": "ಚಿಕನ್ ಕಬಾಬ್ ಕಟ್", "hi": "चिकन कबाब कट", "u": "kg", "opts": false}, {"id": "legs", "en": "Chicken Drumsticks / Legs", "kn": "ಚಿಕನ್ ಲೆಗ್ ಪೀಸ್", "hi": "चिकन लेग पीस", "u": "kg", "opts": true}, {"id": "c_keema", "en": "Chicken Keema", "kn": "ಚಿಕನ್ ಕೀಮಾ", "hi": "चिकन कीमा", "u": "kg", "opts": false}, {"id": "wings", "en": "Chicken Wings", "kn": "ಚಿಕನ್ ವಿಂಗ್ಸ್", "hi": "चिकन विंग्स", "u": "kg", "opts": true}, {"id": "whole", "en": "Whole Chicken (skinless)", "kn": "ಇಡೀ ಕೋಳಿ (ಚರ್ಮ ರಹಿತ)", "hi": "पूरा चिकन (बिना स्किन)", "u": "kg", "opts": false}, {"id": "mt_curry", "en": "Mutton Curry Cut", "kn": "ಮಟನ್ ಕರಿ ಕಟ್", "hi": "मटन करी कट", "u": "kg", "opts": false}, {"id": "mt_biryani", "en": "Mutton Biryani Cut", "kn": "ಮಟನ್ ಬಿರಿಯಾನಿ ಕಟ್", "hi": "मटन बिरयानी कट", "u": "kg", "opts": false}, {"id": "mt_boneless", "en": "Mutton Boneless", "kn": "ಬೋನ್‌ಲೆಸ್ ಮಟನ್", "hi": "बोनलेस मटन", "u": "kg", "opts": false}, {"id": "mt_keema", "en": "Mutton Keema", "kn": "ಮಟನ್ ಕೀಮಾ", "hi": "मटन कीमा", "u": "kg", "opts": false}, {"id": "mt_chops", "en": "Mutton Chops", "kn": "ಮಟನ್ ಚಾಪ್ಸ್", "hi": "मटन चॉप्स", "u": "kg", "opts": false}, {"id": "egg_1", "en": "White Egg (1 pc)", "kn": "ಬಿಳಿ ಮೊಟ್ಟೆ (1)", "hi": "सफ़ेद अंडा (1)", "u": "pc", "opts": false}, {"id": "egg_6", "en": "White Eggs (6 pcs)", "kn": "ಬಿಳಿ ಮೊಟ್ಟೆ (6)", "hi": "सफ़ेद अंडे (6)", "u": "pc", "opts": false}, {"id": "egg_12", "en": "White Eggs (12 pcs)", "kn": "ಬಿಳಿ ಮೊಟ್ಟೆ (12)", "hi": "सफ़ेद अंडे (12)", "u": "pc", "opts": false}, {"id": "egg_30", "en": "White Eggs (tray of 30)", "kn": "ಬಿಳಿ ಮೊಟ್ಟೆ (30 ಟ್ರೇ)", "hi": "सफ़ेद अंडे (30 की ट्रे)", "u": "pc", "opts": false}, {"id": "m_chicken", "en": "Chicken Masala", "kn": "ಚಿಕನ್ ಮಸಾಲಾ", "hi": "चिकन मसाला", "u": "pc", "opts": false}, {"id": "m_biryani", "en": "Biryani Masala", "kn": "ಬಿರಿಯಾನಿ ಮಸಾಲಾ", "hi": "बिरयानी मसाला", "u": "pc", "opts": false}, {"id": "m_kabab", "en": "Kabab Masala", "kn": "ಕಬಾಬ್ ಮಸಾಲಾ", "hi": "कबाब मसाला", "u": "pc", "opts": false}, {"id": "m_tandoori", "en": "Tandoori Masala", "kn": "ತಂದೂರಿ ಮಸಾಲಾ", "hi": "तंदूरी मसाला", "u": "pc", "opts": false}, {"id": "m_65", "en": "Chicken 65 Masala", "kn": "ಚಿಕನ್ 65 ಮಸಾಲಾ", "hi": "चिकन 65 मसाला", "u": "pc", "opts": false}, {"id": "m_chilli", "en": "Chilli Chicken Masala", "kn": "ಚಿಲ್ಲಿ ಚಿಕನ್ ಮಸಾಲಾ", "hi": "चिली चिकन मसाला", "u": "pc", "opts": false}, {"id": "m_pepper", "en": "Pepper Chicken Masala", "kn": "ಪೆಪ್ಪರ್ ಚಿಕನ್ ಮಸಾಲಾ", "hi": "पेपर चिकन मसाला", "u": "pc", "opts": false}, {"id": "m_butter", "en": "Butter Chicken Masala", "kn": "ಬಟರ್ ಚಿಕನ್ ಮಸಾಲಾ", "hi": "बटर चिकन मसाला", "u": "pc", "opts": false}, {"id": "m_fry", "en": "Chicken Fry Masala", "kn": "ಚಿಕನ್ ಫ್ರೈ ಮಸಾಲಾ", "hi": "चिकन फ्राई मसाला", "u": "pc", "opts": false}, {"id": "m_ghee", "en": "Ghee Roast Masala", "kn": "ಘೀ ರೋಸ್ಟ್ ಮಸಾಲಾ", "hi": "घी रोस्ट मसाला", "u": "pc", "opts": false}, {"id": "m_garam", "en": "Garam Masala", "kn": "ಗರಂ ಮಸಾಲಾ", "hi": "गरम मसाला", "u": "pc", "opts": false}];
+
+// ---------- words (English, Kannada, Hindi) ----------
+const T: Record<string, Record<Lang, string>> = {
+  hi: { en: "Hi {n}! TCM Fresh – fresh chicken, mutton and eggs, cut after you order.", kn: "ನಮಸ್ಕಾರ {n}! TCM Fresh – ತಾಜಾ ಚಿಕನ್, ಮಟನ್, ಮೊಟ್ಟೆ. ನೀವು ಆರ್ಡರ್ ಮಾಡಿದ ಮೇಲೆ ಕಟ್ ಮಾಡುತ್ತೇವೆ.", hi: "नमस्ते {n}! TCM Fresh – ताज़ा चिकन, मटन और अंडे, ऑर्डर के बाद काटे जाते हैं।" },
+  web: { en: "Tap the button to order on our website – takes 1 minute, free delivery.", kn: "ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ – 1 ನಿಮಿಷ, ಉಚಿತ ಡೆಲಿವರಿ.", hi: "बटन दबाकर वेबसाइट पर ऑर्डर करें – 1 मिनट, फ्री डिलीवरी।" },
+  or_reply: { en: "Or reply with a number:", kn: "ಅಥವಾ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ:", hi: "या नंबर भेजें:" },
+  o_chat: { en: "Order here in chat", kn: "ಇಲ್ಲೇ ಚಾಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್", hi: "यहीं चैट में ऑर्डर" },
+  o_repeat: { en: "Repeat last order", kn: "ಹಿಂದಿನ ಆರ್ಡರ್ ಮತ್ತೆ", hi: "पिछला ऑर्डर दोबारा" },
+  o_human: { en: "Talk to the shop", kn: "ಅಂಗಡಿಯವರ ಜೊತೆ ಮಾತಾಡಿ", hi: "दुकान से बात करें" },
+  open_order: { en: "Your order {c} is in progress. Track it: {u}", kn: "ನಿಮ್ಮ ಆರ್ಡರ್ {c} ನಡೆಯುತ್ತಿದೆ. ಟ್ರ್ಯಾಕ್ ಮಾಡಿ: {u}", hi: "आपका ऑर्डर {c} चल रहा है। ट्रैक करें: {u}" },
+  order_now: { en: "Order now", kn: "ಈಗ ಆರ್ಡರ್ ಮಾಡಿ", hi: "अभी ऑर्डर करें" },
+  pick_lang: { en: "Choose your language", kn: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ", hi: "अपनी भाषा चुनें" },
+  human: { en: "Okay, someone from the shop will reply here soon. To use the menu again, send 0.", kn: "ಸರಿ, ಅಂಗಡಿಯವರು ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ಇಲ್ಲಿ ಉತ್ತರಿಸುತ್ತಾರೆ. ಮೆನುಗೆ 0 ಕಳುಹಿಸಿ.", hi: "ठीक है, दुकान से कोई जल्द यहाँ जवाब देगा। मेन्यू के लिए 0 भेजें।" },
+  media: { en: "Thanks, we got your message. Someone from the shop will reply soon. To order yourself, send 0.", kn: "ಧನ್ಯವಾದ, ನಿಮ್ಮ ಸಂದೇಶ ಬಂದಿದೆ. ಅಂಗಡಿಯವರು ಬೇಗ ಉತ್ತರಿಸುತ್ತಾರೆ. ನೀವೇ ಆರ್ಡರ್ ಮಾಡಲು 0 ಕಳುಹಿಸಿ.", hi: "धन्यवाद, आपका संदेश मिल गया। दुकान से जल्द जवाब आएगा। खुद ऑर्डर करने के लिए 0 भेजें।" },
+  cat: { en: "What would you like? Tap the list or send a number.", kn: "ನಿಮಗೆ ಏನು ಬೇಕು? ಪಟ್ಟಿ ಒತ್ತಿ ಅಥವಾ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ.", hi: "आपको क्या चाहिए? लिस्ट दबाएँ या नंबर भेजें।" },
+  see: { en: "See list", kn: "ಪಟ್ಟಿ ನೋಡಿ", hi: "लिस्ट देखें" },
+  chicken: { en: "Chicken", kn: "ಚಿಕನ್", hi: "चिकन" },
+  mutton: { en: "Mutton", kn: "ಮಟನ್", hi: "मटन" },
+  eggs: { en: "Eggs", kn: "ಮೊಟ್ಟೆ", hi: "अंडे" },
+  masala: { en: "Masala", kn: "ಮಸಾಲಾ", hi: "मसाला" },
+  checkout: { en: "Checkout", kn: "ಮುಂದುವರಿಯಿರಿ", hi: "आगे बढ़ें" },
+  pick_item: { en: "Choose an item. Send its number.", kn: "ಐಟಂ ಆರಿಸಿ. ಅದರ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ.", hi: "आइटम चुनें। उसका नंबर भेजें।" },
+  more_items: { en: "More…", kn: "ಇನ್ನಷ್ಟು…", hi: "और…" },
+  qty_kg: { en: "How much {i}? Tap the list or type the kg, for example 1.5", kn: "{i} ಎಷ್ಟು ಬೇಕು? ಪಟ್ಟಿ ಒತ್ತಿ ಅಥವಾ kg ಟೈಪ್ ಮಾಡಿ, ಉದಾ: 1.5", hi: "{i} कितना चाहिए? लिस्ट दबाएँ या kg लिखें, जैसे 1.5" },
+  qty_pc: { en: "How many {i}? Type a number, for example 2", kn: "{i} ಎಷ್ಟು? ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ, ಉದಾ: 2", hi: "{i} कितने? नंबर लिखें, जैसे 2" },
+  skin: { en: "With skin", kn: "ಚರ್ಮ ಸಹಿತ", hi: "स्किन के साथ" },
+  skinless: { en: "Skinless", kn: "ಚರ್ಮ ರಹಿತ", hi: "बिना स्किन" },
+  cart: { en: "Your order:", kn: "ನಿಮ್ಮ ಆರ್ಡರ್:", hi: "आपका ऑर्डर:" },
+  total: { en: "Total about ₹{t}", kn: "ಒಟ್ಟು ಸುಮಾರು ₹{t}", hi: "कुल लगभग ₹{t}" },
+  add_more: { en: "Add more", kn: "ಇನ್ನಷ್ಟು ಸೇರಿಸಿ", hi: "और जोड़ें" },
+  clear: { en: "Start again", kn: "ಮತ್ತೆ ಶುರು", hi: "फिर से शुरू" },
+  min_kg: { en: "Minimum order is 1 kg of meat. Please add {k} kg more.", kn: "ಕನಿಷ್ಠ 1 kg ಮಾಂಸ ಬೇಕು. ಇನ್ನೂ {k} kg ಸೇರಿಸಿ.", hi: "कम से कम 1 kg मीट ज़रूरी है। {k} kg और जोड़ें।" },
+  same_addr: { en: "Deliver to {a}?", kn: "{a} ಗೆ ಡೆಲಿವರಿ ಮಾಡಲೇ?", hi: "{a} पर डिलीवरी करें?" },
+  yes_same: { en: "Yes, same address", kn: "ಹೌದು, ಅದೇ ವಿಳಾಸ", hi: "हाँ, वही पता" },
+  new_addr: { en: "New address", kn: "ಹೊಸ ವಿಳಾಸ", hi: "नया पता" },
+  change: { en: "Change items", kn: "ಐಟಂ ಬದಲಿಸಿ", hi: "आइटम बदलें" },
+  ask_loc: { en: "Please share your location: tap the button below. (Or tap the clip 📎 → Location → Send your current location.)", kn: "ನಿಮ್ಮ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ: ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. (ಅಥವಾ 📎 → Location → Send your current location.)", hi: "अपनी लोकेशन भेजें: नीचे का बटन दबाएँ। (या 📎 → Location → Send your current location.)" },
+  outside: { en: "Sorry, we don't deliver to this location yet. We deliver around Bhoganahalli. You can visit the shop or call {p}.", kn: "ಕ್ಷಮಿಸಿ, ಈ ಸ್ಥಳಕ್ಕೆ ಇನ್ನೂ ಡೆಲಿವರಿ ಇಲ್ಲ. ಭೋಗನಹಳ್ಳಿ ಸುತ್ತಮುತ್ತ ಮಾತ್ರ. ಅಂಗಡಿಗೆ ಬನ್ನಿ ಅಥವಾ {p} ಗೆ ಕರೆ ಮಾಡಿ.", hi: "माफ़ कीजिए, इस जगह डिलीवरी अभी नहीं है। हम भोगनहल्ली के आसपास डिलीवर करते हैं। दुकान आएँ या {p} पर कॉल करें।" },
+  ask_flat: { en: "Type your flat/house number and apartment name, for example: B-402, Prestige Lakeside", kn: "ನಿಮ್ಮ ಫ್ಲಾಟ್/ಮನೆ ಸಂಖ್ಯೆ ಮತ್ತು ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ, ಉದಾ: B-402, Prestige Lakeside", hi: "अपना फ्लैट/घर नंबर और अपार्टमेंट का नाम लिखें, जैसे: B-402, Prestige Lakeside" },
+  ask_name: { en: "Your name for the order?", kn: "ಆರ್ಡರ್‌ಗೆ ನಿಮ್ಮ ಹೆಸರು?", hi: "ऑर्डर के लिए आपका नाम?" },
+  pick_slot: { en: "Choose a delivery time. Tap the list or send a number:", kn: "ಡೆಲಿವರಿ ಸಮಯ ಆರಿಸಿ. ಪಟ್ಟಿ ಒತ್ತಿ ಅಥವಾ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ:", hi: "डिलीवरी का समय चुनें। लिस्ट दबाएँ या नंबर भेजें:" },
+  choose_time: { en: "Choose time", kn: "ಸಮಯ ಆರಿಸಿ", hi: "समय चुनें" },
+  today: { en: "Today", kn: "ಇಂದು", hi: "आज" },
+  tomorrow: { en: "Tomorrow", kn: "ನಾಳೆ", hi: "कल" },
+  left: { en: "{n} left", kn: "{n} ಉಳಿದಿದೆ", hi: "{n} बचे" },
+  avail: { en: "Available", kn: "ಲಭ್ಯ", hi: "उपलब्ध" },
+  no_slot: { en: "Sorry, no delivery time is free right now. Please call {p}.", kn: "ಕ್ಷಮಿಸಿ, ಈಗ ಡೆಲಿವರಿ ಸಮಯ ಖಾಲಿ ಇಲ್ಲ. {p} ಗೆ ಕರೆ ಮಾಡಿ.", hi: "माफ़ कीजिए, अभी कोई डिलीवरी समय खाली नहीं है। {p} पर कॉल करें।" },
+  confirm: { en: "Please check:\n{c}\nTime: {s}\nAddress: {a}", kn: "ದಯವಿಟ್ಟು ನೋಡಿ:\n{c}\nಸಮಯ: {s}\nವಿಳಾಸ: {a}", hi: "कृपया देखें:\n{c}\nसमय: {s}\nपता: {a}" },
+  place: { en: "Place order", kn: "ಆರ್ಡರ್ ಮಾಡಿ", hi: "ऑर्डर करें" },
+  cancel: { en: "Cancel", kn: "ರದ್ದು", hi: "रद्द करें" },
+  placed: { en: "Order placed – {c}\nTotal ₹{t} · {s}\nMeat is cut fresh after you pay. Pay within 6 minutes to confirm:", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c}\nಒಟ್ಟು ₹{t} · {s}\nಪಾವತಿಯ ನಂತರ ತಾಜಾ ಕಟ್. ದೃಢೀಕರಿಸಲು 6 ನಿಮಿಷದಲ್ಲಿ ಪಾವತಿಸಿ:", hi: "ऑर्डर हो गया – {c}\nकुल ₹{t} · {s}\nपेमेंट के बाद ताज़ा कटेगा। कन्फ़र्म करने के लिए 6 मिनट में पेमेंट करें:" },
+  placed_np: { en: "Order placed – {c} · {s}\nThe shop will send you the total and payment link here shortly.", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c} · {s}\nಅಂಗಡಿಯವರು ಒಟ್ಟು ಮೊತ್ತ ಮತ್ತು ಪಾವತಿ ಲಿಂಕ್ ಇಲ್ಲಿ ಕಳುಹಿಸುತ್ತಾರೆ.", hi: "ऑर्डर हो गया – {c} · {s}\nदुकान जल्द यहाँ कुल रकम और पेमेंट लिंक भेजेगी।" },
+  pay: { en: "Pay ₹{t} by UPI", kn: "UPI ಮೂಲಕ ₹{t} ಪಾವತಿಸಿ", hi: "UPI से ₹{t} दें" },
+  free: { en: "Your free gift is added to this order!", kn: "ನಿಮ್ಮ ಉಚಿತ ಉಡುಗೊರೆ ಈ ಆರ್ಡರ್‌ಗೆ ಸೇರಿದೆ!", hi: "आपका फ्री गिफ़्ट इस ऑर्डर में जुड़ गया!" },
+  cancelled: { en: "Okay, cancelled. Send 0 for the menu anytime.", kn: "ಸರಿ, ರದ್ದು ಮಾಡಲಾಗಿದೆ. ಮೆನುಗೆ 0 ಕಳುಹಿಸಿ.", hi: "ठीक है, रद्द कर दिया। मेन्यू के लिए कभी भी 0 भेजें।" },
+  err: { en: "Sorry, that didn't work: {e}. Send 0 to start again or call {p}.", kn: "ಕ್ಷಮಿಸಿ, ಆಗಲಿಲ್ಲ: {e}. ಮತ್ತೆ ಶುರು ಮಾಡಲು 0 ಕಳುಹಿಸಿ ಅಥವಾ {p} ಗೆ ಕರೆ ಮಾಡಿ.", hi: "माफ़ कीजिए, नहीं हुआ: {e}। फिर से शुरू करने के लिए 0 भेजें या {p} पर कॉल करें।" },
+  didnt: { en: "Sorry, I didn't understand. Please tap an option or send its number. Send 0 for the menu.", kn: "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಆಯ್ಕೆ ಒತ್ತಿ ಅಥವಾ ಅದರ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ. ಮೆನುಗೆ 0.", hi: "माफ़ कीजिए, समझ नहीं आया। विकल्प दबाएँ या उसका नंबर भेजें। मेन्यू के लिए 0।" },
+  closed_today: { en: "Today is fully booked or closed – booking for tomorrow.", kn: "ಇಂದು ಬುಕಿಂಗ್ ತುಂಬಿದೆ ಅಥವಾ ಮುಚ್ಚಿದೆ – ನಾಳೆಗೆ ಬುಕ್ ಮಾಡಿ.", hi: "आज बुकिंग भर गई है या बंद है – कल के लिए बुक करें।" },
+  repeat: { en: "Your last order is added. You can add more or check out.", kn: "ನಿಮ್ಮ ಹಿಂದಿನ ಆರ್ಡರ್ ಸೇರಿಸಲಾಗಿದೆ. ಇನ್ನಷ್ಟು ಸೇರಿಸಿ ಅಥವಾ ಮುಂದುವರಿಯಿರಿ.", hi: "आपका पिछला ऑर्डर जोड़ दिया है। और जोड़ें या आगे बढ़ें।" },
+  ask_price: { en: "price at shop", kn: "ಅಂಗಡಿಯಲ್ಲಿ ಬೆಲೆ", hi: "दाम दुकान पर" },
+};
+const ERR: Record<string, Record<Lang, string>> = {
+  "Slot full": { en: "that time is full", kn: "ಆ ಸಮಯ ತುಂಬಿದೆ", hi: "वह समय भर गया" },
+  "Outside delivery zone": { en: "the address is outside our delivery area", kn: "ವಿಳಾಸ ಡೆಲಿವರಿ ಪ್ರದೇಶದ ಹೊರಗಿದೆ", hi: "पता डिलीवरी एरिया से बाहर है" },
+  "Minimum order is 1 kg": { en: "minimum order is 1 kg", kn: "ಕನಿಷ್ಠ 1 kg", hi: "कम से कम 1 kg" },
+  "Too many open orders": { en: "you already have 3 open orders", kn: "ನಿಮ್ಮ 3 ಆರ್ಡರ್ ಈಗಾಗಲೇ ನಡೆಯುತ್ತಿವೆ", hi: "आपके 3 ऑर्डर पहले से चल रहे हैं" },
+};
+
+const t = (k: string, l: Lang, v: Record<string, string | number> = {}) =>
+  (T[k]?.[l] ?? T[k]?.en ?? k).replace(/\{(\w)\}/g, (_, x) => String(v[x] ?? ""));
+const cut = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1) + "…");
+const byId = (id: string) => ITEMS.find((i) => i.id === id);
+const catOf = (id: string) => (/^m_/.test(id) ? "masala" : /^mt_/.test(id) ? "mutton" : /^egg/.test(id) ? "eggs" : "chicken");
+const nameOf = (it: Item, l: Lang) => it[l] || it.en;
+const kgTxt = (q: number) => (Math.round(q * 100) / 100).toString();
+const fmtH = (h: number) => `${h % 12 || 12} ${h >= 12 ? "PM" : "AM"}`;
+const first = (n: string) => (n || "").trim().split(/\s+/)[0] || "";
+
+function istNow(d: Date) { return new Date(d.getTime() + 330 * 60000); } // shifted clock: read with getUTC*
+function istDate(d: Date, add: number) {
+  const x = new Date(istNow(d).getTime() + add * 864e5);
+  return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}-${String(x.getUTCDate()).padStart(2, "0")}`;
 }
-const text = (to: string, body: string) => wa({ to, type: "text", text: { body, preview_url: true } });
-const template = (to: string, name: string, params: string[]) =>
-  wa({
-    to,
-    type: "template",
-    template: {
-      name,
-      language: { code: "en" },
-      components: [{ type: "body", parameters: params.map((t) => ({ type: "text", text: String(t) })) }],
-    },
-  });
+function dayLabel(d: Date, add: number) {
+  const x = new Date(istNow(d).getTime() + add * 864e5);
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][x.getUTCMonth()];
+  return `${add === 0 ? "Today" : "Tomorrow"} (${x.getUTCDate()} ${mon})`;
+}
+function nearest(lat: number, lng: number) {
+  let best = "", bd = 1e9;
+  for (const [n, a, b] of AREAS) { const d = (a - lat) ** 2 + ((b - lng) * 0.975) ** 2; if (d < bd) { bd = d; best = n; } }
+  return best;
+}
+function rateOf(p: Record<string, any>, id: string, opt: string | null): number | null {
+  const r = p[id]; if (!r) return null;
+  const v = opt && /skinless/i.test(opt) ? (r.r2 ?? r.r) : r.r;
+  return v == null ? null : Number(v);
+}
+function lineTxt(l: Line, lang: Lang, p: Record<string, any>) {
+  const it = byId(l.id); if (!it) return "";
+  const r = rateOf(p, l.id, l.opt);
+  const opt = l.opt ? `, ${t(/skinless/i.test(l.opt) ? "skinless" : "skin", lang)}` : "";
+  const q = it.u === "kg" ? `${kgTxt(l.q)} kg` : `${l.q}`;
+  return `• ${nameOf(it, lang)}${opt} – ${q}${r != null ? ` – ₹${Math.round(r * l.q)}` : ""}`;
+}
+function cartTotal(c: Line[], p: Record<string, any>) {
+  let s = 0; for (const l of c) { const r = rateOf(p, l.id, l.opt); if (r == null) return null; s += r * l.q; } return Math.round(s);
+}
+const meatKg = (c: Line[]) => c.reduce((a, l) => a + (byId(l.id)?.u === "kg" ? l.q : 0), 0);
 
-// ---------- incoming customer messages ----------
-async function onIncoming(msg: any, contactName: string) {
-  const from = String(msg.from || "");
-  const phone = from.slice(-10);
-  const body = msg.text?.body ?? msg.button?.text ?? msg.interactive?.button_reply?.title ?? `[${msg.type}]`;
-  await db.from("wa_inbox").insert({ phone, name: contactName || null, message: String(body).slice(0, 1000) });
+// ---------- WhatsApp message shapes (Cloud API format, YCloud passes them through) ----------
+const M = {
+  text: (body: string) => ({ type: "text", text: { body, preview_url: true } }),
+  buttons: (body: string, btns: { id: string; title: string }[]) => ({
+    type: "interactive",
+    interactive: { type: "button", body: { text: cut(body, 1024) },
+      action: { buttons: btns.slice(0, 3).map((b) => ({ type: "reply", reply: { id: b.id, title: cut(b.title, 20) } })) } },
+  }),
+  list: (body: string, button: string, sections: { title: string; rows: { id: string; title: string; description?: string }[] }[]) => ({
+    type: "interactive",
+    interactive: { type: "list", body: { text: cut(body, 1024) },
+      action: { button: cut(button, 20), sections: sections.filter((s) => s.rows.length).map((s) => ({
+        title: cut(s.title, 24),
+        rows: s.rows.map((r) => ({ id: r.id, title: cut(r.title, 24), ...(r.description ? { description: cut(r.description, 72) } : {}) })),
+      })) } },
+  }),
+  cta: (body: string, display: string, url: string) => ({
+    type: "interactive",
+    interactive: { type: "cta_url", body: { text: cut(body, 1024) }, action: { name: "cta_url", parameters: { display_text: cut(display, 20), url } } },
+  }),
+  locReq: (body: string) => ({ type: "interactive", interactive: { type: "location_request_message", body: { text: cut(body, 1024) }, action: { name: "send_location" } } }),
+};
+const numbered = (labels: string[]) => labels.map((l, i) => `${i + 1}. ${l}`).join("\n");
 
-  // reply with the order link at most once every 12 hours, so customers are never flooded
-  const { data: last } = await db
-    .from("wa_log").select("sent_at").eq("phone", phone).eq("kind", "link")
-    .gte("sent_at", new Date(Date.now() - 12 * 3600e3).toISOString()).limit(1);
-  if (last && last.length) return;
+// ---------- the bot ----------
+export function createBot(d: Deps) {
+  async function say(s: Session, msg: Record<string, unknown>) { await d.send(s.phone, msg); }
 
-  // an order already in progress? send its tracking link instead of the order link
-  const { data: open } = await db
-    .from("orders").select("code,pay_token,status")
-    .eq("phone", phone).in("status", ["new", "confirmed", "out_for_delivery"])
-    .order("created_at", { ascending: false }).limit(1);
+  async function welcome(s: Session, name: string) {
+    const l = s.lang ?? "en";
+    const open = await d.openOrder(s.phone);
+    let body = t("hi", l, { n: first(name) }).replace(" !", "!");
+    if (open) body += "\n\n" + t("open_order", l, { c: open.code, u: TRACK(open.code, open.pay_token) });
+    const last = await d.lastOrder(s.phone);
+    const opts = last?.items?.length ? ["chat", "repeat", "human", "lang"] : ["chat", "human", "lang"];
+    const lab: Record<string, string> = { chat: t("o_chat", l), repeat: t("o_repeat", l), human: t("o_human", l), lang: "Language / ಭಾಷೆ / भाषा" };
+    body += "\n\n" + t("web", l) + "\n\n" + t("or_reply", l) + "\n" + opts.map((o, i) => `${i + 1} – ${lab[o]}`).join("\n");
+    s.step = "menu"; s.data = { opts };
+    await say(s, M.cta(body, t("order_now", l), SITE));
+  }
 
-  const hi = `Hi ${first(contactName)}! 👋 Welcome to TCM Fresh – fresh chicken, mutton & eggs, cut after you order.`;
-  const reply = open && open.length
-    ? `${hi}\n\nYour order ${open[0].code} is in progress. Track it here:\n${TRACK(open[0].code, open[0].pay_token)}\n\nNeed help? Call ${SHOP_CALL}`
-    : `${hi}\n\n🛒 Order here (takes 1 minute):\n${ORDER_LINK}\n\nFree delivery in Bhoganahalli · Minimum 1 kg · Pay by UPI\nNeed help? Call ${SHOP_CALL}`;
-  await text(from, reply);
-  await db.from("wa_log").insert({ phone, kind: "link", ok: true });
+  async function langMenu(s: Session) {
+    s.step = "lang"; s.data = { opts: ["L:en", "L:kn", "L:hi"] };
+    await say(s, M.buttons(t("pick_lang", s.lang ?? "en") + "\n1. English\n2. ಕನ್ನಡ\n3. हिंदी",
+      [{ id: "L:en", title: "English" }, { id: "L:kn", title: "ಕನ್ನಡ" }, { id: "L:hi", title: "हिंदी" }]));
+  }
+
+  async function catMenu(s: Session, pre = "") {
+    const l = s.lang ?? "en";
+    const rows = [
+      { id: "C:chicken", title: t("chicken", l) }, { id: "C:mutton", title: t("mutton", l) },
+      { id: "C:eggs", title: t("eggs", l) }, { id: "C:masala", title: t("masala", l) },
+    ];
+    if (s.cart.length) rows.push({ id: "checkout", title: t("checkout", l) });
+    s.step = "cat"; s.data = { ...keep(s), opts: rows.map((r) => r.id) };
+    await say(s, M.list((pre ? pre + "\n\n" : "") + t("cat", l) + "\n" + numbered(rows.map((r) => r.title)), t("see", l), [{ title: t("cat", l).split(/[?.]/)[0], rows }]));
+  }
+
+  async function itemMenu(s: Session, cat: string, page = 0) {
+    const l = s.lang ?? "en";
+    const p = await d.prices();
+    const all = ITEMS.filter((i) => catOf(i.id) === cat);
+    const per = all.length > 10 ? 9 : 10;
+    const part = all.slice(page * per, page * per + per);
+    const rows = part.map((it) => {
+      const r = rateOf(p, it.id, null);
+      return { id: "I:" + it.id, title: nameOf(it, l), description: r != null ? `₹${r}${it.u === "kg" ? "/kg" : ""}` : t("ask_price", l) };
+    });
+    if (all.length > (page + 1) * per) rows.push({ id: `P:${cat}:${page + 1}`, title: t("more_items", l), description: "" });
+    s.step = "item"; s.data = { ...keep(s), opts: rows.map((r) => r.id) };
+    await say(s, M.list(t("pick_item", l) + "\n" + numbered(rows.map((r) => r.title + (r.description ? ` (${r.description})` : ""))), t("see", l), [{ title: t(cat, l), rows }]));
+  }
+
+  async function qtyMenu(s: Session, id: string) {
+    const l = s.lang ?? "en";
+    const it = byId(id)!;
+    const p = await d.prices();
+    s.step = "qty"; s.data = { ...keep(s), item: id, opts: undefined };
+    if (it.u !== "kg") { await say(s, M.text(t("qty_pc", l, { i: nameOf(it, l) }))); return; }
+    const qs = [0.5, 1, 1.5, 2, 3];
+    const sec = (opt: string | null) => qs.map((q) => {
+      const r = rateOf(p, id, opt);
+      return { id: `Q:${opt ? (/skinless/i.test(opt) ? "S" : "W") : "-"}:${q}`, title: `${kgTxt(q)} kg`, description: r != null ? `₹${Math.round(r * q)}` : "" };
+    });
+    const sections = it.opts
+      ? [{ title: t("skin", l), rows: sec("With skin") }, { title: t("skinless", l), rows: sec("Skinless") }]
+      : [{ title: nameOf(it, l), rows: sec(null) }];
+    let body = t("qty_kg", l, { i: nameOf(it, l) });
+    if (it.opts) {
+      const rw = rateOf(p, id, "With skin"), rs = rateOf(p, id, "Skinless");
+      body += `\n${t("skin", l)}${rw != null ? ` ₹${rw}/kg` : ""} · ${t("skinless", l)}${rs != null ? ` ₹${rs}/kg` : ""}`;
+    }
+    await say(s, M.list(body, t("see", l), sections));
+  }
+
+  async function cartMsg(s: Session, pre = "") {
+    const l = s.lang ?? "en";
+    const p = await d.prices();
+    const tot = cartTotal(s.cart, p);
+    let body = (pre ? pre + "\n\n" : "") + t("cart", l) + "\n" + s.cart.map((x) => lineTxt(x, l, p)).join("\n");
+    if (tot != null) body += "\n" + t("total", l, { t: tot });
+    body += `\n\n1. ${t("add_more", l)}\n2. ${t("checkout", l)}\n3. ${t("clear", l)}`;
+    s.step = "cart"; s.data = { ...keep(s), opts: ["more", "checkout", "clear"] };
+    await say(s, M.buttons(body, [{ id: "more", title: t("add_more", l) }, { id: "checkout", title: t("checkout", l) }, { id: "clear", title: t("clear", l) }]));
+  }
+
+  async function checkout(s: Session) {
+    const l = s.lang ?? "en";
+    const kg = meatKg(s.cart);
+    if (kg < 1) { await catMenu(s, t("min_kg", l, { k: kgTxt(1 - kg) })); return; }
+    const last = await d.lastOrder(s.phone);
+    if (last && last.lat && (await d.inZone(last.lat, last.lng))) {
+      const a = [last.flat, last.apartment].filter(Boolean).join(", ") || last.address;
+      s.step = "addr"; s.data = { ...keep(s), last, opts: ["same", "new", "change"] };
+      await say(s, M.buttons(t("same_addr", l, { a }) + `\n\n1. ${t("yes_same", l)}\n2. ${t("new_addr", l)}\n3. ${t("change", l)}`,
+        [{ id: "same", title: t("yes_same", l) }, { id: "new", title: t("new_addr", l) }, { id: "change", title: t("change", l) }]));
+      return;
+    }
+    await askLoc(s);
+  }
+
+  async function askLoc(s: Session) {
+    s.step = "loc"; s.data = { ...keep(s), opts: undefined };
+    await say(s, M.locReq(t("ask_loc", s.lang ?? "en")));
+  }
+
+  async function slotMenu(s: Session) {
+    const l = s.lang ?? "en";
+    const now = d.now();
+    const mins = istNow(now).getUTCHours() * 60 + istNow(now).getUTCMinutes();
+    const info = await d.info();
+    const todayOk = (info.mode ?? "open") === "open";
+    const rows: { id: string; title: string; description?: string }[] = [];
+    const secs: { title: string; rows: typeof rows }[] = [];
+    let skipped = false;
+    for (const add of [0, 1]) {
+      if (add === 0 && !todayOk) { skipped = true; continue; }
+      const counts = await d.slotCounts(istDate(now, add));
+      const r: typeof rows = [];
+      for (const [a, b] of SLOTS) {
+        if (rows.length + r.length >= 10) break;
+        if (add === 0 && a * 60 - CUTOFF < mins) continue;
+        const used = counts[`${fmtH(a)} – ${fmtH(b)}`] ?? 0;
+        if (used >= SLOT_MAX) continue;
+        r.push({ id: `S:${add}:${a}-${b}`, title: `${t(add === 0 ? "today" : "tomorrow", l)} ${fmtH(a)}–${fmtH(b)}`,
+          description: used >= 15 ? t("left", l, { n: SLOT_MAX - used }) : t("avail", l) });
+      }
+      if (add === 0 && !r.length) skipped = true;
+      rows.push(...r); if (r.length) secs.push({ title: t(add === 0 ? "today" : "tomorrow", l), rows: r });
+    }
+    if (!rows.length) { s.step = "menu"; await say(s, M.text(t("no_slot", l, { p: SHOP_CALL }))); return; }
+    s.step = "slot"; s.data = { ...keep(s), opts: rows.map((r) => r.id) };
+    await say(s, M.list((skipped ? t("closed_today", l) + "\n\n" : "") + t("pick_slot", l) + "\n" + numbered(rows.map((r) => r.title)), t("choose_time", l), secs));
+  }
+
+  async function confirmMsg(s: Session) {
+    const l = s.lang ?? "en";
+    const p = await d.prices();
+    const tot = cartTotal(s.cart, p);
+    const c = s.cart.map((x) => lineTxt(x, l, p)).join("\n") + (tot != null ? "\n" + t("total", l, { t: tot }) : "");
+    const a = s.data.addr;
+    const body = t("confirm", l, { c, s: s.data.slotTxt, a: [a.flat, a.apartment].filter(Boolean).join(", ") || a.address })
+      + `\n\n1. ${t("place", l)}\n2. ${t("change", l)}\n3. ${t("cancel", l)}`;
+    s.step = "confirm"; s.data = { ...keep(s), opts: ["place", "change", "cancel"] };
+    await say(s, M.buttons(body, [{ id: "place", title: t("place", l) }, { id: "change", title: t("change", l) }, { id: "cancel", title: t("cancel", l) }]));
+  }
+
+  async function place(s: Session) {
+    const l = s.lang ?? "en";
+    const a = s.data.addr;
+    const items = s.cart.map((x) => { const it = byId(x.id)!; return { id: x.id, n: it.en, kg: x.q, u: it.u === "kg" ? "kg" : "pc", opt: x.opt }; });
+    try {
+      const r = await d.placeOrder({
+        date: s.data.date, phone: s.phone.slice(-10), name: a.name, apartment: a.apartment || "", flat: a.flat || "",
+        address: a.address || "", lat: a.lat, lng: a.lng, near: a.near || "", items, slot: s.data.slot, note: "WhatsApp order",
+      });
+      const slotTxt = s.data.slotTxt ?? "";
+      s.cart = []; s.step = "done"; s.data = { done_at: d.now().toISOString() };
+      const extra = r.free_item ? "\n" + t("free", l) : "";
+      if (r.amount != null) {
+        const amt = Number(r.amount); const at = amt % 1 ? amt.toFixed(2) : String(amt);
+        await say(s, M.cta(t("placed", l, { c: r.code, t: at, s: slotTxt }) + extra, t("pay", l, { t: at }), TRACK(r.code, r.pay_token)));
+      } else {
+        await say(s, M.text(t("placed_np", l, { c: r.code, s: slotTxt }) + extra));
+      }
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      const key = Object.keys(ERR).find((k) => m.includes(k));
+      if (key === "Slot full") { await slotMenu(s); return; }
+      s.step = "menu";
+      await say(s, M.text(t("err", l, { e: key ? ERR[key][l] : "please try again", p: SHOP_CALL })));
+    }
+  }
+
+  // carry these between steps
+  function keep(s: Session) {
+    const { addr, date, slot, slotTxt, last } = s.data || {};
+    return { addr, date, slot, slotTxt, last };
+  }
+
+  // ---------- main entry ----------
+  async function handle(phone: string, name: string, inb: Inbound) {
+    const now = d.now();
+    let s = await d.getSession(phone);
+    if (!s) s = { phone, lang: null, step: null, cart: [], data: {}, human_until: null };
+    // a long pause: start fresh (keep language)
+    if (s.updated_at && now.getTime() - new Date(s.updated_at).getTime() > SESSION_HOURS * 3600e3) { s.step = null; s.cart = []; s.data = {}; }
+
+    const raw = inb.kind === "text" ? inb.text.trim() : "";
+    const low = raw.toLowerCase();
+    const reset = /^(0|menu|hi+|hello|hey|start|hai|namaste|namaskara)$/i.test(low);
+
+    // the shop is chatting with this customer: stay quiet unless they ask for the menu
+    if (s.human_until && new Date(s.human_until) > now) {
+      if (!(inb.kind === "text" && /^(0|menu)$/i.test(low))) { await d.saveSession(s); return; }
+      s.human_until = null;
+    }
+
+    if (inb.kind === "media") {
+      s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
+      await say(s, M.text(t("media", s.lang ?? "en"))); await d.saveSession(s); return;
+    }
+
+    // typed number -> the option with that number
+    let id = inb.kind === "reply" ? inb.id : "";
+    if (inb.kind === "text" && /^\d{1,2}$/.test(raw) && s.step !== "qty" && Array.isArray(s.data?.opts)) {
+      const k = Number(raw) - 1; if (s.data.opts[k]) id = s.data.opts[k];
+    }
+
+    try {
+      if (reset && !id) { await welcome(s, name); return; }
+      if (!s.step || s.step === "done") {
+        if (!id) { await welcome(s, name); return; }
+      }
+      if (id === "chat") { s.lang ? await catMenu(s) : await langMenu(s); s.data.next = s.lang ? undefined : "chat"; return; }
+      if (id === "repeat") {
+        const last = await d.lastOrder(s.phone);
+        s.cart = (last?.items ?? []).filter((x: any) => byId(x.id)).slice(0, 10)
+          .map((x: any) => ({ id: String(x.id), opt: x.opt ?? null, q: Number(x.kg) || 1 }));
+        if (!s.cart.length) { await catMenu(s); return; }
+        if (!s.lang) s.lang = "en";
+        await cartMsg(s, t("repeat", s.lang)); return;
+      }
+      if (id === "human") {
+        s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
+        await say(s, M.text(t("human", s.lang ?? "en"))); return;
+      }
+      if (id === "lang") { await langMenu(s); return; }
+      if (id.startsWith("L:")) {
+        const wasNext = s.data?.next; s.lang = id.slice(2) as Lang;
+        if (wasNext === "chat" || s.cart.length) { await catMenu(s); } else { await welcome(s, name); }
+        return;
+      }
+      if (id.startsWith("C:")) { await itemMenu(s, id.slice(2)); return; }
+      if (id.startsWith("P:")) { const [, c, pg] = id.split(":"); await itemMenu(s, c, Number(pg)); return; }
+      if (id.startsWith("I:")) { await qtyMenu(s, id.slice(2)); return; }
+      if (id === "more" || id === "change") { await catMenu(s); return; }
+      if (id === "clear") { s.cart = []; await catMenu(s); return; }
+      if (id === "checkout") { await checkout(s); return; }
+      if (id === "cancel") { s.cart = []; s.step = null; s.data = {}; await say(s, M.text(t("cancelled", s.lang ?? "en"))); return; }
+
+      // quantity: list reply or typed number
+      if (s.step === "qty") {
+        const it = byId(s.data.item); if (!it) { await catMenu(s); return; }
+        let q = NaN, opt: string | null = null;
+        if (id.startsWith("Q:")) { const [, o, v] = id.split(":"); q = Number(v); opt = o === "S" ? "Skinless" : o === "W" ? "With skin" : null; }
+        else if (raw) {
+          const m = low.replace(",", ".").match(/(\d+(\.\d+)?)/); q = m ? Number(m[1]) : NaN;
+          if (/kg|kilo/.test(low) === false && /g(ram)?s?\b/.test(low) && q >= 50) q = q / 1000; // "500 g"
+          if (it.opts) opt = /skin\s*less|without|bina|ರಹಿತ/i.test(low) ? "Skinless" : "With skin";
+        }
+        const max = it.u === "kg" ? 20 : 10;
+        if (!(q > 0) || q > max || (it.u !== "kg" && !Number.isInteger(q))) { await say(s, M.text(t("didnt", s.lang ?? "en"))); return; }
+        if (it.u === "kg") q = Math.round(q * 4) / 4 || 0.25;
+        const ex = s.cart.find((x) => x.id === it.id && x.opt === opt);
+        if (ex) ex.q = Math.min(max, ex.q + q); else s.cart.push({ id: it.id, opt, q });
+        if (s.cart.length > 10) s.cart = s.cart.slice(-10);
+        await cartMsg(s); return;
+      }
+
+      if (s.step === "addr" && id === "same") {
+        const last = s.data.last;
+        s.data.addr = { name: last.name || first(name) || "Customer", apartment: last.apartment, flat: last.flat, address: last.address, lat: last.lat, lng: last.lng, near: last.near };
+        await slotMenu(s); return;
+      }
+      if (s.step === "addr" && id === "new") { await askLoc(s); return; }
+
+      if (s.step === "loc") {
+        if (inb.kind !== "loc") { await askLoc(s); return; }
+        const l = s.lang ?? "en";
+        if (!(await d.inZone(inb.lat, inb.lng))) { s.step = "menu"; await say(s, M.text(t("outside", l, { p: SHOP_CALL }))); return; }
+        s.data = { ...keep(s), addr: { lat: inb.lat, lng: inb.lng, address: inb.address || "", near: nearest(inb.lat, inb.lng) } };
+        s.step = "flat"; await say(s, M.text(t("ask_flat", l))); return;
+      }
+      if (s.step === "flat") {
+        if (raw.length < 2) { await say(s, M.text(t("ask_flat", s.lang ?? "en"))); return; }
+        s.data.addr.flat = raw.slice(0, 120);
+        const last = await d.lastOrder(s.phone);
+        const nm = last?.name || first(name);
+        if (nm) { s.data.addr.name = last?.name || name.trim().slice(0, 60); await slotMenu(s); return; }
+        s.step = "name"; await say(s, M.text(t("ask_name", s.lang ?? "en"))); return;
+      }
+      if (s.step === "name") {
+        if (raw.length < 2) { await say(s, M.text(t("ask_name", s.lang ?? "en"))); return; }
+        s.data.addr.name = raw.slice(0, 60); await slotMenu(s); return;
+      }
+      if (s.step === "slot" && id.startsWith("S:")) {
+        const [, add, ab] = id.split(":"); const [a, b] = ab.split("-").map(Number);
+        s.data.date = istDate(now, Number(add));
+        s.data.slot = `${dayLabel(now, Number(add))} ${fmtH(a)} – ${fmtH(b)}`;
+        s.data.slotTxt = `${t(Number(add) === 0 ? "today" : "tomorrow", s.lang ?? "en")} ${fmtH(a)} – ${fmtH(b)}`;
+        await confirmMsg(s); return;
+      }
+      if (s.step === "confirm" && id === "place") { await place(s); return; }
+
+      // anything else: gently repeat
+      if (s.step === "menu") { await welcome(s, name); return; }
+      await say(s, M.text(t("didnt", s.lang ?? "en")));
+    } finally {
+      s.updated_at = d.now().toISOString();
+      await d.saveSession(s);
+    }
+  }
+
+  // the shop replied by hand from the WhatsApp Business app -> bot stays quiet for this customer
+  async function shopReplied(phone: string) {
+    const s = (await d.getSession(phone)) ?? { phone, lang: null, step: null, cart: [], data: {}, human_until: null };
+    s.human_until = new Date(d.now().getTime() + HUMAN_HOURS * 3600e3).toISOString();
+    s.updated_at = d.now().toISOString();
+    await d.saveSession(s);
+  }
+
+  return { handle, shopReplied };
 }
 
-// ---------- order updates (called by the database trigger) ----------
-async function onOrderEvent(orderId: number, kind: string) {
-  const { data: o } = await db
-    .from("orders").select("id,code,name,phone,amount,slot,pay_token,status,paid")
-    .eq("id", orderId).maybeSingle();
+// ---------- order update: only "payment received, order confirmed" (cheapest) ----------
+export async function orderEvent(db: any, send: (to: string, m: Record<string, unknown>) => Promise<void>, orderId: number, kind: string) {
+  if (kind !== "paid") return { skipped: "only payment confirmation is sent" };
+  const { data: o } = await db.from("orders").select("id,code,name,phone,amount,slot,pay_token").eq("id", orderId).maybeSingle();
   if (!o) return { skipped: "no order" };
-  const to = to91(o.phone);
-  if (!to) return { skipped: "bad phone" };
-
-  // never send the same update twice
+  const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+  if (ph.length !== 10) return { skipped: "bad phone" };
   const { data: done } = await db.from("wa_log").select("id").eq("order_id", o.id).eq("kind", kind).eq("ok", true).limit(1);
   if (done && done.length) return { skipped: "already sent" };
-
-  const track = TRACK(o.code, o.pay_token);
-  let name = "", params: string[] = [];
-  if (kind === "paid") {
-    name = "tcm_order_confirmed";
-    params = [first(o.name), o.code, String(Math.round(Number(o.amount || 0))), o.slot || "your slot", track];
-  } else if (kind === "ofd") {
-    name = "tcm_out_for_delivery";
-    params = [first(o.name), o.code, track];
-  } else if (kind === "delivered") {
-    name = "tcm_order_delivered";
-    params = [first(o.name), o.code, track];
-  } else return { skipped: "unknown kind" };
-
+  const amt = Number(o.amount || 0);
+  const params = [first(o.name) || "there", o.code, amt % 1 ? amt.toFixed(2) : String(amt), o.slot || "your slot", TRACK(o.code, o.pay_token)];
   try {
-    await template(to, name, params);
-    await db.from("wa_log").insert({ phone: o.phone, order_id: o.id, kind, ok: true });
+    await send("+91" + ph, { type: "template", template: { name: "tcm_order_confirmed", language: { code: "en" },
+      components: [{ type: "body", parameters: params.map((x) => ({ type: "text", text: String(x) })) }] } });
+    await db.from("wa_log").insert({ phone: ph, order_id: o.id, kind, ok: true });
     return { sent: kind };
   } catch (e) {
-    await db.from("wa_log").insert({ phone: o.phone, order_id: o.id, kind, ok: false, error: String(e).slice(0, 500) });
+    await db.from("wa_log").insert({ phone: ph, order_id: o.id, kind, ok: false, error: String(e).slice(0, 500) });
     return { error: String(e) };
   }
 }
 
-Deno.serve(async (req) => {
-  const url = new URL(req.url);
-
-  // Meta webhook verification
-  if (req.method === "GET") {
-    if (url.searchParams.get("hub.mode") === "subscribe" && VERIFY && url.searchParams.get("hub.verify_token") === VERIFY) {
-      return new Response(url.searchParams.get("hub.challenge") ?? "", { status: 200 });
-    }
-    return new Response("TCM Fresh bot", { status: 200 });
+// ---------- YCloud webhook signature: t=<unix>,s=<hex HMAC-SHA256 of "t.body"> ----------
+export async function verifySig(header: string | null, raw: string, secret: string, nowSec: number) {
+  if (!header || !secret) return false;
+  const parts = Object.fromEntries(header.split(",").map((p) => p.trim().split("=", 2)));
+  const ts = Number(parts.t), sig = String(parts.s || "").toLowerCase();
+  if (!ts || !sig || Math.abs(nowSec - ts) > 600) return false;
+  for (const key of [secret, secret.replace(/^whsec_/, "")]) {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`${ts}.${raw}`)));
+    const hex = Array.from(mac).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (hex.length === sig.length) { let diff = 0; for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ sig.charCodeAt(i); if (!diff) return true; }
   }
-  if (req.method !== "POST") return new Response("ok");
+  return false;
+}
 
-  const body = await req.json().catch(() => ({}));
-
-  // database trigger call: { order_id, kind }
-  if (body && body.order_id && body.kind) {
-    const r = await onOrderEvent(Number(body.order_id), String(body.kind));
-    return Response.json(r);
+// turn a YCloud inbound message into our simple shape
+export function parseInbound(m: any): Inbound {
+  const ty = m?.type;
+  if (ty === "text") return { kind: "text", text: String(m.text?.body ?? "") };
+  if (ty === "interactive") {
+    const r = m.interactive?.button_reply ?? m.interactive?.list_reply;
+    if (r?.id) return { kind: "reply", id: String(r.id), title: r.title };
+    return { kind: "text", text: "" };
   }
+  if (ty === "button") return { kind: "text", text: String(m.button?.text ?? "") };
+  if (ty === "location") return { kind: "loc", lat: Number(m.location?.latitude), lng: Number(m.location?.longitude), address: [m.location?.name, m.location?.address].filter(Boolean).join(", ") };
+  if (["audio", "image", "video", "document", "sticker", "contacts"].includes(ty)) return { kind: "media", type: ty };
+  return { kind: "text", text: "" };
+}
 
-  // Meta webhook: incoming messages
-  try {
-    for (const entry of body.entry ?? []) {
-      for (const ch of entry.changes ?? []) {
-        const v = ch.value ?? {};
-        const name = v.contacts?.[0]?.profile?.name ?? "";
-        for (const m of v.messages ?? []) await onIncoming(m, name);
+// ---------- live server (Supabase Edge Function) ----------
+if (!Deno.env.get("WA_TEST")) {
+  const { createClient } = await import("jsr:@supabase/supabase-js@2");
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const KEY = Deno.env.get("YCLOUD_API_KEY") ?? "";
+  const HOOK = Deno.env.get("YCLOUD_WEBHOOK_SECRET") ?? "";
+  const FROM = Deno.env.get("WA_FROM") ?? "+919845860268";
+
+  const send = async (to: string, msg: Record<string, unknown>) => {
+    const dest = to.startsWith("+") ? to : "+" + to.replace(/\D/g, "");
+    const r = await fetch("https://api.ycloud.com/v2/whatsapp/messages/sendDirectly", {
+      method: "POST", headers: { "X-API-Key": KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: dest, ...msg }),
+    });
+    if (!r.ok) {
+      const j = await r.text();
+      // location request / pay button not supported on some phones -> fall back to plain text
+      const it: any = (msg as any).interactive;
+      if (it && (it.type === "location_request_message" || it.type === "cta_url")) {
+        const url = it.action?.parameters?.url ? "\n" + it.action.parameters.url : "";
+        await send(to, { type: "text", text: { body: it.body.text + url, preview_url: true } });
+        return;
       }
+      throw new Error(j.slice(0, 400));
     }
-  } catch (e) {
-    console.error("incoming error", e);
-  }
-  return new Response("ok"); // always 200 so Meta does not retry endlessly
-});
+  };
+
+  let cache: { at: number; prices: any; info: any } = { at: 0, prices: {}, info: { mode: "open" } };
+  const fresh = async () => {
+    if (Date.now() - cache.at < 60e3) return cache;
+    const [p, i] = await Promise.all([db.rpc("wa_prices"), db.rpc("public_info")]);
+    cache = { at: Date.now(), prices: p.data ?? {}, info: i.data ?? { mode: "open" } };
+    return cache;
+  };
+  const ph10 = (p: string) => p.replace(/\D/g, "").slice(-10);
+
+  const bot = createBot({
+    now: () => new Date(),
+    getSession: async (phone) => (await db.from("wa_session").select("*").eq("phone", ph10(phone)).maybeSingle()).data ?? null,
+    saveSession: async (s) => { await db.from("wa_session").upsert({ ...s, phone: ph10(s.phone) }); },
+    lastOrder: async (phone) => (await db.from("orders").select("name,apartment,flat,address,lat,lng,near,items")
+      .eq("phone", ph10(phone)).neq("status", "cancelled").order("created_at", { ascending: false }).limit(1).maybeSingle()).data ?? null,
+    openOrder: async (phone) => (await db.from("orders").select("code,pay_token").eq("phone", ph10(phone))
+      .in("status", ["new", "confirmed", "out_for_delivery"]).order("created_at", { ascending: false }).limit(1).maybeSingle()).data ?? null,
+    prices: async () => (await fresh()).prices,
+    info: async () => (await fresh()).info,
+    slotCounts: async (date) => (await db.rpc("slot_counts", { p_date: date })).data ?? {},
+    inZone: async (lat, lng) => !!(await db.rpc("in_zone", { p_lat: lat, p_lng: lng })).data,
+    placeOrder: async (p) => { const { data, error } = await db.rpc("place_order", { p }); if (error) throw new Error(error.message); return data; },
+    send: (to, m) => send("+91" + ph10(to), m),
+  });
+
+  Deno.serve(async (req) => {
+    if (req.method !== "POST") return new Response("TCM Fresh bot");
+    const raw = await req.text();
+
+    // order update from our database trigger (must carry the shared secret)
+    const sec = req.headers.get("x-tcm-secret");
+    if (sec) {
+      const { data: row } = await db.from("settings").select("value").eq("key", "wa_hook_secret").maybeSingle();
+      if (!row?.value || row.value !== sec) return new Response("forbidden", { status: 403 });
+      const b = JSON.parse(raw || "{}");
+      return Response.json(await orderEvent(db, send, Number(b.order_id), String(b.kind)));
+    }
+
+    // YCloud webhook
+    if (!(await verifySig(req.headers.get("YCloud-Signature"), raw, HOOK, Math.floor(Date.now() / 1000)))) {
+      await db.from("wa_log").insert({ kind: "bad_signature", ok: false, error: (req.headers.get("YCloud-Signature") ?? "none").slice(0, 120) });
+      return new Response("bad signature", { status: 401 });
+    }
+    const { data: on } = await db.from("settings").select("value").eq("key", "wa_bot").maybeSingle();
+    if ((on?.value ?? "off") !== "on") return new Response("ok");
+    try {
+      const ev = JSON.parse(raw || "{}");
+      if (ev.type === "whatsapp.inbound_message.received") {
+        const m = ev.whatsappInboundMessage ?? {};
+        if (m.from && !m.groupId) {
+          const inb = parseInbound(m);
+          await db.from("wa_inbox").insert({ phone: ph10(m.from), name: m.customerProfile?.name ?? null,
+            message: (inb.kind === "text" ? inb.text : inb.kind === "reply" ? `[${inb.title ?? inb.id}]` : `[${inb.kind}]`).slice(0, 1000) });
+          await bot.handle(m.from, m.customerProfile?.name ?? "", inb);
+        }
+      } else if (ev.type === "whatsapp.smb.message.echoes" || ev.type === "whatsapp.smb.message.created") {
+        const m = ev.whatsappMessage ?? ev.whatsappSmbMessage ?? {};
+        if (m.to) await bot.shopReplied(m.to);
+      }
+    } catch (e) {
+      console.error("bot error", e);
+    }
+    return new Response("ok"); // always 200 so YCloud does not retry endlessly
+  });
+}
