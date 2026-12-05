@@ -43,6 +43,7 @@ export type Deps = {
 
 export const SITE = "https://tcmfresh.com/";
 export const SHOP_CALL = "99458 94378";
+const VOICE_WELCOME = `${SITE}audio/welcome-en.ogg`;
 const TRACK = (code: string, token: string) => `${SITE}pay/?o=${encodeURIComponent(code)}&t=${token}`;
 const SLOTS: [number, number][] = [[7, 9], [9, 11], [11, 13], [13, 15], [15, 17], [17, 19], [19, 21], [21, 22]];
 const CUTOFF = 30, SLOT_MAX = 25, HUMAN_HOURS = 2, SESSION_HOURS = 6;
@@ -61,6 +62,7 @@ const T: Record<string, Record<Lang, string>> = {
   o_repeat: { en: "Repeat last order", kn: "ಹಿಂದಿನ ಆರ್ಡರ್ ಮತ್ತೆ", hi: "पिछला ऑर्डर दोबारा" },
   o_human: { en: "Talk to the shop", kn: "ಅಂಗಡಿಯವರ ಜೊತೆ ಮಾತಾಡಿ", hi: "दुकान से बात करें" },
   open_order: { en: "Your order {c} is in progress. Track it: {u}", kn: "ನಿಮ್ಮ ಆರ್ಡರ್ {c} ನಡೆಯುತ್ತಿದೆ. ಟ್ರ್ಯಾಕ್ ಮಾಡಿ: {u}", hi: "आपका ऑर्डर {c} चल रहा है। ट्रैक करें: {u}" },
+  nudge: { en: "Please place your order on our website – it takes just 1 minute. Tap the button below. Need the shop? Reply 1.", kn: "ದಯವಿಟ್ಟು ನಮ್ಮ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ – ಕೇವಲ 1 ನಿಮಿಷ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. ಅಂಗಡಿಯವರು ಬೇಕೇ? 1 ಕಳುಹಿಸಿ.", hi: "कृपया हमारी वेबसाइट पर ऑर्डर करें – सिर्फ़ 1 मिनट। नीचे का बटन दबाएँ। दुकान से बात करनी है? 1 भेजें।" },
   order_now: { en: "Order now", kn: "ಈಗ ಆರ್ಡರ್ ಮಾಡಿ", hi: "अभी ऑर्डर करें" },
   pick_lang: { en: "Choose your language", kn: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ", hi: "अपनी भाषा चुनें" },
   human: { en: "Okay, someone from the shop will reply here soon. To use the menu again, send 0.", kn: "ಸರಿ, ಅಂಗಡಿಯವರು ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ಇಲ್ಲಿ ಉತ್ತರಿಸುತ್ತಾರೆ. ಮೆನುಗೆ 0 ಕಳುಹಿಸಿ.", hi: "ठीक है, दुकान से कोई जल्द यहाँ जवाब देगा। मेन्यू के लिए 0 भेजें।" },
@@ -181,6 +183,7 @@ const M = {
     type: "interactive",
     interactive: { type: "cta_url", body: { text: cut(body, 1024) }, action: { name: "cta_url", parameters: { display_text: cut(display, 20), url } } },
   }),
+  audio: (link: string) => ({ type: "audio", audio: { link } }),
   locReq: (body: string) => ({ type: "interactive", interactive: { type: "location_request_message", body: { text: cut(body, 1024) }, action: { name: "send_location" } } }),
 };
 const numbered = (labels: string[]) => labels.map((l, i) => `${i + 1}. ${l}`).join("\n");
@@ -198,8 +201,14 @@ export function createBot(d: Deps) {
     const opts = ["human", "lang"];
     const lab: Record<string, string> = { human: t("o_human", l), lang: "Language / ಭಾಷೆ / भाषा" };
     body += "\n\n" + t("web", l) + "\n\n" + t("or_reply", l) + "\n" + opts.map((o, i) => `${i + 1} – ${lab[o]}`).join("\n");
-    s.step = "menu"; s.data = { opts };
+    const voiced = !!s.data?.voiced;
+    s.step = "menu"; s.data = { opts, voiced: voiced || undefined };
     await say(s, M.cta(body, t("order_now", l), SITE));
+    // short welcome voice note, only for new customers (no past order) and only once
+    if (!voiced && !(await d.lastOrder(s.phone))) {
+      s.data.voiced = true;
+      try { await say(s, M.audio(VOICE_WELCOME)); } catch (e) { console.error("voice note failed", e); }
+    }
   }
 
   async function langMenu(s: Session) {
@@ -367,7 +376,7 @@ export function createBot(d: Deps) {
     let s = await d.getSession(phone);
     if (!s) s = { phone, lang: null, step: null, cart: [], data: {}, human_until: null };
     // a long pause: start fresh (keep language)
-    if (s.updated_at && now.getTime() - new Date(s.updated_at).getTime() > SESSION_HOURS * 3600e3) { s.step = null; s.cart = []; s.data = {}; }
+    if (s.updated_at && now.getTime() - new Date(s.updated_at).getTime() > SESSION_HOURS * 3600e3) { s.step = null; s.cart = []; s.data = s.data?.voiced ? { voiced: true } : {}; }
 
     const raw = inb.kind === "text" ? inb.text.trim() : "";
     const low = raw.toLowerCase();
@@ -394,9 +403,14 @@ export function createBot(d: Deps) {
       // website-only ordering: menu, language and "talk to the shop" are all the chat does
       if (id !== "human" && id !== "lang" && !id.startsWith("L:")) {
         if (reset || s.step !== "menu") { await welcome(s, name); return; }
-        // a second free-text message after the menu: hand it to the shop once, then stay quiet
-        s.human_until = new Date(now.getTime() + HUMAN_HOURS * 3600e3).toISOString(); s.step = null;
-        await say(s, M.text(t("human", s.lang ?? "en"))); return;
+        // typed text after the menu (e.g. "1 kg chicken"): point to the website once, then stay quiet.
+        // Only "Talk to the shop" reaches a person, so the chat never turns into an ordering line.
+        if (!s.data?.nudged) {
+          const l = s.lang ?? "en";
+          s.data = { ...(s.data || {}), nudged: true };
+          await say(s, M.cta(t("nudge", l), t("order_now", l), SITE));
+        }
+        return;
       }
       if (id === "chat") { s.lang ? await catMenu(s) : await langMenu(s); s.data.next = s.lang ? undefined : "chat"; return; }
       if (id === "repeat") {
