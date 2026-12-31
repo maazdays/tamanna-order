@@ -858,6 +858,15 @@ h2.s{font:700 17px/1.25 Poppins,sans-serif!important}
 @media (min-width:900px){.item img.pimg{aspect-ratio:4/3!important}}
 .chg{min-height:40px!important}
 @media (min-width:1000px){.offs{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}.bnav{left:50%!important;right:auto!important;margin-left:0!important;transform:translateX(-50%)}section.best{grid-area:best;min-width:0}section.shopcat{grid-area:shop;min-width:0}.rwd,.myo{grid-column:1;min-width:0}.hslider{grid-area:slider;margin:12px 0 4px!important}.offs{grid-area:offs}.hslider .hero{max-height:420px}.hslider .hero img{max-height:420px}}
+
+.ptnl{text-align:center;margin:4px 0 10px}.ptnl button{background:none;border:0;color:#55604F;font:500 12.5px Poppins,sans-serif;cursor:pointer;min-height:40px;padding:0 8px}.ptnl u{color:var(--brand);font-weight:700}
+#ptnsh{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}#ptnsh[hidden]{display:none}
+.ptb{position:relative;max-height:92vh;overflow:auto;text-align:left}.ptb .ptx:not(.sugsend){position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F5EC;font-size:22px;cursor:pointer}
+.ptk{font:800 10px Poppins,sans-serif;letter-spacing:1.4px;color:#9A6A00}.ptb>b{display:block;font:800 18px Poppins,sans-serif;color:#173D0C;margin:2px 0 4px}.ptb>p{font-size:13px;color:#55604F;margin:0 0 10px;line-height:1.45}
+.ptb label{display:block;font:600 12px Poppins,sans-serif;color:#3A4A33;margin-bottom:8px}.ptb label i{font-style:normal;font-weight:500;color:#8a948a}
+.ptb input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;border:1px solid #CFE3C2;border-radius:11px;padding:0 12px;font:500 15px Poppins,sans-serif;background:#fff}
+.ptb .sugsend{width:100%;min-height:48px;margin-top:4px}
+.alist{display:flex;flex-direction:column}.alist [data-ptn]{order:99}
 /* splash loader */
 #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--cr) 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
@@ -872,6 +881,15 @@ h2.s{font:700 17px/1.25 Poppins,sans-serif!important}
 </head>
 <body>
 
+<div id="ptnsh" role="dialog" aria-modal="true" aria-label="Partner with TCM Fresh" hidden><div class="opbox ptb"><button type="button" class="ptx" aria-label="Close">×</button>
+<span class="ptk">FOR SHOP OWNERS</span><b>Partner with TCM Fresh</b><p>Own a chicken or mutton shop? Get online orders from your area. Fill this in and our team will call you.</p>
+<label>Shop name<input id="pt_shop" maxlength="80" autocomplete="organization" placeholder="e.g. Sri Sai Chicken Centre"></label>
+<label>Your name<input id="pt_name" maxlength="60" autocomplete="name"></label>
+<label>Phone number<input id="pt_ph" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"></label>
+<label>Shop area<input id="pt_area" maxlength="80" placeholder="e.g. Gunjur, Varthur"></label>
+<label>FSSAI number <i>(optional)</i><input id="pt_fssai" maxlength="20"></label>
+<label>What do you sell? <i>(optional)</i><input id="pt_note" maxlength="160" placeholder="Chicken, mutton, eggs…"></label>
+<button type="button" class="sugsend" id="pt_go">Send request</button><div class="ferr" id="pt_err" role="alert"></div></div></div>
 <div id="sugsheet" role="dialog" aria-modal="true" aria-label="Your suggestion" hidden><div class="opbox"><button type="button" id="sugx" aria-label="Close">×</button><b>Your suggestion</b><p>What should we add or improve?</p><textarea id="sugtx" maxlength="500" placeholder="e.g. Please add fish, country chicken, Sunday early slot…"></textarea><button type="button" class="sugsend" id="sugsend">Send</button><div class="ferr" id="sugerr"></div></div></div>
 <div id="opick" role="dialog" aria-modal="true" aria-label="Choose an option" hidden><div class="opbox"><button type="button" id="opx" aria-label="Close">×</button><b></b><p>Choose how you want it</p><div class="opl"></div></div></div>
 <div id="locsheet" role="dialog" aria-modal="true" aria-label="Delivery location">
@@ -1010,6 +1028,7 @@ h2.s{font:700 17px/1.25 Poppins,sans-serif!important}
 <p class="err" id="err" role="alert"></p>
 <div class="sugcard"><b>Want something we don't have?</b><span>Tell us – a new cut, item or any idea. We read every message.</span><button type="button" id="sugbtn">Suggest to us</button></div>
 <p class="trk"><a href="pay/">Track an order with your Order ID</a></p>
+<p class="ptnl"><button type="button" data-ptn="1">Own a chicken or mutton shop? <u>Partner with us</u></button></p>
 <p class="foot">Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103 · Open daily 7 AM – 10 PM · Call 99458 94378 · WhatsApp 98458 60268</p>
 </main>
 
@@ -1082,6 +1101,21 @@ window.toastN=function(m){var t=document.getElementById('tt3');if(!t){t=document
 setTimeout(chk,4000)})();
 </script>
 <script>
+document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('#ptnsh')){var r=document.getElementById('pt_err');if(r)r.textContent=''}});
+document.addEventListener('click',function(e){var sh=document.getElementById('ptnsh');if(!sh)return;
+ if(e.target.closest('[data-ptn]')){sh.hidden=false;document.getElementById('pt_err').textContent='';var ph=document.getElementById('pt_ph');try{var s=localStorage.getItem('tm_ph');if(s&&!ph.value)ph.value=s.replace(/\D/g,'').slice(-10)}catch(_){}setTimeout(function(){document.getElementById('pt_shop').focus()},50);return}
+ if(e.target===sh||e.target.closest('.ptx')){sh.hidden=true;return}
+ if(e.target.closest('#pt_go')){var g=function(i){return document.getElementById(i).value.trim()},er=document.getElementById('pt_err'),b=document.getElementById('pt_go');
+  var shop=g('pt_shop'),nm=g('pt_name'),ph=g('pt_ph').replace(/\D/g,''),ar=g('pt_area');
+  if(!shop){er.textContent='Please enter your shop name';return}if(!nm){er.textContent='Please enter your name';return}if(!/^[6-9]\d{9}$/.test(ph)){er.textContent='Please enter a valid 10-digit mobile number';return}if(!ar){er.textContent='Please enter your shop area';return}
+  if(!window.tcmRpc){er.textContent='Could not send. Please try again.';return}
+  b.disabled=true;b.textContent='Sending…';er.textContent='';
+  window.tcmRpc('submit_suggestion',{p_phone:ph,p_name:nm,p_text:'[PARTNER REQUEST] Shop: '+shop+' | Area: '+ar+' | FSSAI: '+(g('pt_fssai')||'-')+' | Sells: '+(g('pt_note')||'-')},function(err){b.disabled=false;b.textContent='Send request';
+   if(err){er.textContent='Could not send. Please check your internet and try again.';return}
+   sh.querySelector('.ptb').innerHTML='<b>Request sent</b><p>Thank you, '+nm.replace(/[<>&]/g,'')+'. Our team will call you on '+ph+' soon.</p><button type="button" class="sugsend ptx">Done</button>'})}
+});
+</script>
+<script>
 window.PMETA={curry:'Bone-in · with skin',biryani:'Bone-in · big pieces',boneless:'Boneless cubes',c_breast:'Boneless fillet',c_legbl:'Boneless thigh',kabab:'Boneless small cubes',c_keema:'Fresh minced',legs:'Bone-in drumsticks',c_wholeleg:'Leg with thigh',wings:'Whole wings',lollipop:'Ready to marinate',whole:'Whole bird, skinless',c_liver:'Liver + gizzard',c_liveronly:'Only liver',c_gizzard:'Only gizzard',c_soup:'For soup and stock',nati_curry:'Country chicken · bone-in',nati_whole:'Country chicken · whole',mt_curry:'Goat · bone-in',mt_biryani:'Goat · big pieces',mt_boneless:'Goat · boneless',mt_keema:'Goat · fresh minced',mt_chops:'Goat · rib chops',mt_paya:'Goat trotters',mt_liver:'Goat liver',mt_kidney:'Goat kidney',mt_brain:'Goat brain',mt_soup:'For soup and stock'};
 window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';
  var box=meat?'<div class="pinfo"><div><small>Weight</small><b>500 g+</b></div><div><small>Type</small><b>'+(/boneless|minced|fillet|cubes/i.test(m)?'Boneless':'Bone-in')+'</b></div><div><small>Serves</small><b>2–3 / 500 g</b></div></div>':'';
@@ -1128,7 +1162,7 @@ function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { 
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 {
-  var rpc = function rpc(fn, body, cb) {
+  var rpc = window.tcmRpc = function rpc(fn, body, cb) {
     try {
       var x = new XMLHttpRequest();
       x.open('POST', API + fn, true);
@@ -2378,7 +2412,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E5550" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
     b.innerHTML = '<div class="acc-top"><div class="acc-av">' + esc2((nm.trim()[0] || 'T').toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + esc2(nm || 'Welcome to TCM Fresh') + '</b><span>' + (ph ? '+91 ' + esc2(ph) : 'Your details are saved when you order') + '</span></div></div>' + '<div class="lcard" id="acclc"><div class="h"><b>Loyalty card</b><span id="acclcs">' + (ph ? 'Loading…' : 'Order once to start') + '</span></div><div class="lgrid" id="acclg">' + [1, 2, 3, 4, 5, 6].map(function (i) {
       return '<span class="' + (i === 6 ? 'gift' : '') + '">' + (i === 2 || i === 4 ? 'Egg' : i === 6 ? FEE.big === '250g' ? '250 g' : '500 g' : i) + '</span>';
-    }).join('') + '</div><p>1 egg FREE on your 2nd and 4th order · curry cut FREE on the 6th (500 g on your first card, 250 g after)</p></div>' + '<div class="alist">' + '<button type="button" class="arow" data-acc="orders">' + ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>') + '<span class="t"><b>My orders</b><span>Track, pay or reorder</span></span>' + chev + '</button>' + '<button type="button" class="arow" data-acc="addr">' + ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') + '<span class="t"><b>Delivery address</b><span>' + esc2(addr || $('dto').textContent) + '</span></span>' + chev + '</button>' + '<div class="arow" style="cursor:default">' + ic('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5"/>') + '<span class="t"><b>Language</b><span class="seg">' + [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['hi', 'हिंदी']].map(function (x) {
+    }).join('') + '</div><p>1 egg FREE on your 2nd and 4th order · curry cut FREE on the 6th (500 g on your first card, 250 g after)</p></div>' + '<div class="alist">' + '<button type="button" class="arow" data-ptn="1">' + ic('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>') + '<span class="t"><b>Own a meat shop?</b><span>Partner with TCM Fresh</span></span>' + chev + '</button>' + '<button type="button" class="arow" data-acc="orders">' + ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>') + '<span class="t"><b>My orders</b><span>Track, pay or reorder</span></span>' + chev + '</button>' + '<button type="button" class="arow" data-acc="addr">' + ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') + '<span class="t"><b>Delivery address</b><span>' + esc2(addr || $('dto').textContent) + '</span></span>' + chev + '</button>' + '<div class="arow" style="cursor:default">' + ic('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5"/>') + '<span class="t"><b>Language</b><span class="seg">' + [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['hi', 'हिंदी']].map(function (x) {
       return '<button type="button" data-acclang="' + x[0] + '" aria-pressed="' + (lang === x[0]) + '">' + x[1] + '</button>';
     }).join('') + '</span></span></div>' + '<div class="arow" style="cursor:default">' + ic('<path d="M4 7V5h10v2M9 5v14M7 19h4M14 12h7M17.5 12v7M16 19h3"/>') + '<span class="t"><b>Text size</b><span class="seg"><button type="button" data-accbig="0" aria-pressed="' + !big + '">Normal</button><button type="button" data-accbig="1" aria-pressed="' + big + '">Large</button></span></span></div>' + '<a class="arow" href="pay/">' + ic('<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>') + '<span class="t"><b>Track an order</b><span>With your Order ID</span></span>' + chev + '</a>' + '<a class="arow" href="https://wa.me/' + SHOP + '" target="_blank" rel="noopener">' + ic('<path d="M12 21a9 9 0 1 0-9-9c0 1.6.4 3 1.1 4.3L3 21l4.7-1.1A9 9 0 0 0 12 21z"/>') + '<span class="t"><b>Help on WhatsApp</b><span>98458 60268</span></span>' + chev + '</a>' + '<a class="arow" href="tel:+919945894378">' + ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>') + '<span class="t"><b>Call the shop</b><span>99458 94378 · 7 AM – 10 PM</span></span>' + chev + '</a>' + '<button type="button" class="arow" data-acc="sugg">' + ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/>') + '<span class="t"><b>Suggest an item</b><span>Tell us what to add</span></span>' + chev + '</button>' + '<div class="arow" style="cursor:default">' + ic('<path d="M12 8v.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9"/>') + '<span class="t"><b>TCM Fresh</b><span style="white-space:normal">Tamanna Chicken &amp; Mutton Center, Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103</span></span></div>' + '</div>' + (nm || ph ? '<button type="button" class="acc-out" data-acc="forget">Forget my details on this phone</button>' : '');
     if (ph.length === 10) rpc('loyalty_status', {
