@@ -755,6 +755,48 @@ h2.s{font:700 20px/1.25 Poppins,sans-serif!important;letter-spacing:-.3px!import
 .know ul{margin:0;padding:0}.know li:before{content:'';flex:none;width:18px;height:18px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat;margin-top:1px}
 .qpromise{margin:14px 0;padding:16px;border-radius:14px;background:linear-gradient(120deg,#EEF8E8,#fff);border:1px solid #DCEFD0}
 .qpromise b{display:block;font:800 17px/1.3 Poppins,sans-serif;color:#151A13}.qpromise span{font-size:13px;color:var(--muted)}
+
+/* ===== v9: colourful green + cream ===== */
+:root{--cr:#FFFAEB;--cr2:#FFF3D1;--mint:#EAF6E2;--brand:#2A7E14;--brand-deep:#1E6B12}
+body{background:var(--cr)!important}
+section{background:transparent!important}
+section+section{border-top:0!important}
+.cats{background:#fff!important;border-radius:0 0 16px 16px;box-shadow:0 4px 12px -8px rgba(30,80,10,.25)!important}
+.hero{position:relative;margin:12px 0 4px;border-radius:20px;overflow:hidden;background:#F6F1E6;box-shadow:0 6px 20px -10px rgba(60,40,0,.35)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:854/476;object-fit:cover}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,246,236,.97) 0%,rgba(250,246,236,.9) 34%,rgba(250,246,236,0) 58%);pointer-events:none}.htxt{position:absolute;z-index:1;left:0;top:0;bottom:0;width:42%;padding:14px 4px 14px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.hk{font:800 9px Poppins,sans-serif;letter-spacing:1.6px;color:var(--brand)}
+.hero h2{font:800 clamp(16px,4.6vw,30px)/1.12 Poppins,sans-serif;color:#173D0C;margin:0;letter-spacing:-.4px}
+.hbtn{align-self:flex-start;margin-top:4px;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:8px 16px;font:700 13px Poppins,sans-serif;box-shadow:0 4px 10px -4px rgba(30,107,18,.6);cursor:pointer}
+.promise{background:linear-gradient(120deg,#fff,#F3FAEE)!important}
+.rwd{background:linear-gradient(110deg,#FFF1C9,#FFF9E8 60%,#fff)!important;border-color:#F4DE9A!important}
+.rwd .k{color:#9A6A00!important}
+.best,.shopcat{background:#fff!important;border-radius:20px!important;margin-top:14px!important;padding:16px 14px 14px!important;box-shadow:0 2px 10px -6px rgba(60,40,0,.25)!important}
+.scg button:nth-child(5n+1) img{background:var(--mint)}.scg img{padding:4px;background:var(--cr2)}
+.scg button:nth-child(odd) img{box-shadow:0 0 0 3px #E2F1D8}.scg button:nth-child(even) img{box-shadow:0 0 0 3px #FBE9B7}
+main>section:not(.best):not(.shopcat){background:#fff!important;border-radius:20px!important;margin-top:14px!important;padding:16px 14px 12px!important;box-shadow:0 2px 10px -6px rgba(60,40,0,.25)!important}
+h2.s{color:#173D0C!important}
+.item .meta{display:inline-block;background:var(--mint);color:var(--brand-deep);font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:4px}
+.item .meta:empty{display:none}
+.item>.pimg{box-shadow:0 2px 8px -4px rgba(60,40,0,.35)}
+.pinfo{grid-template-columns:repeat(4,1fr)!important}
+.pinfo div:last-child b{color:var(--brand)}.pnote{font-size:11px;color:var(--muted);margin:-6px 0 8px}
+@media (max-width:380px){.pinfo{grid-template-columns:repeat(2,1fr)!important}.pinfo div:nth-child(3){border-left:0}.pinfo div:nth-child(n+3){border-top:1px solid var(--line)}}
+
+.item .meta{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .pr{font-size:15px!important;line-height:1.25}
+.item .pr:not([data-alt]){white-space:normal}
+.item .pr.ru,.item .pr:empty{font-size:12px!important;color:var(--muted)!important;font-weight:600!important}
+/* splash loader */
+#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--cr) 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#splash.out{opacity:0;pointer-events:none}
+.spl{text-align:center}.slogo{font:800 30px Poppins,sans-serif;color:var(--brand);letter-spacing:-.6px}.slogo span{color:#E0A400}
+.sitems{display:flex;gap:18px;justify-content:center;margin:22px 0 14px;height:78px;align-items:flex-end}
+.sitems img{width:64px;height:64px;object-fit:contain;animation:hop 1.1s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(60,40,0,.18))}
+.sitems img:nth-child(2){animation-delay:.18s}.sitems img:nth-child(3){animation-delay:.36s}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-22px) rotate(-8deg)}60%{transform:translateY(-22px) rotate(6deg)}}
+.stx{font:600 13px Poppins,sans-serif;color:#5B6656}
+@media (prefers-reduced-motion:reduce){.sitems img{animation:none}}
 </style>
 </head>
 <body>
@@ -788,6 +830,7 @@ h2.s{font:700 20px/1.25 Poppins,sans-serif!important;letter-spacing:-.3px!import
   <div class="sugg" id="sugg" hidden></div>
 </div></div>
 
+<div id="splash" aria-hidden="true"><div class="spl"><div class="slogo">TCM <span>Fresh</span></div><div class="sitems"><img src="img/ld_chicken.png" alt=""><img src="img/ld_mutton.png" alt=""><img src="img/ld_egg.png" alt=""></div><div class="stx">Getting your fresh cuts ready…</div></div></div>
 <header><div class="wrap">
   <div class="lang notr"><button type="button" id="bigt" aria-pressed="false" aria-label="Bigger text">A+</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="kn">ಕನ</button><button type="button" data-lang="hi">हि</button></div>
   <h1 class="logo notr">TCM <span>Fresh</span></h1>
@@ -799,17 +842,18 @@ h2.s{font:700 20px/1.25 Poppins,sans-serif!important;letter-spacing:-.3px!import
 
 <main>
 <div class="tline"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cut after order</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Never frozen</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Halal</span></div>
+<div class="hero" role="img" aria-label="Fresh chicken, mutton and eggs"><img src="img/banner.jpg?v=11" alt="" width="854" height="476" fetchpriority="high"><div class="htxt"><span class="hk" data-i="hk">FRESH · HALAL</span><h2 data-i="hh">Fresh meat at your door</h2><button type="button" data-cat="sec-items" class="hbtn" data-i="hb">Order now</button></div></div>
 <div class="promise" role="note"><span class="k" data-i="pk">The TCM promise</span><h2 data-i="ph">Cut fresh after you order</h2><ol><li><b data-i="p1">1 · You order</b><span data-i="p1s">Pick a cut and a slot</span></li><li><b data-i="p2">2 · We cut it</b><span data-i="p2s">Butcher cuts it fresh for you</span></li><li><b data-i="p3">3 · At your door</b><span data-i="p3s">Packed and delivered in your slot</span></li></ol></div>
-<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=10" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=10" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=10" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=10" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=10" alt="" width="56" height="56"><span>Masalas</span></button></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=11" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=11" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=11" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=11" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=11" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
-<div class="rwd" role="note"><div><span class="k" data-i="rwk">TCM REWARDS</span><b data-i="rwh">Take the TCM challenge</b><span data-i="rws">Win free eggs along the way and 500 g curry cut FREE when you complete it.</span></div><img src="img/egg_12.jpg?v=10" alt="" width="84" height="84"></div>
+<div class="rwd" role="note"><div><span class="k" data-i="rwk">TCM REWARDS</span><b data-i="rwh">Take the TCM challenge</b><span data-i="rws">Win free eggs along the way and 500 g curry cut FREE when you complete it.</span></div><img src="img/egg_12.jpg?v=11" alt="" width="84" height="84"></div>
 <section class="best" aria-labelledby="bsth"><h2 class="s" id="bsth"><span data-i="bsh">Bestsellers</span></h2><p class="hint sechint" data-i="bss">Most loved by families near you</p><div class="bsrow" id="bsrow"></div></section>
 <section class="shopcat" aria-labelledby="scth"><h2 class="s" id="scth"><span data-i="sch">Shop by category</span></h2><p class="hint sechint" data-i="scs">Fresh meat, cut only after you order</p><div class="scg">
-<button type="button" data-cat="sec-items"><img src="img/cat_chicken.jpg?v=10" alt="" width="80" height="80"><span>Chicken</span></button>
-<button type="button" data-cat="sec-mutton"><img src="img/cat_mutton.jpg?v=10" alt="" width="80" height="80"><span>Mutton</span></button>
-<button type="button" data-cat="sec-eggs"><img src="img/cat_eggs.jpg?v=10" alt="" width="80" height="80"><span>Eggs</span></button>
-<button type="button" data-cat="sec-masala"><img src="img/cat_masala.jpg?v=10" alt="" width="80" height="80"><span>Masalas</span></button>
-<button type="button" data-cat="sec-combo"><img src="img/cat_combo.jpg?v=10" alt="" width="80" height="80"><span>Combos</span></button>
+<button type="button" data-cat="sec-items"><img src="img/cat_chicken.jpg?v=11" alt="" width="80" height="80"><span>Chicken</span></button>
+<button type="button" data-cat="sec-mutton"><img src="img/cat_mutton.jpg?v=11" alt="" width="80" height="80"><span>Mutton</span></button>
+<button type="button" data-cat="sec-eggs"><img src="img/cat_eggs.jpg?v=11" alt="" width="80" height="80"><span>Eggs</span></button>
+<button type="button" data-cat="sec-masala"><img src="img/cat_masala.jpg?v=11" alt="" width="80" height="80"><span>Masalas</span></button>
+<button type="button" data-cat="sec-combo"><img src="img/cat_combo.jpg?v=11" alt="" width="80" height="80"><span>Combos</span></button>
 </div></section>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
@@ -912,7 +956,10 @@ h2.s{font:700 20px/1.25 Poppins,sans-serif!important;letter-spacing:-.3px!import
   <button class="send" id="send" type="button" aria-disabled="true">Place order</button>
 </div></div>
 
-<script>window.LOCALIMG=' biryani boneless c_breast c_gizzard c_keema c_legbl c_liver c_liveronly c_soup c_wholeleg curry egg_1 egg_12 egg_30 egg_6 kabab legs lollipop m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_gg m_ghee m_kabab m_lemon m_pepper m_tandoori mt_biryani mt_boneless mt_brain mt_chops mt_curry mt_keema mt_kidney mt_liver mt_paya mt_soup nati_curry nati_whole whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg?v=10';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=10'};</script>
+<script>window.LOCALIMG=' biryani boneless c_breast c_gizzard c_keema c_legbl c_liver c_liveronly c_soup c_wholeleg curry egg_1 egg_12 egg_30 egg_6 kabab legs lollipop m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_gg m_ghee m_kabab m_lemon m_pepper m_tandoori mt_biryani mt_boneless mt_brain mt_chops mt_curry mt_keema mt_kidney mt_liver mt_paya mt_soup nati_curry nati_whole whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg?v=11';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=11'};</script>
+<script>(function(){var t0=Date.now(),done=0;function hide(){if(done)return;var w=Math.max(0,900-(Date.now()-t0));done=1;setTimeout(function(){var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){e.remove()},400)}},w)}
+function chk(){if(!document.documentElement.classList.contains('ldg'))hide();else setTimeout(chk,150)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',chk);else chk();setTimeout(hide,3500)})();</script>
 <script>
 window.PMETA={curry:'Bone-in · with skin',biryani:'Bone-in · big pieces',boneless:'Boneless cubes',c_breast:'Boneless fillet',c_legbl:'Boneless thigh',kabab:'Boneless small cubes',c_keema:'Fresh minced',legs:'Bone-in drumsticks',c_wholeleg:'Leg with thigh',wings:'Whole wings',lollipop:'Ready to marinate',whole:'Whole bird, skinless',c_liver:'Liver + gizzard',c_liveronly:'Only liver',c_gizzard:'Only gizzard',c_soup:'For soup and stock',nati_curry:'Country chicken · bone-in',nati_whole:'Country chicken · whole',mt_curry:'Goat · bone-in',mt_biryani:'Goat · big pieces',mt_boneless:'Goat · boneless',mt_keema:'Goat · fresh minced',mt_chops:'Goat · rib chops',mt_paya:'Goat trotters',mt_liver:'Goat liver',mt_kidney:'Goat kidney',mt_brain:'Goat brain',mt_soup:'For soup and stock'};
 window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';
@@ -922,6 +969,15 @@ window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.
 (function(){function build(){var r=document.getElementById('bsrow');if(!r)return;var ids=['curry','biryani','boneless','legs','mt_curry','egg_30','c_keema'];var h='';ids.forEach(function(id){var e=document.getElementById('row-'+id);if(!e||e.classList.contains('off'))return;var c=e.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});c.classList.remove('has');h+=c.outerHTML});if(h&&r.innerHTML!==h)r.innerHTML=h;r.closest('section').hidden=!h}
  function go(){build();var it=document.getElementById('items');if(it&&window.MutationObserver){var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(build,150)}).observe(it,{childList:true})}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,300)});else setTimeout(go,300)})();
+</script>
+<script>
+Object.assign(window.PMETA,{c_curry_lg:'Bone-in · big pieces',c_thigh:'Bone-in thigh',c_strips:'Boneless strips',c_drumette:'Wing drumettes',c_neck:'For soup and curry',mt_shoulder:'Goat shoulder',mt_leg:'Goat leg (raan)',mt_heart:'Goat heart',mt_spleen:'Goat spleen (tilli)',mt_head:'Goat head meat',egg_nati:'Country eggs'});
+window.PROT={c_breast:24,c_legbl:19,c_strips:23,kabab:22,boneless:21,c_keema:20,curry:19,'curry-skinless':20,biryani:19,c_curry_lg:19,legs:18,c_thigh:18,c_wholeleg:18,wings:18,lollipop:18,c_drumette:18,whole:19,c_liver:17,c_liveronly:17,c_gizzard:18,c_soup:12,c_neck:15,nati_curry:21,nati_whole:21,mt_curry:20,mt_biryani:20,mt_boneless:21,mt_keema:20,mt_chops:19,mt_shoulder:20,mt_leg:21,mt_paya:15,mt_liver:20,mt_kidney:16,mt_heart:17,mt_brain:10,mt_spleen:18,mt_head:17,mt_soup:12};
+window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';var pr=window.PROT[it.id];
+ var egg=/^egg/.test(it.id);
+ var box=meat?'<div class="pinfo"><div><small>Weight</small><b>500 g+</b></div><div><small>Type</small><b>'+(/boneless|minced|fillet|cubes|strips/i.test(m)?'Boneless':'Bone-in')+'</b></div><div><small>Serves</small><b>2–3</b></div><div><small>Protein*</small><b>'+(pr?'~'+pr+' g':'High')+'</b></div></div><div class="pnote">*Approx. per 100 g raw meat</div>':egg?'<div class="pinfo"><div><small>Pack</small><b>'+(it.id==='egg_30'?'30 eggs':it.id==='egg_12'?'12 eggs':'1 egg')+'</b></div><div><small>Type</small><b>Farm fresh</b></div><div><small>Protein*</small><b>~6 g</b></div><div><small>Use</small><b>Any meal</b></div></div><div class="pnote">*Approx. per egg</div>':'';
+ var know=meat?'<div class="know"><h4>What you get</h4><ul><li>Cut by our butcher only after you order</li><li>Never frozen, never pre-packed</li><li>100% halal</li><li>Cleaned and packed fresh for your slot</li></ul></div><div class="qpromise"><b>You focus on the masala. We take care of the meat.</b><span>The TCM promise: cut fresh after you order.</span></div>':'';
+ return {box:box,know:know};};
 </script>
 <script src="i18n.js?v=34"></script>
 <!-- map: leaflet.min.js is loaded only when the map opens -->
@@ -1402,7 +1458,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (SKINIMG[it.id] && !it.img) {
         var im = document.querySelector('#row-' + it.id + ' .pimg');
         if (im) {
-          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg?v=10';
+          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg?v=11';
           if (im.getAttribute('src') !== want) im.setAttribute('src', want);
         }
       }
@@ -1728,7 +1784,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     b.querySelector('b').textContent = it.n;
     b.querySelector('.opl').innerHTML = it.opts.map(function (o) {
       var r = rateFor(it.id, o);
-      return '<button type="button" data-pick="' + it.id + '|' + o + '"><img src="img/' + it.id + (/^skinless/i.test(o) && SKINIMG[it.id] ? '-skinless' : '') + '.jpg" alt=""><span><b>' + o + '</b><small>' + (r ? '₹' + r + ' / kg' : 'Rate updating') + '</small></span><i>ADD</i></button>';
+      return '<button type="button" data-pick="' + it.id + '|' + o + '"><img src="' + (/^skinless/i.test(o) && SKINIMG[it.id] ? 'img/' + it.id + '-skinless.jpg?v=11' : window.pimgSrc(it)) + '" alt=""><span><b>' + o + '</b><small>' + (r ? '₹' + r + ' / kg' : 'Rate updating') + '</small></span><i>ADD</i></button>';
     }).join('');
     b.hidden = false;
   };
@@ -1762,6 +1818,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
       var r2 = (st.rates2 || {})[it.id];
       e.textContent = it.off ? '' : r ? '₹' + +r + (isPc(it) ? '' : ' / kg') : isPc(it) ? 'Not available today' : 'Rate updating';
+      e.classList.toggle('ru', !r);
       if (it.opts && r2 && st.rates[it.id] && r2 != st.rates[it.id]) {
         var o = st.o[it.id] || it.opts[0];
         var sk = /^skinless/i.test(o);
@@ -1945,7 +2002,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return k !== h;
     });
     ex.innerHTML = '<h3>Explore more</h3><div class="exg">' + o.map(function (k) {
-      return '<button type="button" data-cat="' + k + '" data-ex="1"><img src="img/cat_' + TABIMG[k] + '.jpg?v=10" alt="" loading="lazy"><span>' + TABLBL[k] + '</span></button>';
+      return '<button type="button" data-cat="' + k + '" data-ex="1"><img src="img/cat_' + TABIMG[k] + '.jpg?v=11" alt="" loading="lazy"><span>' + TABLBL[k] + '</span></button>';
     }).join('') + '</div>';
   };
   var tabSec = function tabSec(h) {
@@ -3302,7 +3359,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var imgOf = function imgOf(it) {
     if (!it.img && window.LOCALIMG.indexOf(' '+it.id+' ')<0) return window.pimgSrc(it);
-    return it.img || 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') && SKINIMG[it.id] ? '-skinless' : '') + '.jpg?v=10';
+    return it.img || 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') && SKINIMG[it.id] ? '-skinless' : '') + '.jpg?v=11';
   };
   var priceTxt = function priceTxt(it) {
     var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
