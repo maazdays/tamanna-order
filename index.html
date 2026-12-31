@@ -611,7 +611,7 @@ h2.s{font:600 16px/1.3 Poppins,sans-serif!important;color:#1E1E1E}
 .bar .sum b{font-size:14px}.bar .sum span{font-size:11px}
 .send{font-size:14px;padding:10px 14px;min-height:42px;border-radius:10px}
 .bar.empty{display:none}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:57;background:#fff;border-top:1px solid #E3EEDC;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:57;background:#fff;border-top:1px solid #E3EEDC;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px))}
 .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:#5E5550;font:600 11px Poppins,sans-serif;cursor:pointer}
 .bnav button[aria-current=page]{color:#2A7E14}
 .bnav svg{width:22px;height:22px}
@@ -787,6 +787,28 @@ h2.s{color:#173D0C!important}
 .item .pr{font-size:15px!important;line-height:1.25}
 .item .pr:not([data-alt]){white-space:normal}
 .item .pr.ru,.item .pr:empty{font-size:12px!important;color:var(--muted)!important;font-weight:600!important}
+
+/* v10 offers + clickable */
+.hero,.promise,.rwd{cursor:pointer;transition:transform .15s ease}.hero:active,.promise:active,.rwd:active,.ofc:active,.ofl:active{transform:scale(.98)}
+.offs{margin-top:14px}
+.offt{display:flex;align-items:center;justify-content:space-between;padding:0 2px}.offt h2.s{margin:0!important}
+.seeall{background:none;border:0;color:var(--brand);font:700 13px Poppins,sans-serif;padding:8px 4px;cursor:pointer}
+.offrow{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}.offrow::-webkit-scrollbar{display:none}
+.ofc{flex:0 0 72%;max-width:280px;scroll-snap-align:start;text-align:left;border:0;border-radius:18px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:104px;color:#173D0C;font-family:inherit}
+.ofc small{font:800 10px Poppins,sans-serif;letter-spacing:1.4px;opacity:.85}.ofc b{font:800 17px/1.2 Poppins,sans-serif}.ofc span{font-size:12.5px;opacity:.8}
+.o1{background:linear-gradient(135deg,#2A7E14,#3E9A22);color:#fff}.o2{background:linear-gradient(135deg,#FFE7A3,#FFF4CE)}.o3{background:linear-gradient(135deg,#DDF1CF,#F1FAEA)}.o4{background:linear-gradient(135deg,#FFE1C2,#FFF1E3)}
+.bnav button{min-width:0;font-size:10.5px!important}
+.ofhero{background:linear-gradient(160deg,#2A7E14,#1E6B12);color:#fff;border-radius:20px;padding:18px 16px;margin-bottom:16px}
+.ofhero span{font:800 10px Poppins,sans-serif;letter-spacing:1.6px;color:#FFD54A}.ofhero b{display:block;font:800 21px/1.2 Poppins,sans-serif;margin:6px 0}.ofhero p{font-size:13px;opacity:.9;margin:0 0 12px;line-height:1.45}
+.ofsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;list-style:none;padding:0;margin:0 0 14px}
+.ofsteps li{display:flex;flex-direction:column;align-items:center;gap:4px}.ofsteps em,.ofsteps img{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 14px Poppins,sans-serif;font-style:normal;background:rgba(255,255,255,.16);object-fit:cover}
+.ofsteps li.gift img{box-shadow:0 0 0 3px #FFD54A}.ofsteps small{font-size:10.5px;opacity:.9;text-align:center}
+.ofgo{width:100%;min-height:46px;border:0;border-radius:999px;background:#FFD54A;color:#173D0C;font:800 15px Poppins,sans-serif;cursor:pointer}
+.ofsh{font:800 16px Poppins,sans-serif;color:#173D0C;margin:6px 2px 10px}
+.ofl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #EEE7D6;border-radius:16px;padding:10px;margin-bottom:10px;cursor:pointer;font-family:inherit}
+.ofl img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none}.ofl span{flex:1;display:flex;flex-direction:column;gap:2px}.ofl b{font:700 15px Poppins,sans-serif;color:#173D0C}.ofl small{font-size:12.5px;color:var(--muted);line-height:1.35}.ofl i{font-style:normal;color:var(--brand);font-size:22px}
+.ofcp{border:1.5px dashed #CFE3C2;border-radius:16px;padding:16px;text-align:center;background:#fff;margin-bottom:20px}.ofcp b{display:block;font:700 14px Poppins,sans-serif;color:#173D0C}.ofcp small{color:var(--muted);font-size:12.5px}
+#offpg .pgb{padding-bottom:110px}
 /* splash loader */
 #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--cr) 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
@@ -842,18 +864,25 @@ h2.s{color:#173D0C!important}
 
 <main>
 <div class="tline"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cut after order</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Never frozen</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Halal</span></div>
-<div class="hero" role="img" aria-label="Fresh chicken, mutton and eggs"><img src="img/banner.jpg?v=11" alt="" width="854" height="476" fetchpriority="high"><div class="htxt"><span class="hk" data-i="hk">FRESH · HALAL</span><h2 data-i="hh">Fresh meat at your door</h2><button type="button" data-cat="sec-items" class="hbtn" data-i="hb">Order now</button></div></div>
-<div class="promise" role="note"><span class="k" data-i="pk">The TCM promise</span><h2 data-i="ph">Cut fresh after you order</h2><ol><li><b data-i="p1">1 · You order</b><span data-i="p1s">Pick a cut and a slot</span></li><li><b data-i="p2">2 · We cut it</b><span data-i="p2s">Butcher cuts it fresh for you</span></li><li><b data-i="p3">3 · At your door</b><span data-i="p3s">Packed and delivered in your slot</span></li></ol></div>
-<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=11" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=11" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=11" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=11" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=11" alt="" width="56" height="56"><span>Masalas</span></button></div>
+<div class="hero" data-cat="sec-items" data-ex="1" role="button" tabindex="0" aria-label="Shop fresh chicken"><img src="img/banner.jpg?v=12" alt="" width="854" height="476" fetchpriority="high"><div class="htxt"><span class="hk" data-i="hk">FRESH · HALAL</span><h2 data-i="hh">Fresh meat at your door</h2><span class="hbtn" data-i="hb">Order now</span></div></div>
+<section class="offs" aria-labelledby="offh"><div class="offt"><h2 class="s" id="offh"><span data-i="ofh">Offers for you</span></h2><button type="button" class="seeall" data-nav="offers" data-i="ofa">See all ›</button></div>
+<div class="offrow">
+<button type="button" class="ofc o1" data-nav="offers"><small data-i="o1k">FREE DELIVERY</small><b data-i="o1h">On ₹199+ of chicken or mutton</b><span data-i="o1s">No delivery charge</span></button>
+<button type="button" class="ofc o2" data-nav="offers"><small data-i="o2k">TCM REWARDS</small><b data-i="o2h">1 egg FREE on your 2nd order</b><span data-i="o2s">And again on your 4th</span></button>
+<button type="button" class="ofc o3" data-nav="offers"><small data-i="o3k">6TH ORDER</small><b data-i="o3h">500 g curry cut FREE</b><span data-i="o3s">On your first rewards card</span></button>
+<button type="button" class="ofc o4" data-nav="offers"><small data-i="o4k">COMBOS</small><b data-i="o4h">Family and biryani packs</b><span data-i="o4s">Everything in one tap</span></button>
+</div></section>
+<div class="promise" role="button" tabindex="0" data-cat="sec-items" data-ex="1"><span class="k" data-i="pk">The TCM promise</span><h2 data-i="ph">Cut fresh after you order</h2><ol><li><b data-i="p1">1 · You order</b><span data-i="p1s">Pick a cut and a slot</span></li><li><b data-i="p2">2 · We cut it</b><span data-i="p2s">Butcher cuts it fresh for you</span></li><li><b data-i="p3">3 · At your door</b><span data-i="p3s">Packed and delivered in your slot</span></li></ol></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=12" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=12" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=12" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=12" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=12" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
-<div class="rwd" role="note"><div><span class="k" data-i="rwk">TCM REWARDS</span><b data-i="rwh">Take the TCM challenge</b><span data-i="rws">Win free eggs along the way and 500 g curry cut FREE when you complete it.</span></div><img src="img/egg_12.jpg?v=11" alt="" width="84" height="84"></div>
+<div class="rwd" role="button" tabindex="0" data-nav="offers" aria-label="See rewards and offers"><div><span class="k" data-i="rwk">TCM REWARDS</span><b data-i="rwh">Take the TCM challenge</b><span data-i="rws">Win free eggs along the way and 500 g curry cut FREE when you complete it.</span></div><img src="img/egg_12.jpg?v=12" alt="" width="84" height="84"></div>
 <section class="best" aria-labelledby="bsth"><h2 class="s" id="bsth"><span data-i="bsh">Bestsellers</span></h2><p class="hint sechint" data-i="bss">Most loved by families near you</p><div class="bsrow" id="bsrow"></div></section>
 <section class="shopcat" aria-labelledby="scth"><h2 class="s" id="scth"><span data-i="sch">Shop by category</span></h2><p class="hint sechint" data-i="scs">Fresh meat, cut only after you order</p><div class="scg">
-<button type="button" data-cat="sec-items"><img src="img/cat_chicken.jpg?v=11" alt="" width="80" height="80"><span>Chicken</span></button>
-<button type="button" data-cat="sec-mutton"><img src="img/cat_mutton.jpg?v=11" alt="" width="80" height="80"><span>Mutton</span></button>
-<button type="button" data-cat="sec-eggs"><img src="img/cat_eggs.jpg?v=11" alt="" width="80" height="80"><span>Eggs</span></button>
-<button type="button" data-cat="sec-masala"><img src="img/cat_masala.jpg?v=11" alt="" width="80" height="80"><span>Masalas</span></button>
-<button type="button" data-cat="sec-combo"><img src="img/cat_combo.jpg?v=11" alt="" width="80" height="80"><span>Combos</span></button>
+<button type="button" data-cat="sec-items"><img src="img/cat_chicken.jpg?v=12" alt="" width="80" height="80"><span>Chicken</span></button>
+<button type="button" data-cat="sec-mutton"><img src="img/cat_mutton.jpg?v=12" alt="" width="80" height="80"><span>Mutton</span></button>
+<button type="button" data-cat="sec-eggs"><img src="img/cat_eggs.jpg?v=12" alt="" width="80" height="80"><span>Eggs</span></button>
+<button type="button" data-cat="sec-masala"><img src="img/cat_masala.jpg?v=12" alt="" width="80" height="80"><span>Masalas</span></button>
+<button type="button" data-cat="sec-combo"><img src="img/cat_combo.jpg?v=12" alt="" width="80" height="80"><span>Combos</span></button>
 </div></section>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
@@ -956,10 +985,22 @@ h2.s{color:#173D0C!important}
   <button class="send" id="send" type="button" aria-disabled="true">Place order</button>
 </div></div>
 
-<script>window.LOCALIMG=' biryani boneless c_breast c_gizzard c_keema c_legbl c_liver c_liveronly c_soup c_wholeleg curry egg_1 egg_12 egg_30 egg_6 kabab legs lollipop m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_gg m_ghee m_kabab m_lemon m_pepper m_tandoori mt_biryani mt_boneless mt_brain mt_chops mt_curry mt_keema mt_kidney mt_liver mt_paya mt_soup nati_curry nati_whole whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg?v=11';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=11'};</script>
+<script>window.LOCALIMG=' biryani boneless c_breast c_gizzard c_keema c_legbl c_liver c_liveronly c_soup c_wholeleg curry egg_1 egg_12 egg_30 egg_6 kabab legs lollipop m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_gg m_ghee m_kabab m_lemon m_pepper m_tandoori mt_biryani mt_boneless mt_brain mt_chops mt_curry mt_keema mt_kidney mt_liver mt_paya mt_soup nati_curry nati_whole whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg?v=12';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=12'};</script>
 <script>(function(){var t0=Date.now(),done=0;function hide(){if(done)return;var w=Math.max(0,900-(Date.now()-t0));done=1;setTimeout(function(){var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){e.remove()},400)}},w)}
 function chk(){if(!document.documentElement.classList.contains('ldg'))hide();else setTimeout(chk,150)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',chk);else chk();setTimeout(hide,3500)})();</script>
+<script>
+window.drawOffers=function(F){var b=document.getElementById('offbody');if(!b)return;var big=(F&&F.big==='250g')?'250 g':'500 g',ab=(F&&F.above)||199;
+var steps=[1,2,3,4,5,6].map(function(i){var t=i===2||i===4?'<img src="img/egg_1.jpg?v=12" alt="">':i===6?'<img src="img/curry.jpg?v=12" alt="">':'<em>'+i+'</em>';return '<li class="'+(i===2||i===4||i===6?'gift':'')+'">'+t+'<small>'+(i===2||i===4?'1 egg':i===6?big:'Order '+i)+'</small></li>'}).join('');
+b.innerHTML='<div class="ofhero"><span>TCM REWARDS</span><b>Order 6 times, get '+big+' curry cut FREE</b><p>1 egg FREE on your 2nd and 4th order too. The free item is added to your next order automatically.</p><ol class="ofsteps">'+steps+'</ol><button type="button" class="ofgo" data-gocat="sec-items">Start ordering</button></div>'+
+'<h3 class="ofsh">More offers</h3>'+
+'<button type="button" class="ofl" data-gocat="sec-items"><img src="img/biryani.jpg?v=12" alt=""><span><b>FREE delivery on ₹'+ab+'+</b><small>Add ₹'+ab+' or more of chicken or mutton and pay no delivery charge.</small></span><i>›</i></button>'+
+'<button type="button" class="ofl" data-gocat="sec-combo"><img src="img/cat_combo.jpg?v=12" alt=""><span><b>Combo packs</b><small>Family pack and biryani pack, ready in one tap.</small></span><i>›</i></button>'+
+'<button type="button" class="ofl" data-gocat="sec-eggs"><img src="img/egg_30.jpg?v=12" alt=""><span><b>Eggs by the tray</b><small>Farm fresh eggs with your meat order.</small></span><i>›</i></button>'+
+'<h3 class="ofsh">Coupons</h3><div class="ofcp"><b>No coupon codes right now</b><small>New coupons will show here first.</small></div>';};
+document.addEventListener('click',function(e){var g=e.target.closest('[data-gocat]');if(!g)return;var cat=g.getAttribute('data-gocat');var h=document.querySelector('.bnav [data-nav="home"]');if(h)h.click();setTimeout(function(){var t=document.querySelector('.scg [data-cat="'+cat+'"]')||document.querySelector('.cats [data-cat="'+cat+'"]');if(t)t.click()},60)});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.hero,.promise,.rwd')){e.preventDefault();e.target.click()}});
+</script>
 <script>
 window.PMETA={curry:'Bone-in · with skin',biryani:'Bone-in · big pieces',boneless:'Boneless cubes',c_breast:'Boneless fillet',c_legbl:'Boneless thigh',kabab:'Boneless small cubes',c_keema:'Fresh minced',legs:'Bone-in drumsticks',c_wholeleg:'Leg with thigh',wings:'Whole wings',lollipop:'Ready to marinate',whole:'Whole bird, skinless',c_liver:'Liver + gizzard',c_liveronly:'Only liver',c_gizzard:'Only gizzard',c_soup:'For soup and stock',nati_curry:'Country chicken · bone-in',nati_whole:'Country chicken · whole',mt_curry:'Goat · bone-in',mt_biryani:'Goat · big pieces',mt_boneless:'Goat · boneless',mt_keema:'Goat · fresh minced',mt_chops:'Goat · rib chops',mt_paya:'Goat trotters',mt_liver:'Goat liver',mt_kidney:'Goat kidney',mt_brain:'Goat brain',mt_soup:'For soup and stock'};
 window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';
@@ -971,8 +1012,8 @@ window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,300)});else setTimeout(go,300)})();
 </script>
 <script>
-Object.assign(window.PMETA,{c_curry_lg:'Bone-in · big pieces',c_thigh:'Bone-in thigh',c_strips:'Boneless strips',c_drumette:'Wing drumettes',c_neck:'For soup and curry',mt_shoulder:'Goat shoulder',mt_leg:'Goat leg (raan)',mt_heart:'Goat heart',mt_spleen:'Goat spleen (tilli)',mt_head:'Goat head meat',egg_nati:'Country eggs'});
-window.PROT={c_breast:24,c_legbl:19,c_strips:23,kabab:22,boneless:21,c_keema:20,curry:19,'curry-skinless':20,biryani:19,c_curry_lg:19,legs:18,c_thigh:18,c_wholeleg:18,wings:18,lollipop:18,c_drumette:18,whole:19,c_liver:17,c_liveronly:17,c_gizzard:18,c_soup:12,c_neck:15,nati_curry:21,nati_whole:21,mt_curry:20,mt_biryani:20,mt_boneless:21,mt_keema:20,mt_chops:19,mt_shoulder:20,mt_leg:21,mt_paya:15,mt_liver:20,mt_kidney:16,mt_heart:17,mt_brain:10,mt_spleen:18,mt_head:17,mt_soup:12};
+Object.assign(window.PMETA,{curry_sl:'Bone-in · skinless',biryani_sl:'Bone-in · skinless · big pieces',legs_sl:'Skinless drumsticks',wings_sl:'Skinless wings',whole_sk:'Whole · with skin',c_thighbl:'Boneless thigh fillet',c_steak:'Boneless sliced breast',cc_curry:'Country chicken · bone-in',cc_whole:'Country chicken · whole',nati_curry:'Nati chicken · bone-in',nati_whole:'Nati chicken · whole',mt_lean:'Bone-in · fat trimmed',mt_frontleg:'Goat front leg',mt_tail:'Goat tail',mt_lambkeema:'Minced lamb',c_curry_lg:'Bone-in · big pieces',c_thigh:'Bone-in thigh',c_strips:'Boneless strips',c_drumette:'Wing drumettes',c_neck:'For soup and curry',mt_shoulder:'Goat shoulder',mt_leg:'Goat leg (raan)',mt_heart:'Goat heart',mt_spleen:'Goat spleen (tilli)',mt_head:'Goat head meat',egg_nati:'Country eggs'});
+window.PROT={curry_sl:20,biryani_sl:20,legs_sl:19,wings_sl:19,whole_sk:18,c_thighbl:19,c_steak:24,cc_curry:21,cc_whole:21,mt_lean:21,mt_frontleg:20,mt_tail:15,mt_lambkeema:17,c_breast:24,c_legbl:19,c_strips:23,kabab:22,boneless:21,c_keema:20,curry:19,'curry-skinless':20,biryani:19,c_curry_lg:19,legs:18,c_thigh:18,c_wholeleg:18,wings:18,lollipop:18,c_drumette:18,whole:19,c_liver:17,c_liveronly:17,c_gizzard:18,c_soup:12,c_neck:15,nati_curry:21,nati_whole:21,mt_curry:20,mt_biryani:20,mt_boneless:21,mt_keema:20,mt_chops:19,mt_shoulder:20,mt_leg:21,mt_paya:15,mt_liver:20,mt_kidney:16,mt_heart:17,mt_brain:10,mt_spleen:18,mt_head:17,mt_soup:12};
 window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';var pr=window.PROT[it.id];
  var egg=/^egg/.test(it.id);
  var box=meat?'<div class="pinfo"><div><small>Weight</small><b>500 g+</b></div><div><small>Type</small><b>'+(/boneless|minced|fillet|cubes|strips/i.test(m)?'Boneless':'Bone-in')+'</b></div><div><small>Serves</small><b>2–3</b></div><div><small>Protein*</small><b>'+(pr?'~'+pr+' g':'High')+'</b></div></div><div class="pnote">*Approx. per 100 g raw meat</div>':egg?'<div class="pinfo"><div><small>Pack</small><b>'+(it.id==='egg_30'?'30 eggs':it.id==='egg_12'?'12 eggs':'1 egg')+'</b></div><div><small>Type</small><b>Farm fresh</b></div><div><small>Protein*</small><b>~6 g</b></div><div><small>Use</small><b>Any meal</b></div></div><div class="pnote">*Approx. per egg</div>':'';
@@ -1458,7 +1499,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (SKINIMG[it.id] && !it.img) {
         var im = document.querySelector('#row-' + it.id + ' .pimg');
         if (im) {
-          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg?v=11';
+          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg?v=12';
           if (im.getAttribute('src') !== want) im.setAttribute('src', want);
         }
       }
@@ -1784,7 +1825,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     b.querySelector('b').textContent = it.n;
     b.querySelector('.opl').innerHTML = it.opts.map(function (o) {
       var r = rateFor(it.id, o);
-      return '<button type="button" data-pick="' + it.id + '|' + o + '"><img src="' + (/^skinless/i.test(o) && SKINIMG[it.id] ? 'img/' + it.id + '-skinless.jpg?v=11' : window.pimgSrc(it)) + '" alt=""><span><b>' + o + '</b><small>' + (r ? '₹' + r + ' / kg' : 'Rate updating') + '</small></span><i>ADD</i></button>';
+      return '<button type="button" data-pick="' + it.id + '|' + o + '"><img src="' + (/^skinless/i.test(o) && SKINIMG[it.id] ? 'img/' + it.id + '-skinless.jpg?v=12' : window.pimgSrc(it)) + '" alt=""><span><b>' + o + '</b><small>' + (r ? '₹' + r + ' / kg' : 'Rate updating') + '</small></span><i>ADD</i></button>';
     }).join('');
     b.hidden = false;
   };
@@ -2002,7 +2043,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return k !== h;
     });
     ex.innerHTML = '<h3>Explore more</h3><div class="exg">' + o.map(function (k) {
-      return '<button type="button" data-cat="' + k + '" data-ex="1"><img src="img/cat_' + TABIMG[k] + '.jpg?v=11" alt="" loading="lazy"><span>' + TABLBL[k] + '</span></button>';
+      return '<button type="button" data-cat="' + k + '" data-ex="1"><img src="img/cat_' + TABIMG[k] + '.jpg?v=12" alt="" loading="lazy"><span>' + TABLBL[k] + '</span></button>';
     }).join('') + '</div>';
   };
   var tabSec = function tabSec(h) {
@@ -2291,6 +2332,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       } catch (_) {}
       navMark('cats');
       openCat('items');
+      return;
+    }
+    if (n === 'offers') {
+      openPg('offpg');
+      navMark('offers');
+      try { window.drawOffers(FEE); } catch (_) {}
       return;
     }
     if (n === 'orders') {
@@ -3359,7 +3406,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var imgOf = function imgOf(it) {
     if (!it.img && window.LOCALIMG.indexOf(' '+it.id+' ')<0) return window.pimgSrc(it);
-    return it.img || 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') && SKINIMG[it.id] ? '-skinless' : '') + '.jpg?v=11';
+    return it.img || 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') && SKINIMG[it.id] ? '-skinless' : '') + '.jpg?v=12';
   };
   var priceTxt = function priceTxt(it) {
     var r = it.opts ? rateFor(it.id, st.o[it.id] || it.opts[0]) : st.rates[it.id];
@@ -3891,7 +3938,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   });
 })();
 </script>
-<nav class="bnav" aria-label="Main"><button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-nav="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Categories</span></button><button type="button" data-nav="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Orders</span></button><button type="button" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Account</span></button></nav>
+<nav class="bnav" aria-label="Main"><button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" data-nav="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Categories</span></button><button type="button" data-nav="offers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/></svg><span>Offers</span></button><button type="button" data-nav="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Orders</span></button><button type="button" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Account</span></button></nav>
+<div class="pgx" id="offpg" hidden role="region" aria-label="Offers"><div class="pgh">Offers</div><div class="pgb" id="offbody"></div></div>
 <div class="pgx" id="ordpg" hidden role="region" aria-label="My orders"><div class="pgh">My orders</div><div class="pgb" id="ordbody"></div></div>
 <div class="pgx" id="accpg" hidden role="region" aria-label="Account"><div class="pgh">Account</div><div class="pgb" id="accbody"></div></div>
 <div class="pdback" id="pdback" hidden></div>
