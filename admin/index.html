@@ -31,7 +31,7 @@ button,select,input,textarea{font:inherit}
 .tabs{display:flex;gap:6px;padding:10px max(3vw,12px) 0;overflow-x:auto;background:#fff;border-bottom:1px solid #CFE3C2}
 .tabs[hidden],.top button[hidden]{display:none}
 .tabs button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:600;color:#55604F;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{color:#2F8A17;border-color:#2F8A17}
+.tabs button[aria-current=true]{color:#2F8A17;border-color:#2F8A17}
 main{padding:14px max(3vw,12px) 60px}
 .card{background:#fff;border:1px solid #CFE3C2;border-radius:14px;padding:16px}
 .center{max-width:420px;margin:40px auto}
@@ -109,7 +109,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #DDF2CC;border-color:#
 #store.open{background:#2F8A17;color:#fff;border-color:#2F8A17}#store.closed{background:#b35c00;border-color:#b35c00;color:#fff}
 .tabs{background:#fff;padding:8px max(3vw,12px);gap:6px;border-bottom:1px solid #CFE3C2;position:sticky;top:58px;z-index:19}
 .tabs button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;color:#55604F;background:#F3FAEC}
-.tabs button[aria-selected=true]{background:#2F8A17;color:#fff}
+.tabs button[aria-current=true]{background:#2F8A17;color:#fff}
 .tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}th,td{white-space:nowrap}}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 main{max-width:1280px;margin:0 auto}
@@ -209,14 +209,14 @@ td{border-color:var(--border)}
 @media (min-width:1000px){
   .tabs{position:fixed;left:0;top:76px;bottom:0;width:210px;flex-direction:column;gap:4px;padding:12px;background:var(--card);border:0;box-shadow:var(--sh);border-radius:0 16px 0 0;overflow-y:auto;z-index:15}
   .tabs button{text-align:left;border-radius:12px;padding:11px 14px;background:transparent;color:var(--ink);font-size:14px}
-  .tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+  .tabs button[aria-current=true]{background:var(--brand);color:#fff}
   main{margin-left:210px;max-width:none}
 }
 /* phone: bottom tab bar */
 @media (max-width:999px){
   .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;display:flex;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--border);box-shadow:0 -2px 10px rgba(0,0,0,.06);overflow:visible}
   .tabs button{flex:1 1 0;background:transparent;border-radius:12px;padding:10px 2px;font-size:12px;min-height:48px;color:var(--muted)}
-  .tabs button[aria-selected=true]{background:var(--soft);color:var(--brand-deep)}
+  .tabs button[aria-current=true]{background:var(--soft);color:var(--brand-deep)}
   .tabs button:not([data-main]):not(.more){display:none}
   .tabs .more{display:block}
   .tabs.open{flex-wrap:wrap}
@@ -429,7 +429,7 @@ body.dark .proof[style*="background:#fff"]{background:var(--card)!important;bord
   <button id="logout" type="button" hidden>Logout</button>
 </div>
 <nav class="tabs" id="tabs" hidden>
-  <button data-main data-t="orders" aria-selected="true">Orders</button>
+  <button data-main data-t="orders" aria-current="true">Orders</button>
   <button data-main data-t="rates">Rates</button>
   <button data-main data-t="riders">Riders</button>
   <button data-t="prep">Prep list</button>
@@ -588,7 +588,7 @@ async function boot(){
   if(role!=='owner'&&role!=='staff'){return requestView()}
   document.getElementById('tabs').hidden=false;document.getElementById('sound').hidden=false;document.getElementById('store').hidden=false;S.settings&&drawQsw();
   if(role!=='owner'){document.querySelector('[data-t=team]').hidden=true;document.querySelector('[data-t=settings]').hidden=true}
-  keepAwake();await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'))}render();
+  keepAwake();await loadSettings();await loadStaff();await loadRates();await loadOrders(true);listen();if(!ratesSet()){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.t==='rates'))}render();
 }
 async function requestView(){
   const {data:req}=await sb.from('staff_requests').select('*').eq('user_id',S.me.id).maybeSingle();
@@ -608,7 +608,7 @@ document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();loca
 document.getElementById('sound').onclick=e=>{S.sound=!S.sound;e.target.textContent=S.sound?'Sound on':'Sound off';e.target.classList.toggle('on',S.sound);if(S.sound)beep()};
 (function(){const d=document.getElementById('dark');const on=()=>{let v=false;try{v=localStorage.getItem('tcm_dark')==='1'}catch(_){}document.body.classList.toggle('dark',v);d.classList.toggle('on',v);d.textContent=v?'Day':'Night'};on();d.onclick=()=>{try{localStorage.setItem('tcm_dark',document.body.classList.contains('dark')?'0':'1')}catch(_){}on()};
   const td=document.getElementById('tdate');const upd=()=>{td.textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};upd();setInterval(upd,60000)})();
-document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const nv=document.getElementById('tabs');if(b.id==='morebtn'){nv.classList.toggle('open');return}if(b.id==='logout2'){document.getElementById('logout').click();return}nv.classList.remove('open');S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));app.classList.add('enter');render();window.scrollTo({top:0});setTimeout(()=>app.classList.remove('enter'),300)};
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const nv=document.getElementById('tabs');if(b.id==='morebtn'){nv.classList.toggle('open');return}if(b.id==='logout2'){document.getElementById('logout').click();return}nv.classList.remove('open');S.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));app.classList.add('enter');render();window.scrollTo({top:0});setTimeout(()=>app.classList.remove('enter'),300)};
 
 /* ---------- data ---------- */
 async function loadSettings(){const {data}=await sb.from('settings').select('*');S.settings={};(data||[]).forEach(r=>S.settings[r.key]=r.value);drawStore()}
@@ -654,7 +654,7 @@ function itemsManager(){const all=S.rates.slice().sort((a,b)=>(a.sort||100)-(b.s
   <h3>Add a new item</h3>
   <label>Name</label><input id="ni_n" placeholder="e.g. Country Chicken (Natti Koli)">
   <label>Short description</label><input id="ni_d" placeholder="e.g. Medium size pieces">
-  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Sold by</label><select id="ni_u"><option value="kg">Per kg (meat)</option><option value="pc">Per piece / pack</option></select></div>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Sold by</label><select id="ni_u" aria-label="Sold by"><option value="kg">Per kg (meat)</option><option value="pc">Per piece / pack</option></select></div>
   <div></div></div>
   <label><input type="checkbox" id="ni_skin" style="width:auto"> Ask "With skin / Skinless"</label>
   <button class="btn full" id="ni_add" type="button">Add item</button><p class="muted">After adding, set its rate above and tap Save.</p></div>`}
@@ -922,7 +922,7 @@ app.addEventListener('click',async e=>{
   const un=e.target.closest('[data-undo]');if(un){const pd=S.pend[un.dataset.undo];if(pd){clearTimeout(pd.tm);delete S.pend[un.dataset.undo];document.querySelectorAll('.toast.u').forEach(x=>x.remove());render();toast('Undone')}return}
   const fj=e.target.closest('[data-jump]');if(fj){S.stab=fj.dataset.jump;render();const c=app.querySelector('.col.'+fj.dataset.jump);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(e.target.closest('[data-keeprates]')){const today=istToday();for(const r of S.rates.filter(rateLive)){const {error}=await sb.from('prices').update({set_on:today}).eq('item_id',r.item_id);if(error)return toast(error.message)}await loadRates();render();return toast('Same rates kept for today')}
-  if(e.target.closest('[data-gorates]')){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='rates'));return render()}
+  if(e.target.closest('[data-gorates]')){S.tab='rates';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.t==='rates'));return render()}
   if(e.target.closest('[data-busy]')){window.scrollTo({top:0,behavior:'smooth'});document.getElementById('store').click();return toast('Tap the top switch again to turn on Busy mode')}
   const b=e.target.closest('[data-act]');if(!b)return;
   const o=S.orders.find(x=>String(x.id)===b.dataset.id);if(!o)return;
@@ -1067,7 +1067,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   var d=document.createElement('div');d.className='toast';d.textContent='Dashboard updated ';var b=document.createElement('button');b.className='undo';b.textContent='REFRESH';b.onclick=function(){location.reload()};d.appendChild(b);document.body.appendChild(d)}).catch(function(){})}
  setTimeout(check,4000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=1796475324;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W='202612311056';function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.web&&j.web>W&&!document.querySelector('#smsheet')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,4000);setInterval(ck,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 <script>(function(){var I={orders:'<path d="M6 2h12l2 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M4 6h16M9 10h6M9 14h6"/>',rates:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',riders:'<circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h2l3 8.5M5.5 17.5 9 9h5l3 8.5M12 9V6"/>',customers:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',prep:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',weekly:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',reviews:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',team:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',reports:'<path d="M3 3v18h18M7 15l4-4 3 3 6-6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 function ic(){document.querySelectorAll('#tabs button').forEach(function(b){var k=b.dataset.t||(b.classList.contains('more')?'more':'');if(!I[k]||b.querySelector('svg'))return;b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')})}
 function hh(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}

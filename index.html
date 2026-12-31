@@ -2,7 +2,7 @@
 <html lang="en" class="ldg">
 <head>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Poppins:wght@500;600;700;800&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TCM Fresh – Order fresh chicken</title>
@@ -17,7 +17,7 @@
    COLOUR and TYPE: shop-board green #2A7E14, white, fresh red #C62828; Baloo 2 + Inter
    LAYOUT: location sheet first; then sticky "Delivering to" bar, one calm column, sticky send bar */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#F3FAEC;color:#1A1F17;font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:hidden;padding-bottom:110px}
+body{margin:0;background:#F3FAEC;color:#1A1F17;font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
 button{font-family:inherit}
 /* location sheet */
 #locsheet{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:50;display:flex;flex-direction:column}
@@ -540,7 +540,7 @@ html.ldg .pr[data-alt]::after{display:none}
 
 /* ===== desktop web layout v2: list left, order panel right ===== */
 @media (min-width:1000px){
-  main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"cats side" "list side";max-width:1240px;padding:0 20px;column-gap:24px;row-gap:0}
+  main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"promise side" "cats side" "list side";grid-template-rows:auto auto 1fr;max-width:1240px;padding:0 20px;column-gap:24px;row-gap:0}
   #cats{grid-area:cats;position:-webkit-sticky;position:sticky;top:76px;z-index:6;background:var(--bg);margin:0;padding:12px 0 10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
   #cats button{flex-direction:row;justify-content:center;gap:10px;padding:8px 10px;min-height:0}
   #cats button img{width:40px!important;height:40px!important}
@@ -667,6 +667,23 @@ body.co .cohead button{color:#1E1E1E!important;background:#F5F7F3!important}
 @media (max-width:379px){#items,#mutton,#eggs,#addons,.cpmore,#cpslot>div{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cats button span{font-size:11px!important}.item .step output{font-size:12px}}
 @media (min-width:1000px){.bnav{left:20px!important;margin-left:0!important;width:400px!important;border-radius:16px 16px 0 0}}
 #myo{display:none!important}
+
+/* ===== v6: premium layer ===== */
+:root{--cream:#FBF8F1;--gold:#B8892B;--gold-soft:#F4E7C6}
+body{background:var(--cream)!important}
+h2.s,.headline,.pd h2{font-family:Fraunces,Georgia,serif!important;font-weight:600!important;letter-spacing:-.2px}
+.bs{background:linear-gradient(135deg,#E9CF8C,#C9A04A)!important;color:#2B1E04!important;font-size:9px!important;letter-spacing:.6px!important;text-transform:uppercase;padding:3px 7px!important;border-radius:4px!important;box-shadow:0 1px 2px rgba(60,40,0,.18)}
+.promise{grid-area:promise;margin:10px 0 12px;border-radius:18px;background:linear-gradient(135deg,#1E6B12,#123F0B);color:#FBF8F1;padding:14px 14px 12px;position:relative;overflow:hidden}
+.promise:after{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(233,207,140,.22),transparent 70%)}
+.promise .k{display:inline-block;font:700 10px Poppins,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#E9CF8C;margin-bottom:2px}
+.promise h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 10px;color:#fff;text-wrap:balance}
+.promise ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.promise li{background:rgba(255,255,255,.08);border:1px solid rgba(233,207,140,.25);border-radius:12px;padding:8px 8px 7px;font-size:11.5px;line-height:1.3}
+.promise li b{display:block;font:700 11px Poppins,sans-serif;color:#E9CF8C;margin-bottom:2px}
+@media (min-width:900px){.promise{padding:18px 20px}.promise h2{font-size:24px}.promise li{font-size:13px}}
+@media (max-width:430px){.item .step{min-width:0!important}.item .step button{flex:0 0 26px;width:26px!important;font-size:16px;padding:0}.item .step output{font-size:12px!important;letter-spacing:-.3px;padding:0 1px;min-width:0!important;overflow:hidden;white-space:nowrap}}
+a,button,label,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:3px solid #E9CF8C;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -711,6 +728,7 @@ body.co .cohead button{color:#1E1E1E!important;background:#F5F7F3!important}
 
 <main>
 <div class="tline"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cut after order</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Never frozen</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Halal</span></div>
+<div class="promise" role="note"><span class="k" data-i="pk">The TCM promise</span><h2 data-i="ph">Cut fresh after you order</h2><ol><li><b data-i="p1">1 · You order</b><span data-i="p1s">Pick a cut and a slot</span></li><li><b data-i="p2">2 · We cut it</b><span data-i="p2s">Butcher cuts it fresh for you</span></li><li><b data-i="p3">3 · At your door</b><span data-i="p3s">Packed and delivered in your slot</span></li></ol></div>
 <div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=3" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=3" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=3" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=3" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=3" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
@@ -814,7 +832,8 @@ body.co .cohead button{color:#1E1E1E!important;background:#F5F7F3!important}
   <button class="send" id="send" type="button" aria-disabled="true">Place order</button>
 </div></div>
 
-<script src="i18n.js?v=31"></script>
+<script>window.LOCALIMG=' biryani boneless c_keema curry egg_1 egg_12 egg_30 egg_6 kabab legs m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_ghee m_kabab m_pepper m_tandoori mt_biryani mt_boneless mt_chops mt_curry mt_keema whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=3'};</script>
+<script src="i18n.js?v=32"></script>
 <!-- map: leaflet.min.js is loaded only when the map opens -->
 <script>
 /* polyfills for old phones */
@@ -2723,7 +2742,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var BSL = ['curry', 'mt_curry', 'egg_12', 'm_chicken'];
   var rowHTML = function rowHTML(it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(it.img || 'img/' + it.id + '.jpg', "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Out of stock</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(window.pimgSrc(it), "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Out of stock</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   };
