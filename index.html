@@ -814,6 +814,49 @@ h2.s{color:#173D0C!important}
 .htrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px;gap:0}.htrack::-webkit-scrollbar{display:none}
 .htrack .hero{flex:0 0 100%;scroll-snap-align:start;margin:0!important;border-radius:20px}
 .hdots{display:flex;justify-content:center;gap:6px;margin-top:8px}.hdots i{width:6px;height:6px;border-radius:999px;background:#D9D2BF;transition:width .25s,background .25s}.hdots i.on{width:18px;background:var(--brand)}
+
+/* v11: notify, bulk, bigger stepper */
+.item.off{filter:none!important;background:#fff!important;opacity:1!important}.item.off .n{color:inherit!important}.item.off .pimg{opacity:.88}
+.oosr{grid-area:act;grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:4px}.oosr .oos{align-self:flex-start}
+.oos{font-size:12px;font-weight:700;color:#B25E00;background:#FFF1DC;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ntf{min-height:40px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;border-radius:11px;padding:0 12px;font:700 13px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+.ntf.on{border-color:#CFE3C2;color:#5B7A4E;background:#F1FAEA}
+.item .step button{flex:0 0 40px!important;width:40px!important;height:42px!important;font-size:22px!important}
+.item .step{min-height:42px!important}.item .step output{font-size:14px!important;font-weight:800!important}
+.item .addb{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.item .addb:before{line-height:44px!important}
+.bsrow .item.has .step{display:flex!important}.bsrow .item.has .addb{display:none!important}
+.chg,.seeall{min-height:44px}
+#bulksh{position:fixed;inset:0;z-index:90;background:rgba(20,30,15,.45);display:flex;align-items:flex-end;justify-content:center}#bulksh[hidden]{display:none}
+.bk{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.bkh{width:40px;height:4px;border-radius:4px;background:#D6DCD0;margin:0 auto 6px}.bk b{font:800 19px Poppins,sans-serif;color:#173D0C}.bk p{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.bkw,.bkc,.bkx{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font:700 15px Poppins,sans-serif;text-decoration:none;cursor:pointer}
+.bkw{background:var(--brand);color:#fff}.bkc{border:1.5px solid var(--brand);color:var(--brand)}.bkx{border:0;background:#F3F1EA;color:#3A4A33}
+#tt3{position:fixed;left:50%;bottom:150px;transform:translate(-50%,20px);background:#173D0C;color:#fff;padding:10px 16px;border-radius:12px;font:600 13px Poppins,sans-serif;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:95}#tt3.on{opacity:1;transform:translate(-50%,0)}
+
+/* v12: standard app sizes */
+.hslider,.offs{grid-column:1/-1;min-width:0}.htrack{min-width:0}
+body{font-size:14px}
+h2.s{font:700 17px/1.25 Poppins,sans-serif!important}
+.sechint,.hint.sechint{font-size:12px!important}
+.item .n{font:600 13px/1.3 Poppins,sans-serif!important}
+.item .meta{font-size:10px!important;padding:1px 7px!important}
+.item>div .d,.item .d{font-size:11.5px!important}
+.item .pr{font-size:13.5px!important}
+.item .pr.ru{font-size:11px!important}
+.item img.pimg,.item>.pimg{aspect-ratio:5/4!important;height:auto!important;object-fit:cover}
+.bsrow .item{flex:0 0 44%!important;max-width:190px!important}
+.hero h2{font-size:clamp(15px,4.3vw,24px)!important}.hk{font-size:8.5px!important;letter-spacing:1.2px!important}.hbtn{font-size:12px!important;padding:6px 12px!important}
+.ofc{flex:0 0 62%!important;min-height:84px!important;padding:12px 13px!important;border-radius:16px!important}.ofc b{font-size:14.5px!important}.ofc small{font-size:9px!important}.ofc span{font-size:11.5px!important}
+.rwd b{font-size:15px!important}.rwd span:not(.k){font-size:12px!important}.rwd img{width:64px!important;height:64px!important}
+.promise h2{font-size:16px!important}.promise li b{font-size:12.5px!important}.promise li span{font-size:11px!important}
+.scg span{font-size:11.5px!important}.scg img{width:64px!important;height:64px!important}
+.cats [data-cat]{font-size:13.5px!important}
+.mtxt{font-size:12px!important}
+.ofhero b{font-size:18px!important}.ofl b{font-size:14px!important}.ofl small{font-size:12px!important}.ofl img{width:52px!important;height:52px!important}
+.pd .n,.pd h3,.pd h2{font-size:18px!important}
+.bk b{font-size:17px!important}.bk p{font-size:13px!important}
+@media (min-width:900px){.item img.pimg{aspect-ratio:4/3!important}}
+.chg{min-height:40px!important}
 /* splash loader */
 #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--cr) 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
@@ -1026,12 +1069,26 @@ if(L.length>1&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 </script>
 <script>
+window.MAXKG=5;window.MAXPC=10;window.SHOPWA='919845860268';window.SHOPTEL='919945894378';
+window.showBulk=function(it,pc){var d=document.getElementById('bulksh');if(!d){d=document.createElement('div');d.id='bulksh';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
+var n=it?it.n:'';var msg='Hi TCM Fresh, I need a bulk order of '+n+' (more than '+(pc?window.MAXPC+' packs':window.MAXKG+' kg')+'). Please call me.';
+d.innerHTML='<div class="bk"><div class="bkh"></div><b>Need more than '+(pc?window.MAXPC+' packs':window.MAXKG+' kg')+'?</b><p>For functions, parties and big family orders we cut it fresh for you. Tell us the quantity and date, and we will confirm the rate and slot.</p><a class="bkw" href="https://wa.me/'+window.SHOPWA+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Order bulk on WhatsApp</a><a class="bkc" href="tel:+'+window.SHOPTEL+'">Call the shop</a><button type="button" class="bkx">Keep '+(pc?window.MAXPC+' packs':window.MAXKG+' kg')+'</button></div>';
+d.hidden=false};
+document.addEventListener('click',function(e){var d=document.getElementById('bulksh');if(d&&!d.hidden&&(e.target===d||e.target.closest('.bkx'))){d.hidden=true}
+var n=e.target.closest('[data-ntf]');if(n){var id=n.getAttribute('data-ntf'),L=[];try{L=JSON.parse(localStorage.getItem('tcm_ntf')||'[]')}catch(_){}if(L.indexOf(id)<0)L.push(id);try{localStorage.setItem('tcm_ntf',JSON.stringify(L))}catch(_){}n.textContent='We\u2019ll tell you';n.disabled=true;n.classList.add('on');var t=document.getElementById('tt2');if(window.toastN)window.toastN('Saved. When it is back in stock, you will see it here first.')}});
+window.toastN=function(m){var t=document.getElementById('tt3');if(!t){t=document.createElement('div');t.id='tt3';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.className='on';clearTimeout(window._tt3);window._tt3=setTimeout(function(){t.className=''},3200)};
+(function(){function chk(){var L=[];try{L=JSON.parse(localStorage.getItem('tcm_ntf')||'[]')}catch(_){}if(!L.length)return;var back=[],left=[];L.forEach(function(id){var r=document.getElementById('row-'+id);if(r&&!r.classList.contains('off')){back.push(r.querySelector('.n')?r.querySelector('.n').textContent:id)}else{left.push(id);if(r){var b=r.querySelector('[data-ntf]');if(b){b.textContent='We\u2019ll tell you';b.disabled=true;b.classList.add('on')}}}});if(back.length){window.toastN(back.join(', ')+' is back in stock!');try{localStorage.setItem('tcm_ntf',JSON.stringify(left))}catch(_){}}}
+setTimeout(chk,4000)})();
+</script>
+<script>
 window.PMETA={curry:'Bone-in · with skin',biryani:'Bone-in · big pieces',boneless:'Boneless cubes',c_breast:'Boneless fillet',c_legbl:'Boneless thigh',kabab:'Boneless small cubes',c_keema:'Fresh minced',legs:'Bone-in drumsticks',c_wholeleg:'Leg with thigh',wings:'Whole wings',lollipop:'Ready to marinate',whole:'Whole bird, skinless',c_liver:'Liver + gizzard',c_liveronly:'Only liver',c_gizzard:'Only gizzard',c_soup:'For soup and stock',nati_curry:'Country chicken · bone-in',nati_whole:'Country chicken · whole',mt_curry:'Goat · bone-in',mt_biryani:'Goat · big pieces',mt_boneless:'Goat · boneless',mt_keema:'Goat · fresh minced',mt_chops:'Goat · rib chops',mt_paya:'Goat trotters',mt_liver:'Goat liver',mt_kidney:'Goat kidney',mt_brain:'Goat brain',mt_soup:'For soup and stock'};
 window.pdExtra=function(it,c){var meat=c==='chicken'||c==='mutton';var m=window.PMETA[it.id]||'';
  var box=meat?'<div class="pinfo"><div><small>Weight</small><b>500 g+</b></div><div><small>Type</small><b>'+(/boneless|minced|fillet|cubes/i.test(m)?'Boneless':'Bone-in')+'</b></div><div><small>Serves</small><b>2–3 / 500 g</b></div></div>':'';
  var know=meat?'<div class="know"><h4>What you get</h4><ul><li>Cut by our butcher only after you order</li><li>Never frozen, never pre-packed</li><li>100% halal</li><li>Cleaned and packed fresh for your slot</li></ul></div><div class="qpromise"><b>You focus on the masala. We take care of the meat.</b><span>The TCM promise: cut fresh after you order.</span></div>':'';
  return {box:box,know:know};};
-(function(){function build(){var r=document.getElementById('bsrow');if(!r)return;var ids=['curry','biryani','boneless','legs','mt_curry','egg_30','c_keema'];var h='';ids.forEach(function(id){var e=document.getElementById('row-'+id);if(!e||e.classList.contains('off'))return;var c=e.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});c.classList.remove('has');h+=c.outerHTML});if(h&&r.innerHTML!==h)r.innerHTML=h;r.closest('section').hidden=!h}
+(function(){function build(){var r=document.getElementById('bsrow');if(!r)return;var ids=['curry','biryani','boneless','legs','mt_curry','egg_30','c_keema'];var h='';ids.forEach(function(id){var e=document.getElementById('row-'+id);if(!e||e.classList.contains('off'))return;var c=e.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});c.setAttribute('data-src',id);h+=c.outerHTML});if(h&&r.innerHTML!==h)r.innerHTML=h;r.closest('section').hidden=!h;window.syncBest()}
+ window.syncBest=function(){document.querySelectorAll('#bsrow [data-src]').forEach(function(c){var o=document.getElementById('row-'+c.getAttribute('data-src'));if(!o)return;c.classList.toggle('has',o.classList.contains('has'));var a=o.querySelector('.step output'),b=c.querySelector('.step output');if(a&&b)b.textContent=a.textContent})};
+ document.addEventListener('click',function(){setTimeout(window.syncBest,30)});
  function go(){build();var it=document.getElementById('items');if(it&&window.MutationObserver){var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(build,150)}).observe(it,{childList:true})}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,300)});else setTimeout(go,300)})();
 </script>
@@ -2960,7 +3017,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   };
   var BSL = ['curry', 'mt_curry', 'egg_12', 'm_chicken'];
   var rowHTML = function rowHTML(it) {
-    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(window.pimgSrc(it), "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"meta\">").concat(window.PMETA[it.id]||'', "</div><div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="d">Out of stock</div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
+    return "\n  <div class=\"item".concat(it.off ? ' off' : '', "\" id=\"row-").concat(it.id, "\">\n    <img class=\"pimg\" data-open=\"").concat(it.id, "\" src=\"").concat(window.pimgSrc(it), "\" alt=\"").concat(it.n, "\" loading=\"lazy\" onerror=\"this.outerHTML='<div class=&quot;noimg&quot;>").concat(initials(it.n), "</div>'\">").concat(BSL.indexOf(it.id) >= 0 && !it.off ? '<span class="bs">Bestseller</span>' : '', "\n    <div data-open=\"").concat(it.id, "\"><div class=\"n\">").concat(it.n, "</div>").concat(it.kn || KN[it.id] ? "<div class=\"kn\" lang=\"kn\">".concat(it.kn || KN[it.id], "</div>") : '', "<div class=\"meta\">").concat(window.PMETA[it.id]||'', "</div><div class=\"d\">").concat(it.d, "</div><div class=\"pr\" id=\"pr-").concat(it.id, "\"></div></div>\n    ").concat(it.off ? '<div class="oosr"><span class="oos">Out of stock</span><button type="button" class="ntf" data-ntf="' + it.id + '">Notify me</button></div>' : "<button type=\"button\" class=\"addb\" data-p=\"".concat(it.id, "\" aria-label=\"Add ").concat(it.n, "\">ADD</button><div class=\"step\"><button type=\"button\" data-m=\"").concat(it.id, "\" aria-label=\"Less ").concat(it.n, "\">\u2212</button><output id=\"q-").concat(it.id, "\" aria-live=\"polite\">0 kg</output><button type=\"button\" data-p=\"").concat(it.id, "\" aria-label=\"More ").concat(it.n, "\">+</button></div>"), "\n    ").concat(it.opts ? "<div class=\"optl\" data-open=\"".concat(it.id, "\" id=\"ol-").concat(it.id, "\">").concat(it.opts[0], " \xB7 change</div>") : '', "\n    ").concat(it.opts ? "<div class=\"opt\" id=\"o-".concat(it.id, "\" hidden>").concat(it.opts.map(function (o, i) {
       return "<button type=\"button\" class=\"chip\" data-o=\"".concat(it.id, "\" data-v=\"").concat(o, "\" aria-pressed=\"").concat(i == 0, "\">").concat(o, "</button>");
     }).join(''), "</div>") : '', "\n  </div>");
   };
@@ -3348,6 +3405,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return;
       }
       var st1 = pc ? 1 : 0.5;
+      if ((st.q[t.dataset.p] || 0) + st1 > (pc ? window.MAXPC : window.MAXKG)) {
+        window.showBulk(it0, pc);
+        return;
+      }
       addQ(t.dataset.p, st1);
     } else if (t.dataset.m) {
       var _st = isPc(ITEMS.find(function (x) {
