@@ -533,6 +533,6 @@ boot();
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;if(document.hidden||!busy())location.reload()}).catch(function(){})}
  setTimeout(check,5000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W='202612311220';function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W='202612311243';function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 </body>
 </html>
