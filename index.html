@@ -684,6 +684,47 @@ h2.s,.headline,.pd h2{font-family:Fraunces,Georgia,serif!important;font-weight:6
 @media (max-width:430px){.item .step{min-width:0!important}.item .step button{flex:0 0 26px;width:26px!important;font-size:16px;padding:0}.item .step output{font-size:12px!important;letter-spacing:-.3px;padding:0 1px;min-width:0!important;overflow:hidden;white-space:nowrap}}
 a,button,label,input,select,textarea{touch-action:manipulation}
 :focus-visible{outline:3px solid #E9CF8C;outline-offset:2px}
+
+/* ===== v7: clean store layout, green + white ===== */
+:root{--bg:#FFFFFF;--cream:#FFFFFF;--soft2:#F5F8F2;--line:#ECEFE8;--muted:#6B7368}
+body{background:#fff!important}
+.cats{background:#fff!important;box-shadow:0 1px 0 var(--line)!important}
+section{background:#fff!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:18px 2px 8px!important;margin-top:4px!important}
+section+section{border-top:8px solid var(--soft2)!important}
+h2.s{font:700 20px/1.25 Poppins,sans-serif!important;letter-spacing:-.3px!important;color:#151A13!important;margin:0 0 2px!important}
+.headline,.pd h2{font-family:Poppins,sans-serif!important}
+.sechint{display:block!important;font-size:13.5px!important;color:var(--muted)!important;margin:0 0 14px!important;line-height:1.4}
+/* product cards */
+#items,#mutton,#eggs,#addons{gap:18px 14px!important;align-items:start!important}
+.item,.clp .item:nth-child(n){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"img img" "info act";align-items:end;column-gap:8px;row-gap:8px;border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;position:relative}
+.item>.pimg,.item>.noimg{grid-area:img;width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:14px!important;object-fit:cover;background:var(--soft2)}
+.item>div[data-open]{grid-area:info;min-width:0;align-self:start}
+.item .n{font:600 14px/1.3 Poppins,sans-serif!important;color:#151A13!important;min-height:0!important}
+.item .pr{font:700 15px/1.3 Poppins,sans-serif!important;color:#151A13!important;margin-top:4px!important}
+.item .addb{grid-area:act;align-self:end;width:38px!important;min-width:38px!important;height:38px;min-height:38px!important;padding:0!important;border-radius:11px!important;background:var(--brand)!important;border:0!important;color:#fff!important;font-size:0!important;position:relative;box-shadow:0 2px 6px rgba(30,107,18,.25)}
+.item .addb:before{content:'+';font:500 26px/38px Poppins,sans-serif;color:#fff;position:absolute;inset:0;text-align:center}
+.item.has .step,.item .optl,.item .opt,.item>.d{grid-column:1/-1}
+.item.has .step{grid-row:3}
+.item .step{border-radius:11px!important;min-height:38px!important}
+.item.off>.d{grid-column:1/-1;font-size:12px;color:#9a1c1c;font-weight:600}
+.bs{background:#fff!important;color:var(--brand-deep)!important;border:1px solid #CFE3C2;box-shadow:none!important;top:8px!important;left:8px!important}
+@media (max-width:599px){#items,#mutton,#eggs,#addons,.cpmore{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (min-width:600px) and (max-width:899px){#items,#mutton,#eggs,#addons{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.item[hidden],.clp .item[hidden]:nth-child(n){display:none!important}
+.tline{display:none!important}
+/* category strip: round photos */
+.cats button{background:transparent!important;border:0!important;border-radius:14px!important}
+.cats button img{border-radius:50%!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px transparent;transition:box-shadow .2s}
+.cats button[aria-pressed=true]{background:transparent!important}
+.cats button[aria-pressed=true] img{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--brand)}
+.cats button[data-cat=sec-combo],.cats button[data-cat=sec-combo][aria-pressed=true]{background:transparent!important}
+/* promise card: light, like a welcome banner */
+.promise{background:linear-gradient(120deg,#EEF8E8 0%,#F8FCF5 60%,#fff 100%)!important;color:#151A13!important;border:1px solid #DCEFD0}
+.promise:after{background:radial-gradient(circle,rgba(42,126,20,.12),transparent 70%)!important}
+.promise .k{color:var(--brand)!important;letter-spacing:3px!important;font-size:11px!important}
+.promise h2{font:800 21px/1.2 Poppins,sans-serif!important;color:#151A13!important;letter-spacing:-.4px}
+.promise li{background:#fff!important;border:1px solid #E3F0DA!important;color:#3D463A}
+.promise li b{color:var(--brand-deep)!important}
 </style>
 </head>
 <body>
@@ -729,12 +770,12 @@ a,button,label,input,select,textarea{touch-action:manipulation}
 <main>
 <div class="tline"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Cut after order</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Never frozen</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B7F3B" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Halal</span></div>
 <div class="promise" role="note"><span class="k" data-i="pk">The TCM promise</span><h2 data-i="ph">Cut fresh after you order</h2><ol><li><b data-i="p1">1 · You order</b><span data-i="p1s">Pick a cut and a slot</span></li><li><b data-i="p2">2 · We cut it</b><span data-i="p2s">Butcher cuts it fresh for you</span></li><li><b data-i="p3">3 · At your door</b><span data-i="p3s">Packed and delivered in your slot</span></li></ol></div>
-<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=3" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=3" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=3" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=3" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=3" alt="" width="56" height="56"><span>Masalas</span></button></div>
+<div class="cats" id="cats"><button type="button" data-cat="sec-combo" aria-pressed="false"><img src="img/cat_combo.jpg?v=8" alt="" width="56" height="56"><span>Combos</span></button><button type="button" data-cat="sec-items" aria-pressed="true"><img src="img/cat_chicken.jpg?v=8" alt="" width="56" height="56"><span>Chicken</span></button><button type="button" data-cat="sec-mutton" aria-pressed="false"><img src="img/cat_mutton.jpg?v=8" alt="" width="56" height="56"><span>Mutton</span></button><button type="button" data-cat="sec-eggs" aria-pressed="false"><img src="img/cat_eggs.jpg?v=3" alt="" width="56" height="56"><span>Eggs</span></button><button type="button" data-cat="sec-masala" aria-pressed="false"><img src="img/cat_masala.jpg?v=3" alt="" width="56" height="56"><span>Masalas</span></button></div>
 <div class="myo" id="myo" hidden></div>
 <a id="resume" href="#" hidden style="display:block;margin:10px 0;background:#FFF6CC;border:2px solid #FFD23F;border-radius:14px;padding:14px;color:#1B3A0E;text-decoration:none;font-weight:700"></a>
 <div class="lcol">
 <section class="combos" id="sec-combo" hidden>
-  <h2 class="s"><span data-i="hc">Best combos</span><span class="bdg">SAVE TIME</span></h2>
+  <h2 class="s"><span data-i="hc">Crafted for your recipes</span><span class="bdg">SAVE TIME</span></h2>
   <p class="hint sechint" data-i="hch">Meat + the right masala, added in one tap</p>
   <div class="cmbs clp" id="cmbs"></div>
   <button type="button" class="vall" id="cmbmore" hidden>View all combos ›</button>
@@ -743,7 +784,7 @@ a,button,label,input,select,textarea{touch-action:manipulation}
   <h2 class="s" id="sec-items"><span data-i="h1">Fresh chicken</span></h2>
   <div class="loyal on hloy" id="hloyal" hidden></div>
   <div class="again" id="again" hidden></div>
-  <p class="hint sechint">Start from 500 g · FREE delivery on ₹199+ · tap a photo for details</p>
+  <p class="hint sechint">Cut only after you order. Never frozen, never pre-packed.</p>
   <div id="items"></div>
   <div class="packs" id="packs"></div>
   <div class="special" id="special" hidden></div>
@@ -752,20 +793,20 @@ a,button,label,input,select,textarea{touch-action:manipulation}
 </section>
 
 <section>
-  <h2 class="s" id="sec-mutton"><span data-i="hm">Fresh mutton</span></h2>
-  <p class="hint sechint" data-i="hmh">Quantity in 0.5 kg steps · cut fresh after you order</p>
+  <h2 class="s" id="sec-mutton"><span data-i="hm">Tender mutton</span></h2>
+  <p class="hint sechint" data-i="hmh">Fresh goat meat, cut to your order</p>
   <div id="mutton"></div>
 </section>
 
 <section>
-  <h2 class="s" id="sec-eggs"><span data-i="he">Eggs</span></h2>
+  <h2 class="s" id="sec-eggs"><span data-i="he">Farm fresh eggs</span></h2>
   <p class="hint sechint" data-i="heh">White eggs, packed safely with your order</p>
   <div id="eggs"></div>
 </section>
 
 <section>
-  <h2 class="s" id="sec-masala"><span data-i="hx">Masalas</span></h2>
-  <p class="hint sechint" data-i="hxh">Add to your order – packed with your chicken.</p>
+  <h2 class="s" id="sec-masala"><span data-i="hx">Masalas &amp; more</span></h2>
+  <p class="hint sechint" data-i="hxh">Everything you need to cook it right</p>
   <div id="addons"></div>
 </section>
 </div>
@@ -832,8 +873,8 @@ a,button,label,input,select,textarea{touch-action:manipulation}
   <button class="send" id="send" type="button" aria-disabled="true">Place order</button>
 </div></div>
 
-<script>window.LOCALIMG=' biryani boneless c_keema curry egg_1 egg_12 egg_30 egg_6 kabab legs m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_ghee m_kabab m_pepper m_tandoori mt_biryani mt_boneless mt_chops mt_curry mt_keema whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=3'};</script>
-<script src="i18n.js?v=32"></script>
+<script>window.LOCALIMG=' biryani boneless c_breast c_keema c_legbl curry egg_1 egg_12 egg_30 egg_6 kabab legs m_65 m_biryani m_butter m_chicken m_chilli m_fry m_garam m_ghee m_kabab m_pepper m_tandoori mt_biryani mt_boneless mt_chops mt_curry mt_keema whole wings ';window.pimgSrc=function(it){if(it.img)return it.img;if(window.LOCALIMG.indexOf(' '+it.id+' ')>=0)return 'img/'+it.id+'.jpg?v=8';var c=/^m_/.test(it.id)?'masala':/^mt_|^mutton/.test(it.id)?'mutton':/^egg/.test(it.id)?'eggs':'chicken';return 'img/cat_'+c+'.jpg?v=8'};</script>
+<script src="i18n.js?v=33"></script>
 <!-- map: leaflet.min.js is loaded only when the map opens -->
 <script>
 /* polyfills for old phones */
@@ -1312,7 +1353,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (SKINIMG[it.id] && !it.img) {
         var im = document.querySelector('#row-' + it.id + ' .pimg');
         if (im) {
-          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg';
+          var want = 'img/' + it.id + (/skinless/i.test(st.o[it.id] || '') ? '-skinless' : '') + '.jpg?v=8';
           if (im.getAttribute('src') !== want) im.setAttribute('src', want);
         }
       }
