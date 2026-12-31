@@ -540,7 +540,7 @@ html.ldg .pr[data-alt]::after{display:none}
 
 /* ===== desktop web layout v2: list left, order panel right ===== */
 @media (min-width:1000px){
-  main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"promise side" "cats side" "list side";grid-template-rows:auto auto 1fr;max-width:1240px;padding:0 20px;column-gap:24px;row-gap:0}
+  main{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"slider slider" "offs offs" "promise side" "best side" "shop side" "cats side" "list side";grid-template-rows:auto auto auto auto auto auto 1fr;max-width:1240px;padding:0 20px;column-gap:24px;row-gap:0}
   #cats{grid-area:cats;position:-webkit-sticky;position:sticky;top:76px;z-index:6;background:var(--bg);margin:0;padding:12px 0 10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
   #cats button{flex-direction:row;justify-content:center;gap:10px;padding:8px 10px;min-height:0}
   #cats button img{width:40px!important;height:40px!important}
@@ -857,6 +857,7 @@ h2.s{font:700 17px/1.25 Poppins,sans-serif!important}
 .bk b{font-size:17px!important}.bk p{font-size:13px!important}
 @media (min-width:900px){.item img.pimg{aspect-ratio:4/3!important}}
 .chg{min-height:40px!important}
+@media (min-width:1000px){.offs{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}.bnav{left:50%!important;right:auto!important;margin-left:0!important;transform:translateX(-50%)}section.best{grid-area:best;min-width:0}section.shopcat{grid-area:shop;min-width:0}.rwd,.myo{grid-column:1;min-width:0}.hslider{grid-area:slider;margin:12px 0 4px!important}.offs{grid-area:offs}.hslider .hero{max-height:420px}.hslider .hero img{max-height:420px}}
 /* splash loader */
 #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 40%,#fff 0%,var(--cr) 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
