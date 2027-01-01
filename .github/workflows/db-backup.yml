@@ -1,0 +1,47 @@
+name: Nightly database backup
+# Supabase Free plan has no backups, so this saves one every night.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     Supabase > Connect > "Session pooler" connection string (with your DB password)
+#   BACKUP_PASSPHRASE   any long password you choose; the backup file is locked with it
+# The file is encrypted because this repository is public. Each backup is kept 30 days.
+on:
+  schedule:
+    - cron: '30 21 * * *'   # 03:00 India time
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check secrets are set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PP: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PP" ]; then echo "Backup secrets not set yet - skipping."; echo "SKIP=1" >> $GITHUB_ENV; fi
+      - name: Install Postgres 17 client
+        if: env.SKIP != '1'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump and encrypt
+        if: env.SKIP != '1'
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PP: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          f=tcm-db-$(date -u +%Y-%m-%d).sql
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --schema=public --no-owner --no-privileges -f "$f"
+          test -s "$f"
+          gzip "$f"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PP" --symmetric --cipher-algo AES256 -o "$f.gz.gpg" "$f.gz"
+          rm "$f.gz"
+          ls -la
+      - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
+        with:
+          name: tcm-db-backup
+          path: '*.gpg'
+          retention-days: 30
