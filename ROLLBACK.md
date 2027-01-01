@@ -12,11 +12,13 @@ From a terminal:
 The live site updates in about 1 minute. Customers may need to reopen the page.
 
 ## Go back to a known good day
-Every deploy is tagged `live-YYYYMMDD-HHMM` before it goes out. To return to one:
+Every update is one commit with a plain-English message. To return to an earlier one:
 
-    git tag -l 'live-*'                 # list them
-    git revert --no-edit <tag>..HEAD    # undo everything after that tag
+    git log --oneline                   # find the last good commit (e.g. 91dc406)
+    git revert --no-edit 91dc406..HEAD  # undo everything after it
     git push
+
+On GitHub without a terminal: open the repository → History → each bad commit → Revert.
 
 ## Database changes
 Database changes are the numbered files in `setup/` and are run by hand in the Supabase
