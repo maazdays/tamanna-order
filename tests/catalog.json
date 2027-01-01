@@ -1,0 +1,514 @@
+[
+{
+"id": "curry",
+"name": "Chicken Curry Cut (With Skin)",
+"descr": "Medium size pieces",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "curry_sl",
+"name": "Chicken Curry Cut (Skinless)",
+"descr": "Small bone-in pieces without skin for everyday curry",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_curry_lg",
+"name": "Chicken Curry Cut (Large Pieces)",
+"descr": "Big bone-in pieces for gravy and kurma",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "biryani",
+"name": "Chicken Biryani Cut (With Skin)",
+"descr": "Medium size pieces for biryani",
+"unit": "kg",
+"off": false,
+"price": 289
+},
+{
+"id": "biryani_sl",
+"name": "Chicken Biryani Cut (Skinless)",
+"descr": "Big bone-in pieces without skin for dum biryani",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "boneless",
+"name": "Chicken Boneless",
+"descr": "Clean boneless, medium pieces",
+"unit": "kg",
+"off": false,
+"price": 349
+},
+{
+"id": "c_breast",
+"name": "Chicken Breast Boneless",
+"descr": "Lean, soft fillet for grill, salad or sandwich",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_strips",
+"name": "Chicken Breast Strips",
+"descr": "Boneless breast cut in thin strips for stir fry and wraps",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_legbl",
+"name": "Chicken Leg Boneless",
+"descr": "Juicier than breast, best for kebab and tikka",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_thigh",
+"name": "Chicken Thigh (Bone-in)",
+"descr": "Juicy thigh pieces for tandoori and grill",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_thighbl",
+"name": "Chicken Thigh Boneless",
+"descr": "Boneless skinless thigh fillets, soft and juicy",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_steak",
+"name": "Chicken Breast Steaks",
+"descr": "Thin sliced breast for pan fry and grill",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "kabab",
+"name": "Chicken Kabab Cut",
+"descr": "Boneless cubes for kabab & tikka",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "c_keema",
+"name": "Chicken Keema",
+"descr": "Fresh minced chicken",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "legs",
+"name": "Chicken Drumsticks (With Skin)",
+"descr": "Whole legs",
+"unit": "kg",
+"off": false,
+"price": 69
+},
+{
+"id": "legs_sl",
+"name": "Chicken Drumsticks (Skinless)",
+"descr": "Skinless drumsticks for fry and tandoori",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_wholeleg",
+"name": "Chicken Whole Leg",
+"descr": "Leg and thigh together, for roast or curry",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "wings",
+"name": "Chicken Wings (With Skin)",
+"descr": "Whole wings, cleaned",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "wings_sl",
+"name": "Chicken Wings (Skinless)",
+"descr": "Skinless wings for fry and BBQ",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "lollipop",
+"name": "Chicken Lollipop",
+"descr": "Wings shaped into lollipops, just marinate and fry",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "whole",
+"name": "Whole Chicken (Skinless)",
+"descr": "Cleaned, medium cut",
+"unit": "kg",
+"off": false,
+"price": 296
+},
+{
+"id": "whole_sk",
+"name": "Whole Chicken (With Skin)",
+"descr": "Whole cleaned chicken with skin for roast",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_liver",
+"name": "Chicken Liver & Gizzard Mix",
+"descr": "Cleaned, for fry and pepper masala",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mutton",
+"name": "Mutton",
+"descr": "Coming soon",
+"unit": "kg",
+"off": true,
+"price": 969
+},
+{
+"id": "c_liveronly",
+"name": "Chicken Liver",
+"descr": "Only liver, cleaned, for fry and pepper masala",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_gizzard",
+"name": "Chicken Gizzard",
+"descr": "Only gizzard (stomach), cleaned, for fry and curry",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "c_soup",
+"name": "Chicken Soup Bones",
+"descr": "For soups and stock",
+"unit": "kg",
+"off": true,
+"price": null
+},
+{
+"id": "nati_curry",
+"name": "Nati Chicken Curry Cut",
+"descr": "Naati koli, small bone-in pieces, cut after you order",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "nati_whole",
+"name": "Nati Chicken Whole",
+"descr": "Whole naati koli, cleaned, cut to your choice",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "cc_curry",
+"name": "Country Chicken Curry Cut",
+"descr": "Country chicken bone-in pieces, firmer and tastier meat",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "cc_whole",
+"name": "Country Chicken Whole",
+"descr": "Whole cleaned country chicken",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "m_chicken",
+"name": "Chicken Masala (pack)",
+"descr": "For chicken curry",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_biryani",
+"name": "Biryani Masala (pack)",
+"descr": "For dum biryani",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_tandoori",
+"name": "Tandoori Masala (pack)",
+"descr": "For tandoori & grill",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_kabab",
+"name": "Kabab Masala (pack)",
+"descr": "For kabab & tikka",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_65",
+"name": "Chicken 65 Masala (pack)",
+"descr": "Crispy Chicken 65",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_chilli",
+"name": "Chilli Chicken Masala (pack)",
+"descr": "Spicy chilli chicken",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_pepper",
+"name": "Pepper Chicken Masala (pack)",
+"descr": "Black pepper fry",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_butter",
+"name": "Butter Chicken Masala (pack)",
+"descr": "Rich butter chicken gravy",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_fry",
+"name": "Chicken Fry Masala (pack)",
+"descr": "Dry fry / sukka",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_ghee",
+"name": "Ghee Roast Masala (pack)",
+"descr": "Mangalore style ghee roast",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_garam",
+"name": "Garam Masala (pack)",
+"descr": "Whole-spice blend",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_gg",
+"name": "Ginger Garlic Paste (pack)",
+"descr": "1 pack",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "m_lemon",
+"name": "Lemon (3 pcs)",
+"descr": "3 pieces",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_curry",
+"name": "Mutton Curry Cut",
+"descr": "Medium pieces with bone",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_lean",
+"name": "Mutton Lean Curry Cut",
+"descr": "Fat-trimmed bone-in pieces from ribs, neck and leg",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_biryani",
+"name": "Mutton Biryani Cut",
+"descr": "Bigger pieces with bone and some fat",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_shoulder",
+"name": "Mutton Shoulder",
+"descr": "Bone-in shoulder pieces, rich and tender",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_frontleg",
+"name": "Mutton Front Leg",
+"descr": "Front leg, whole or cut as you like",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_leg",
+"name": "Mutton Hind Leg (Raan)",
+"descr": "Hind leg for raan roast and biryani",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_boneless",
+"name": "Mutton Boneless",
+"descr": "Clean boneless pieces",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_keema",
+"name": "Mutton Keema",
+"descr": "Fresh minced mutton",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_lambkeema",
+"name": "Lamb Keema",
+"descr": "Lamb mince, soft texture for kebab and keema",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_chops",
+"name": "Mutton Chops",
+"descr": "Rib chops for fry and gravy",
+"unit": "kg",
+"off": false,
+"price": 1
+},
+{
+"id": "mt_paya",
+"name": "Mutton Paya (trotters)",
+"descr": "Cleaned, for paya soup",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_liver",
+"name": "Mutton Liver (Kaleji)",
+"descr": "Cleaned and ready to cook",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_heart",
+"name": "Mutton Heart",
+"descr": "Cleaned goat heart for fry and masala",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_kidney",
+"name": "Mutton Kidney",
+"descr": "Cleaned and ready to cook",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_brain",
+"name": "Mutton Brain",
+"descr": "Cleaned and ready to cook",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_tail",
+"name": "Mutton Tail",
+"descr": "Goat tail pieces with bone, rich for curry",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "mt_soup",
+"name": "Mutton Soup Bones",
+"descr": "For soups and stock",
+"unit": "kg",
+"off": false,
+"price": null
+},
+{
+"id": "egg_1",
+"name": "White Egg (1 pc)",
+"descr": "Add-on: add as many as you need",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "egg_12",
+"name": "White Eggs (12 pcs)",
+"descr": "Add-on with your chicken or mutton",
+"unit": "pc",
+"off": false,
+"price": 1
+},
+{
+"id": "egg_30",
+"name": "White Eggs (tray of 30)",
+"descr": "Full tray, farm fresh – can be ordered on its own",
+"unit": "pc",
+"off": false,
+"price": 1
+}
+]
