@@ -77,6 +77,18 @@ async def t_loads(p):
     broken = await p.js("[...document.images].filter(i=>i.complete&&i.src&&i.naturalWidth===0).map(i=>i.src.split('/').pop())")
     check('no broken images', not broken, str(broken[:5]))
 
+@test('bestsellers_visible')
+async def t_best(p):
+    await p.open()
+    await p.js("scrollTo(0,3000)"); await p.pg.wait_for_timeout(800); await p.js("scrollTo(0,0)"); await p.pg.wait_for_timeout(500)
+    await p.js("document.getElementById('bsrow').scrollIntoView()"); await p.pg.wait_for_timeout(900)
+    ops = await p.js("[...document.querySelectorAll('#bsrow .item')].map(e=>+getComputedStyle(e).opacity)")
+    check('bestseller cards exist', len(ops) >= 3, f'({len(ops)})')
+    check('every bestseller card is visible', all(o > 0.9 for o in ops), str(ops))
+    await p.js("document.getElementById('bsrow').scrollLeft=9999"); await p.pg.wait_for_timeout(600)
+    ops2 = await p.js("[...document.querySelectorAll('#bsrow .item')].map(e=>+getComputedStyle(e).opacity)")
+    check('visible after swiping the row', all(o > 0.9 for o in ops2), str(ops2))
+
 @test('rows_see_all')
 async def t_rows(p):
     await p.open()
