@@ -300,7 +300,7 @@ boot();
 </script>
 <script>
 /* auto-refresh when a newer rider page is published */
-(function(){var BUILD='2026-12-02-1440';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
+(function(){var BUILD='2027-01-02-0218';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;if(document.hidden||!busy())location.reload()}).catch(function(){})}
  setTimeout(check,5000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>

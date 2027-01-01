@@ -29,16 +29,25 @@ def serve():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+import mockdata as M
+
 class Page:
-    def __init__(self, browser, view):
-        self.browser, self.view = browser, view
+    def __init__(self, browser, view, role=None):
+        self.browser, self.view, self.role = browser, view, role
     async def __aenter__(self):
         w, h, touch = VIEWS[self.view]
         self.ctx = await self.browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
         self.errors = []
+        if self.role:
+            uid = M.OWNER if self.role == 'owner' else M.R1
+            await self.ctx.add_init_script("localStorage.setItem('sb-%s-auth-token', %s);" % (M.REF, json.dumps(M.session(uid, 'owner@test.app' if self.role == 'owner' else '9000000001@staff.tamanna.app'))))
         async def supa(route):
             u = route.request.url
-            body = json.dumps(CAT) if 'rpc/catalog' in u else ('null' if '/rpc/' in u else '[]')
+            if self.role:
+                body = M.route_body(u, route.request.method, self.role, CAT)
+            else:
+                body = json.dumps(CAT) if 'rpc/catalog' in u else ('null' if '/rpc/' in u else '[]')
             await route.fulfill(status=200, content_type='application/json', body=body)
         await self.ctx.route('**/*supabase.co/**', supa)
         await self.ctx.route(lambda u: not u.startswith(BASE) and 'supabase.co' not in u, lambda r: r.abort())
@@ -58,9 +67,9 @@ def check(name, ok, detail=''):
         raise AssertionError(f'{name} {detail}'.strip())
 
 TESTS = {}
-def test(name, views=('phone', 'tablet', 'desktop')):
+def test(name, views=('phone', 'tablet', 'desktop'), role=None):
     def deco(fn):
-        TESTS[name] = (fn, views)
+        TESTS[name] = (fn, views, role)
         return fn
     return deco
 
@@ -203,6 +212,30 @@ async def t_pay(p):
     await p.open('/pay/')
     check('pay page renders', await p.js("document.body.innerText.trim().length>10"))
 
+
+@test('store_dashboard', views=('phone', 'desktop'), role='owner')
+async def t_store_dash(p):
+    await p.open('/admin/', wait=2600)
+    await p.pg.add_style_tag(content='#ringbox{display:none!important}')
+    check('orders board shows 4 stages', await p.js("document.querySelectorAll('.board .col').length") >= 4)
+    check('tickets rendered', await p.js("document.querySelectorAll('.tk').length") >= 8)
+    check('riders strip shows riders', 'Salman' in (await p.js("document.querySelector('.rstrip')?.innerText||''")))
+    await p.js("document.querySelector('[data-pk]').click()"); await p.pg.wait_for_timeout(300)
+    check('packing tick works', await p.js("document.querySelectorAll('[data-pk].ok').length") >= 1)
+    await p.js("document.querySelector('[data-pk].ok').click()"); await p.pg.wait_for_timeout(300)
+    for t in ['rates', 'riders', 'prep', 'customers', 'reviews', 'team', 'reports', 'settings', 'orders']:
+        await p.js(f"document.querySelector('#tabs [data-t={t}]')?.click()"); await p.pg.wait_for_timeout(600)
+        check(f'{t} tab shows content', await p.js("document.getElementById('app').innerText.trim().length") > 20)
+    check('auto-refresh pattern intact', await p.js("fetch(location.pathname).then(r=>r.text()).then(t=>/var BUILD='([^']+)'/.test(t))"))
+
+@test('rider_dashboard', views=('phone',), role='partner')
+async def t_rider_dash(p):
+    await p.open('/partner/', wait=2600)
+    txt = await p.js("document.body.innerText")
+    check('rider sees stats', 'Delivered' in txt)
+    check('rider sees orders to deliver', await p.js("document.body.innerText.includes('T0201-')"))
+    check('call and navigate buttons', 'Call customer' in txt and 'Navigate' in txt)
+
 async def main(only):
     srv = serve()
     fails = 0
@@ -210,12 +243,12 @@ async def main(only):
         kw = {'args': ['--no-sandbox']}
         if CHROME: kw['executable_path'] = CHROME
         browser = await pw.chromium.launch(**kw)
-        for name, (fn, views) in TESTS.items():
+        for name, (fn, views, role) in TESTS.items():
             if only and name not in only: continue
             for v in views:
                 t0 = time.time()
                 try:
-                    async with Page(browser, v) as p:
+                    async with Page(browser, v, role) as p:
                         await fn(p)
                         if p.errors: raise AssertionError('JavaScript error: ' + p.errors[0])
                     print(f'PASS  {name:24} {v:8} {time.time()-t0:4.1f}s', flush=True)
