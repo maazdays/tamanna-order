@@ -54,10 +54,10 @@ body[data-rtab=ord]:not(.mapsmall).sheetdown #rc{bottom:182px!important}
 body[data-rtab=ord]:not(.mapsmall).sheetup #rc{visibility:hidden}
 }
 </style>
-<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=3"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3"></head>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=4"><link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=4"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4"></head>
 <body><div id="tsplash" aria-hidden="true"><div class="tsl">TCM <span>Fresh</span></div><div class="tsi"><img src="../img/ld_chicken.png" alt=""><img src="../img/ld_mutton.png" alt=""><img src="../img/ld_egg.png" alt=""></div><div class="tss">Delivery partner app</div></div>
 <style>#tsplash{position:fixed;inset:0;z-index:9999;background:#F6F8F4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .3s ease}#tsplash.go{opacity:0;pointer-events:none}.tsl{font:800 34px/1 Poppins,system-ui,sans-serif;color:#2A7E14;letter-spacing:-.6px}.tsl span{color:#F2B705}.tsi{display:flex;gap:14px}.tsi img{width:46px;height:46px;object-fit:contain;animation:tsb .9s ease-in-out infinite}.tsi img:nth-child(2){animation-delay:.15s}.tsi img:nth-child(3){animation-delay:.3s}.tss{font:500 14px Poppins,system-ui,sans-serif;color:#5E5550}@keyframes tsb{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@media (prefers-reduced-motion:reduce){.tsi img{animation:none}}body.dark #tsplash{background:#121710}</style>
-<script src="../vendor/tcmtiles.js?v=3"></script>
+<script src="../vendor/tcmtiles.js?v=4"></script>
 <script>(function(){var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var s=document.getElementById('tsplash');if(!s)return;var w=Math.max(0,650-(Date.now()-t0));setTimeout(function(){s.classList.add('go');setTimeout(function(){s.remove()},350)},w)}
 function ready(){var a=document.getElementById('app');var l=document.querySelector('.login:not([hidden]),#login:not([hidden])');return (a&&a.children.length&&a.innerText.trim().length>10)||(l&&l.getClientRects().length>0&&getComputedStyle(l).display!=='none')}
 function watch(){if(ready())return hide();var mo=new MutationObserver(function(){if(ready()){mo.disconnect();hide()}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
@@ -358,11 +358,11 @@ boot();
 </script>
 <script>
 /* auto-refresh when a newer rider page is published */
-(function(){var BUILD='2027-01-02-1612';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
+(function(){var BUILD='2027-01-02-1613';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;if(document.hidden||!busy())location.reload()}).catch(function(){})}
  setTimeout(check,5000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=202612311271;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=202612311272;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
 <script>
 (function(){var T='ord';try{T=sessionStorage.getItem('tcm_rtab')||'ord'}catch(_){}
 function setTab(t){T=t;document.body.dataset.rtab=t;try{sessionStorage.setItem('tcm_rtab',t)}catch(_){}[].forEach.call(document.querySelectorAll('#rtabs button'),function(b){b.classList.toggle('on',b.dataset.tab===t)});var sc=document.querySelector('.sheet');if(sc)sc.scrollTop=0}
