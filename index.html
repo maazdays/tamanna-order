@@ -231,6 +231,9 @@ var slide=function(x,i,clone){return '<div class="hero" data-cat="'+x.cat+'" dat
 t.innerHTML=L.map(function(x,i){return slide(x,i)}).join('')+(L.length>1?slide(L[0],0,true):'');
 d.innerHTML=L.length>1?L.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join(''):'';
 var cur=0,hold=0,N=L.length,endT=0;
+/* every slide exactly as wide as the slider (whole pixels), so no strip of the previous picture shows */
+function size(){var w=t.clientWidth;[].forEach.call(t.children,function(c){c.style.flex='0 0 '+w+'px';c.style.width=w+'px'});t.scrollLeft=(cur%Math.max(1,N+1))*w}
+size();addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(t);
 function jumpTo(i){t.style.scrollSnapType='none';t.style.scrollBehavior='auto';t.scrollLeft=i*t.clientWidth;void t.offsetWidth;t.style.scrollSnapType='';t.style.scrollBehavior='';cur=i}
 function go(i){if(N<2)return;if(cur>=N){jumpTo(0)}cur=i;t.scrollTo({left:cur*t.clientWidth,behavior:'smooth'})}
 function dots(i){[].forEach.call(d.children,function(e,j){e.className=j===i%N?'on':''})}
