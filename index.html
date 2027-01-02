@@ -2315,7 +2315,37 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     drawPacks();
     drawAgain();
     update();
+    linkCart();
   });
+  /* WhatsApp assistant link: ?cart=kabab:2,curry~skinless:1.5,m_tandoori:1 puts those items in the cart */
+  var LINKCART = (location.search.match(/[?&]cart=([^&]+)/) || [])[1] || '';
+  var linkCart = function linkCart() {
+    if (!LINKCART) return;
+    var raw = LINKCART;
+    LINKCART = '';
+    var q = {}, o = {}, qo = {}, n = 0;
+    decodeURIComponent(raw).split(',').forEach(function (part) {
+      var m = /^([\w-]+)(?:~([^:]+))?:(\d+(?:\.\d+)?)$/.exec(part.trim());
+      if (!m) return;
+      var it = byId(m[1]);
+      var v = Math.min(50, +m[3]);
+      if (!it || it.off || !(v > 0)) return;
+      if (it.opts) {
+        var want = (m[2] || '').toLowerCase().replace(/[^a-z]/g, '');
+        var opt = it.opts.filter(function (x) { return want && x.toLowerCase().replace(/[^a-z]/g, '').indexOf(want) === 0; })[0] || it.opts[0];
+        qo[it.id] = qo[it.id] || {};
+        qo[it.id][opt] = (qo[it.id][opt] || 0) + v;
+        q[it.id] = (q[it.id] || 0) + v;
+        o[it.id] = opt;
+      } else q[it.id] = (q[it.id] || 0) + v;
+      n++;
+    });
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]cart=[^&]+/, '').replace(/^&/, '?') + location.hash); } catch (_) {}
+    if (!n) return;
+    setCart(q, o, qo);
+    toast2(n + (n === 1 ? ' item' : ' items') + ' from WhatsApp added to your cart');
+  };
+  setTimeout(linkCart, 2500);
   var JOKES = ['No handling fee, no platform fee – only a small delivery fee on orders under ₹199. ', 'Handling fee? Our butcher handles the chicken, not your wallet. ', 'Cut fresh after you order – never frozen. ', 'Platform fee ₹0 – our only platform is the chopping board. '];
   st.jk = Math.floor(Math.random() * 4);
   var T = {
