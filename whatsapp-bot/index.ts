@@ -414,7 +414,12 @@ Facts:
 ${await aiContext(s.phone)}`;
     let r: { reply: string; handoff: boolean } | null = null;
     try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
-    if (!r || !r.reply) return false;
+    if (!r || !r.reply) {
+      // AI busy or down: never leave the customer without a reply
+      const l = s.lang ?? "en";
+      await say(s, M.cta(t("web", l), t("order_now", l), SITE));
+      return true;
+    }
     hist.push({ role: "model", text: r.reply.slice(0, 500) });
     s.data.ai_h = hist.slice(-6);
     log.push(now); s.data.ai_t = log;
@@ -443,7 +448,7 @@ ${await aiContext(s.phone)}`;
 
     // one reply per visit: the website link (+ voice note for new customers). Anything more is for the team.
     try {
-      if (s.step === "menu" && !(inb.kind === "text" && /^(0|menu)$/i.test(low))) {
+      if (s.step === "menu" && !(inb.kind === "text" && reset)) {
         // typed question after the welcome: answer with AI (menu words like hi/0 still show the welcome)
         if (inb.kind === "text" && raw && !reset) await aiAnswer(s, name, raw);
         return;
@@ -541,6 +546,7 @@ if (!Deno.env.get("WA_TEST")) {
   const FROM = Deno.env.get("WA_FROM") ?? "+919845860268";
   const GKEY = Deno.env.get("GEMINI_API_KEY") ?? "";            // Google AI Studio key (free tier), typed by the owner in Supabase secrets
   const GMODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
+  const GBACKUP = Deno.env.get("GEMINI_BACKUP_MODEL") ?? "gemini-flash-lite-latest";
 
   const send = async (to: string, msg: Record<string, unknown>) => {
     const dest = to.startsWith("+") ? to : "+" + to.replace(/\D/g, "");
@@ -586,7 +592,17 @@ if (!Deno.env.get("WA_TEST")) {
     placeOrder: async (p) => { const { data, error } = await db.rpc("place_order", { p }); if (error) throw new Error(error.message); return data; },
     send: (to, m) => send("+91" + ph10(to), m),
     ai: GKEY ? async (system, history) => {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent`, {
+      // busy (503/429/500): wait and retry, then try the lighter backup model
+      for (const [model, wait] of [[GMODEL, 0], [GMODEL, 900], [GBACKUP, 300], [GBACKUP, 1200]] as [string, number][]) {
+        if (wait) await new Promise((res) => setTimeout(res, wait));
+        const out = await askGemini(model, system, history);
+        if (out !== "retry") return out;
+      }
+      return null;
+    } : undefined,
+  });
+  async function askGemini(model: string, system: string, history: { role: string; text: string }[]): Promise<{ reply: string; handoff: boolean } | null | "retry"> {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
@@ -594,12 +610,11 @@ if (!Deno.env.get("WA_TEST")) {
           generationConfig: { temperature: 0.3, maxOutputTokens: 300, responseMimeType: "application/json" },
         }),
       });
-      if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 300)); return null; }
+      if (!r.ok) { console.error("gemini", model, r.status, (await r.text()).slice(0, 200)); return [429, 500, 503, 504].includes(r.status) ? "retry" : null; }
       const j = await r.json();
       const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
       try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff }; } catch (_) { return t ? { reply: t.trim(), handoff: false } : null; }
-    } : undefined,
-  });
+  }
 
   Deno.serve(async (req) => {
     if (req.method !== "POST") return new Response("TCM Fresh bot");
