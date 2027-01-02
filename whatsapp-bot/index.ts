@@ -34,7 +34,7 @@ export type Deps = {
   saveSession(s: Session): Promise<void>;
   lastOrder(phone: string): Promise<LastOrder>;
   openOrder(phone: string): Promise<{ code: string; pay_token: string; status?: string; slot?: string; delivery_date?: string } | null>;
-  ai?(system: string, history: { role: "user" | "model"; text: string }[]): Promise<{ reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null>;
+  ai?(system: string, history: { role: "user" | "model"; text: string }[], opts?: { strong?: boolean }): Promise<{ reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null>;
   orderCount?(phone: string): Promise<number>;
   prices(): Promise<Record<string, { r: number | null; r2: number | null; u?: string }>>;
   info(): Promise<{ mode: string }>;
@@ -407,6 +407,7 @@ How you work:
 - Sell like a good shop employee: first chat and understand (dish, how many people, which day), then build the order with them. Suggest 1–2 extra items on your own that go well together (for example kebab cut + boneless + wings or lollipop for a party, the matching masala, eggs), with the quantity of each. Be friendly, never pushy.
 - Party and bulk orders are welcome: ask how many people and what dishes, suggest a mix with quantities (for example for 20 people about 5 kg in total), and confirm the list with them. Do not hand these over to the shop.
 - End with one short question that moves the chat forward (dish, people, day/time, "shall I add masala?") – unless they are only thanking you.
+- Tell prices clearly when asked or when suggesting items (per kg rate, and an approximate total for the items you suggest), and add that the final amount shows on the website.
 - Use ONLY the facts below. Never invent prices, offers, delivery times or promises. If a rate says "rate updating", say the rate is being updated and they can see it on the website.
 - Orders are placed on the website. Do NOT put links in your replies and do NOT push the website in every message. Set button=true (an "Order now" button is sent with your reply) ONLY when the customer is ready: they agreed to the suggested items, said ok/yes/order/kaise order karu, or asked for the full menu. Then tell them in one line to add these items on the website (the slot and UPI payment are there).
 - For order status, use the customer's current order below and give the tracking link (the only link you may write).
@@ -449,6 +450,12 @@ ${await aiContext(phone)}`;
     return "the same language the customer used (English if it is English).";
   }
 
+  // which script the reply must contain, for customers who wrote in a non-Latin script
+  function scriptOf(text: string): RegExp | null {
+    const list: RegExp[] = [/[\u0C80-\u0CFF]/, /[\u0B80-\u0BFF]/, /[\u0C00-\u0C7F]/, /[\u0D00-\u0D7F]/, /[\u0980-\u09FF]/, /[\u0A80-\u0AFF]/, /[\u0A00-\u0A7F]/, /[\u0B00-\u0B7F]/, /[\u0600-\u06FF]/, /[\u0900-\u097F]/];
+    return list.find((re) => re.test(text || "")) ?? null;
+  }
+
   // website link with the agreed items already in the cart, e.g. ?cart=kabab:2,curry~skinless:1.5
   function cartLink(items?: { id: string; q: number; opt?: string }[]) {
     const parts = (items || []).map((x) => {
@@ -471,6 +478,14 @@ ${await aiContext(phone)}`;
     const system = (await buildSystem(s.phone, name)) + `\nTHE CUSTOMER'S LATEST MESSAGE IS IN: ${langHint(text)} Reply in exactly that, even if earlier messages were in another language.`;
     let r: { reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null = null;
     try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
+    // wrong script (e.g. Tamil message answered in Hinglish): ask the stronger model to answer in the customer's script
+    const need = scriptOf(text);
+    if (r && r.reply && need && !need.test(r.reply)) {
+      try {
+        const r2 = await d.ai(system + `\nIMPORTANT: your reply MUST be written in the same script as the customer's latest message (${langHint(text)}). Do not use Hindi or English letters for the sentences.`, hist, { strong: true });
+        if (r2 && r2.reply && need.test(r2.reply)) r = r2;
+      } catch (_) { /* keep the first reply */ }
+    }
     if (!r || !r.reply) {
       // AI busy or down: never leave the customer without a reply
       const l = s.lang ?? "en";
@@ -665,10 +680,11 @@ if (!Deno.env.get("WA_TEST")) {
     inZone: async (lat, lng) => !!(await db.rpc("in_zone", { p_lat: lat, p_lng: lng })).data,
     placeOrder: async (p) => { const { data, error } = await db.rpc("place_order", { p }); if (error) throw new Error(error.message); return data; },
     send: (to, m) => send("+91" + ph10(to), m),
-    ai: GKEY ? async (system, history) => {
+    ai: GKEY ? async (system, history, opts) => {
       // busy (503/429/500): wait and retry, then try the lighter backup model
       const t0 = Date.now();
-      for (const [model, wait] of [[GMODEL, 0], [GBACKUP, 400], [GMODEL, 800]] as [string, number][]) {
+      const order: [string, number][] = opts?.strong ? [[GBACKUP, 0], [GBACKUP, 700]] : [[GMODEL, 0], [GBACKUP, 400], [GMODEL, 800]];
+      for (const [model, wait] of order) {
         if (Date.now() - t0 > 9000) break; // keep the whole answer under ~13 s, then the bot sends the website reply
         if (wait) await new Promise((res) => setTimeout(res, wait));
         const out = await askGemini(model, system, history);
