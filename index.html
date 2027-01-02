@@ -395,10 +395,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     window._llq = [cb];
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+    l.href = 'vendor/leaflet/leaflet.css';
     document.head.appendChild(l);
     var sc = document.createElement('script');
-    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    sc.src = 'vendor/leaflet/leaflet.js';
     var done = function done() {
       var q = window._llq || [];
       window._llq = null;
@@ -455,13 +455,41 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         map.on('moveend', function () {
           var c = map.getCenter();
           judge(c.lat, c.lng);
+          revGeo(c.lat, c.lng);
         });
         judge(start[0], start[1]);
+        revGeo(start[0], start[1]);
         if (!st.pt) useGps(true);
       } catch (_) {
         mapFail();
       }
     } else mapFail();
+  };
+  /* pin -> building / apartment name (free OpenStreetMap lookup, at most one call per pin stop) */
+  var revT = 0,
+    revN = 0;
+  var revGeo = function revGeo(lat, lng) {
+    clearTimeout(revT);
+    var n = ++revN;
+    revT = setTimeout(function () {
+      if (!pending || pending.zone !== 'in') return;
+      $('pinlbl').textContent = 'Finding your building…';
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=' + lat.toFixed(6) + '&lon=' + lng.toFixed(6), {
+        headers: { 'Accept-Language': 'en' }
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (n !== revN || !pending) return;
+        var a = d && d.address || {};
+        var bld = d.name || a.building || a.house_name || a.residential || a.amenity || '';
+        var road = a.road || a.pedestrian || '';
+        var area = a.neighbourhood || a.suburb || a.quarter || a.village || a.city_district || '';
+        pending.bld = bld;
+        pending.addr = [a.house_number, road, area].filter(Boolean).join(', ');
+        $('pinlbl').textContent = bld ? bld : pending.zone === 'in' ? 'Your order will be delivered here' : 'Outside delivery area';
+        if (pending.zone === 'in') $('lsstatus').textContent = 'We deliver here — ' + (bld ? bld + ', ' : '') + (area || road || ('near ' + pending.near));
+      }).catch(function () {
+        if (n === revN && pending && pending.zone === 'in') $('pinlbl').textContent = 'Your order will be delivered here';
+      });
+    }, 700);
   };
   var mapFail = function mapFail() {
     $('map').innerHTML = '<div class="mapfail">Map could not load on this phone. Tap your area below, or use current location.</div>';
@@ -2153,6 +2181,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     st.zone = 'in';
     st.near = pending.near;
     store('tm_loc', JSON.stringify(st.pt));
+    if (pending.bld && $('ap') && !$('ap').value.trim()) $('ap').value = pending.bld;
+    if (pending.addr && $('ad') && !$('ad').value.trim()) $('ad').value = pending.addr;
     $('dto').textContent = st.near === 'Bhoganahalli' ? 'Bhoganahalli zone' : 'near ' + st.near + ', Bhoganahalli zone';
     $('locsheet').hidden = true;
     document.body.style.overflow = '';
