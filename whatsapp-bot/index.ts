@@ -126,6 +126,7 @@ const T: Record<string, Record<Lang, string>> = {
   chg_ok: { en: "Sure – tell me what you would like to change.", kn: "ಸರಿ – ಏನು ಬದಲಿಸಬೇಕು ಹೇಳಿ.", hi: "ज़रूर – बताइए क्या बदलना है।" },
   lang_ok: { en: "Done – I will chat with you in {x}.", kn: "ಸರಿ – ಇನ್ನು ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡುತ್ತೇನೆ.", hi: "ठीक है – अब मैं हिंदी में बात करूँगा।" },
   team: { en: "Our team will contact you shortly.", kn: "ನಮ್ಮ ತಂಡ ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.", hi: "हमारी टीम थोड़ी देर में आपसे संपर्क करेगी।" },
+  busy: { en: "Sorry, our assistant is busy right now. Please order directly in the TCM Fresh app or website – tap Order now below. It takes 1 minute.", kn: "ಕ್ಷಮಿಸಿ, ನಮ್ಮ ಸಹಾಯಕ ಈಗ ಬ್ಯುಸಿ ಇದೆ. ದಯವಿಟ್ಟು TCM Fresh ಆ್ಯಪ್ ಅಥವಾ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ಆರ್ಡರ್ ಮಾಡಿ – ಕೆಳಗಿನ Order now ಒತ್ತಿ.", hi: "माफ़ कीजिए, हमारा असिस्टेंट अभी व्यस्त है। कृपया TCM Fresh ऐप या वेबसाइट पर सीधे ऑर्डर करें – नीचे Order now दबाएँ। 1 मिनट लगता है।" },
   ask_price: { en: "price at shop", kn: "ಅಂಗಡಿಯಲ್ಲಿ ಬೆಲೆ", hi: "दाम दुकान पर" },
 };
 const ERR: Record<string, Record<Lang, string>> = {
@@ -529,9 +530,9 @@ ${await aiContext(phone)}`;
       } catch (_) { /* keep the first reply */ }
     }
     if (!r || !r.reply) {
-      // AI busy or down: never leave the customer without a reply
+      // AI busy or down: never leave the customer without a reply – send them straight to the app/website
       const l = s.lang ?? "en";
-      await say(s, M.cta(t("web", l), t("order_now", l), SITE));
+      await say(s, M.cta(t("busy", l), t("order_now", l), SITE));
       return true;
     }
     // the "Noted:" line is for the team only: it goes to the store app, not to the customer
