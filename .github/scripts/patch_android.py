@@ -1,6 +1,8 @@
 import re,os,glob,subprocess,shutil,sys
 NAME=sys.argv[1] if len(sys.argv)>1 else 'TCM Rider'
 PERMS=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2] else None
+BAR=sys.argv[3] if len(sys.argv)>3 else '#3E9E1C'
+LIGHT=BAR.upper() in ('#FFFFFF','#FFF')
 root='android/app/src/main'
 m=open(f'{root}/AndroidManifest.xml').read()
 perms=PERMS if PERMS is not None else ['android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION','android.permission.CAMERA']
@@ -18,9 +20,9 @@ for d,px in sizes.items():
             shutil.copyfile(f'icons/{d}.png',out)
 # status bar: solid brand green, white icons, content never under it
 vals=f'{root}/res/values'
-open(f'{vals}/tcm_colors.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tcm_green">#3E9E1C</color></resources>\n')
+open(f'{vals}/tcm_colors.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tcm_green">'+BAR+'</color></resources>\n')
 st=open(f'{vals}/styles.xml').read()
-extra='<item name="android:statusBarColor">@color/tcm_green</item><item name="android:windowLightStatusBar">false</item><item name="android:windowBackground">@color/tcm_green</item><item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>'
+extra='<item name="android:statusBarColor">@color/tcm_green</item><item name="android:windowLightStatusBar">'+('true' if LIGHT else 'false')+'</item><item name="android:windowBackground">@color/tcm_green</item><item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>'
 st=re.sub(r'(<style name="AppTheme.NoActionBar"[^>]*>)',lambda m:m.group(1)+extra,st,count=1)
 if 'xmlns:tools' not in st: st=st.replace('<resources>','<resources xmlns:tools="http://schemas.android.com/tools">',1)
 open(f'{vals}/styles.xml','w').write(st)

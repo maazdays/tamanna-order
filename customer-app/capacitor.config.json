@@ -1,0 +1,18 @@
+{
+  "appId": "com.tcmfresh.app",
+  "appName": "TCM Fresh",
+  "webDir": "www",
+  "server": {
+    "url": "https://tcmfresh.com/?app=1",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "tcmfresh.com",
+      "*.tcmfresh.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFFFFF",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
