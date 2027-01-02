@@ -186,7 +186,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
     var rsn=(o.cancel_reason||'').replace(/[<>&]/g,'');show('<div class="amt" style="font-size:20px">Order cancelled</div><div class="note">Order '+o.code+' was cancelled'+(late?' because the <b>payment was not received within 10 minutes</b>':(rsn?'. Reason: <b>'+rsn+'</b>':''))+'.'+(rf?'<br><b>Refund: ₹'+rf+'</b>'+(o.cancel_fee?' (₹'+(+o.cancel_fee)+' cancellation charge)':'')+(o.refund_status==='done'?' – sent ':' – will be sent to your UPI soon'):'')+(late?'<br>If money was deducted, <a href="https://wa.me/919845860268?text='+encodeURIComponent('Payment issue for order '+o.code)+'" target="_blank" rel="noopener">message us on WhatsApp</a>.':'')+'</div><a class="btn main" href="../">Order again</a>');return}
   if(o.paid){track(o);return}
   if(!o.amount){show('<div class="note">Your order '+o.code+' is not confirmed yet. We will send you the payment link on WhatsApp once the store confirms the total.</div>');return}
-  if(!o.upi_id){show('<div class="note">Online payment is being set up. Please call '+(o.shop_phone||'99458 94378')+'.</div>');return}
+  if(!o.upi_id){show('<div class="note">Online payment is being set up. Please message us on WhatsApp.</div>');return}
   var amt=Number(o.amount).toFixed(2);
   var params='pa='+encodeURIComponent(o.upi_id)+'&pn='+encodeURIComponent('TCM Fresh')+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Order '+o.code);
   $('amt').innerHTML='₹'+(amt.slice(-3)==='.00'?amt.slice(0,-3):amt);
@@ -216,7 +216,7 @@ function load(){rpc('order_payment',{p_code:code,p_token:token},function(o){
   $('msg').hidden=true;
   var dl=new Date(o.created_at).getTime()+10*60000;
   if(Date.now()>dl+15000){var ph=(o.shop_phone||'99458 94378');
-    show('<div class="amt" style="font-size:20px">Payment time over</div><div class="note">Order '+o.code+' was not paid within 10 minutes, so it will be cancelled. <b>Please do not pay for this order now.</b><br>If you already paid, send the payment screenshot on WhatsApp or call '+ph+'.</div><a class="btn main" href="../">Place a new order</a><a class="btn wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent('I paid for order '+o.code+' but the page says time over. Screenshot attached.')+'">Send screenshot on WhatsApp</a>');
+    show('<div class="amt" style="font-size:20px">Payment time over</div><div class="note">Order '+o.code+' was not paid within 10 minutes, so it will be cancelled. <b>Please do not pay for this order now.</b><br>If you already paid, send the payment screenshot on WhatsApp.</div><a class="btn main" href="../">Place a new order</a><a class="btn wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent('I paid for order '+o.code+' but the page says time over. Screenshot attached.')+'">Send screenshot on WhatsApp</a>');
     if(!window._ex)window._ex=setInterval(load,15000);return}
   (function tick(){var l=dl-Date.now();if(l<=0){$('timer').innerHTML='Payment time over';setTimeout(load,16000);return}var m=Math.floor(l/60000),sec=Math.floor(l%60000/1000),mm=m+':'+('0'+sec).slice(-2);$('timer').innerHTML=l<120000?'<span style="display:inline-block;background:#FFD23F;color:#1B3A0E;border-radius:10px;padding:6px 10px">Only '+mm+' left – pay now to keep your order</span>':'Pay within '+mm;setTimeout(tick,1000)})();
   var KEY='tcm_try_'+o.code;
