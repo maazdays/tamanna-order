@@ -396,26 +396,8 @@ export function createBot(d: Deps) {
       `Orders completed by this customer: ${cnt}. ${cnt === 0 ? "Their 2nd order gets 1 egg free." : cnt < 5 ? `${5 - cnt} more order(s) after this one and the 6th order gets 500 g curry cut FREE.` : "Their next order may get the 500 g curry cut free."}`,
     ].join("\n");
   }
-  // website link with the agreed items already in the cart, e.g. ?cart=kabab:2,curry~skinless:1.5
-  function cartLink(items?: { id: string; q: number; opt?: string }[]) {
-    const parts = (items || []).map((x) => {
-      const it = byId(String(x?.id ?? ""));
-      let q = Number(x?.q);
-      if (!it || !(q > 0)) return "";
-      q = it.u === "kg" ? Math.min(50, Math.max(0.5, Math.round(q * 2) / 2)) : Math.min(50, Math.round(q));
-      const opt = it.opts && /skinless/i.test(String(x?.opt ?? "")) ? "~skinless" : it.opts && /skin/i.test(String(x?.opt ?? "")) ? "~withskin" : "";
-      return `${it.id}${opt}:${q}`;
-    }).filter(Boolean);
-    return parts.length ? `${SITE}?cart=${encodeURIComponent(parts.join(","))}` : SITE;
-  }
-  async function aiAnswer(s: Session, name: string, text: string): Promise<boolean> {
-    if (!d.ai) return false;
-    const now = d.now().getTime();
-    const log: number[] = (s.data.ai_t || []).filter((x: number) => now - x < 3600e3);
-    if (log.length >= AI_PER_HOUR) return false;
-    const hist: { role: "user" | "model"; text: string }[] = (s.data.ai_h || []).slice(-8);
-    hist.push({ role: "user", text: text.slice(0, 500) });
-    const system = `You are the TCM Fresh shop assistant on WhatsApp – talk like a friendly, smart employee of a local meat shop in Bengaluru. Customer name: ${name || "unknown"}.
+  async function buildSystem(phone: string, name: string) {
+    return `You are the TCM Fresh shop assistant on WhatsApp – talk like a friendly, smart employee of a local meat shop in Bengaluru. Customer name: ${name || "unknown"}.
 How you work:
 - Reply in exactly the same language, script and style the customer used – any language (English, Hindi, Hinglish, Kannada, Tamil, Telugu, Malayalam, Urdu, Bengali, Marathi, Odia, Gujarati, Punjabi, Arabic or any other). If they write in English letters (like Kanglish, Tanglish or Hinglish), reply in English letters the same way. If they switch language, switch with them. Warm, natural and short: at most 5 short lines. No emojis. Use their first name sometimes.
 - Be helpful like a good shop employee: understand what they are cooking and suggest the right cut (curry -> curry cut, biryani -> biryani cut, kebab/fry/chilli -> boneless or kabab cut, soup -> soup bones), the matching masala from the list, and eggs if useful. Mention FREE delivery on ₹199+ when the order is close to it. Remind regular customers of their last order ("same as last time?") and their rewards.
@@ -438,7 +420,28 @@ How you work:
 - When you set button=true after the customer agreed to items, also list those items in "items" so they are already in the cart when the website opens: use the [id] from the rates list, "q" in kg for kg items (minimum 0.5, steps of 0.5) or the count for packs/eggs, and "opt" "skin" or "skinless" only for items that have that choice. Use only ids from the list.
 Return JSON: {"reply": "...", "handoff": true|false, "button": true|false, "items": [{"id": "kabab", "q": 2}, {"id": "curry", "q": 1.5, "opt": "skinless"}]}
 Facts:
-${await aiContext(s.phone)}`;
+${await aiContext(phone)}`;
+  }
+  // website link with the agreed items already in the cart, e.g. ?cart=kabab:2,curry~skinless:1.5
+  function cartLink(items?: { id: string; q: number; opt?: string }[]) {
+    const parts = (items || []).map((x) => {
+      const it = byId(String(x?.id ?? ""));
+      let q = Number(x?.q);
+      if (!it || !(q > 0)) return "";
+      q = it.u === "kg" ? Math.min(50, Math.max(0.5, Math.round(q * 2) / 2)) : Math.min(50, Math.round(q));
+      const opt = it.opts && /skinless/i.test(String(x?.opt ?? "")) ? "~skinless" : it.opts && /skin/i.test(String(x?.opt ?? "")) ? "~withskin" : "";
+      return `${it.id}${opt}:${q}`;
+    }).filter(Boolean);
+    return parts.length ? `${SITE}?cart=${encodeURIComponent(parts.join(","))}` : SITE;
+  }
+  async function aiAnswer(s: Session, name: string, text: string): Promise<boolean> {
+    if (!d.ai) return false;
+    const now = d.now().getTime();
+    const log: number[] = (s.data.ai_t || []).filter((x: number) => now - x < 3600e3);
+    if (log.length >= AI_PER_HOUR) return false;
+    const hist: { role: "user" | "model"; text: string }[] = (s.data.ai_h || []).slice(-8);
+    hist.push({ role: "user", text: text.slice(0, 500) });
+    const system = await buildSystem(s.phone, name);
     let r: { reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null = null;
     try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
     if (!r || !r.reply) {
@@ -504,7 +507,14 @@ ${await aiContext(s.phone)}`;
     await d.saveSession(s);
   }
 
-  return { handle, shopReplied };
+  // private test: returns the AI reply for a message without sending anything on WhatsApp
+  async function aiTest(phone: string, name: string, history: { role: "user" | "model"; text: string }[]) {
+    if (!d.ai) return { error: "no GEMINI_API_KEY" };
+    const r = await d.ai(await buildSystem(phone, name), history);
+    return r ? { ...r, link: r.button ? cartLink(r.items) : null } : { error: "ai busy" };
+  }
+
+  return { handle, shopReplied, aiTest };
 }
 
 // ---------- order updates (templates, about ₹0.115 each) ----------
@@ -660,6 +670,8 @@ if (!Deno.env.get("WA_TEST")) {
   }
 
   Deno.serve(async (req) => {
+    const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-tcm-secret", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (req.method !== "POST") return new Response("TCM Fresh bot");
     const raw = await req.text();
 
@@ -669,6 +681,7 @@ if (!Deno.env.get("WA_TEST")) {
       const { data: row } = await db.from("settings").select("value").eq("key", "wa_hook_secret").maybeSingle();
       if (!row?.value || row.value !== sec) return new Response("forbidden", { status: 403 });
       const b = JSON.parse(raw || "{}");
+      if (b.test === "ai") return Response.json(await bot.aiTest(String(b.phone || "0000000000"), String(b.name || "Test"), Array.isArray(b.history) ? b.history : [{ role: "user", text: String(b.text || "hi") }]), { headers: CORS });
       return Response.json(await orderEvent(db, send, Number(b.order_id), String(b.kind)));
     }
 
