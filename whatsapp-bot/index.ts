@@ -373,7 +373,7 @@ export function createBot(d: Deps) {
   }
 
   // ---------- AI replies to typed questions (Gemini free tier) ----------
-  const AI_PER_HOUR = 20;
+  const AI_PER_HOUR = 40;
   async function aiContext(phone: string) {
     const [pr, inf, open, last, cnt] = await Promise.all([d.prices(), d.info(), d.openOrder(phone), d.lastOrder(phone), d.orderCount ? d.orderCount(phone).catch(() => 0) : Promise.resolve(0)]);
     const rates = ITEMS.map((it) => {
@@ -472,7 +472,14 @@ ${await aiContext(phone)}`;
     if (!d.ai) return false;
     const now = d.now().getTime();
     const log: number[] = (s.data.ai_t || []).filter((x: number) => now - x < 3600e3);
-    if (log.length >= AI_PER_HOUR) return false;
+    if (log.length >= AI_PER_HOUR) {
+      // very long chat: one polite note per hour (team + order button) instead of silence
+      if (!s.data.cap_at || now - new Date(s.data.cap_at).getTime() > 3600e3) {
+        s.data.cap_at = new Date(now).toISOString();
+        await say(s, M.cta(t("help", s.lang ?? "en"), t("order_now", s.lang ?? "en"), SITE));
+      }
+      return true;
+    }
     const hist: { role: "user" | "model"; text: string }[] = (s.data.ai_h || []).slice(-8);
     hist.push({ role: "user", text: text.slice(0, 500) });
     const system = (await buildSystem(s.phone, name)) + `\nTHE CUSTOMER'S LATEST MESSAGE IS IN: ${langHint(text)} Reply in exactly that, even if earlier messages were in another language.`;
