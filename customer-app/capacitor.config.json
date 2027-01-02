@@ -3,7 +3,7 @@
   "appName": "TCM Fresh",
   "webDir": "www",
   "server": {
-    "url": "https://tcmfresh.com/?app=1",
+    "url": "https://tcmfresh.com/?app=1&av=1",
     "androidScheme": "https",
     "allowNavigation": [
       "tcmfresh.com",
