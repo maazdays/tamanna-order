@@ -24,7 +24,7 @@ create table if not exists public.customer_profile (
   dob date, gender text, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table if not exists public.cust_otp (
   id bigserial primary key, phone text not null, code_hash text not null, tries int not null default 0,
-  expires_at timestamptz not null, used_at timestamptz, created_at timestamptz not null default now());
+  expires_at timestamptz not null, used_at timestamptz, ip text, created_at timestamptz not null default now());
 create index if not exists cust_otp_phone on public.cust_otp (phone, created_at desc);
 create table if not exists public.cust_session (
   token uuid primary key default gen_random_uuid(), phone text not null,
@@ -55,14 +55,17 @@ $$;
 
 create or replace function public.otp_request(p_phone text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare ph text := right(regexp_replace(coalesce(p_phone,''), '\D', '', 'g'), 10); c text; sec text; n int;
+declare ph text := right(regexp_replace(coalesce(p_phone,''), '\D', '', 'g'), 10); c text; sec text; n int; v_ip text;
 begin
+  begin v_ip := split_part(coalesce(current_setting('request.headers', true)::json->>'cf-connecting-ip', current_setting('request.headers', true)::json->>'x-forwarded-for', ''), ',', 1); exception when others then v_ip := ''; end;
+  if v_ip <> '' and (select count(*) from public.cust_otp o2 where o2.ip = v_ip and created_at > now() - interval '1 hour') >= 10 then raise exception 'Too many codes. Try again after some time'; end if;
+  if (select count(*) from public.cust_otp where created_at > now() - interval '1 hour') >= 300 then raise exception 'Sign-in is busy. Please try again in a few minutes'; end if;
   if length(ph) <> 10 or left(ph,1) not in ('6','7','8','9') then raise exception 'Invalid phone number'; end if;
   if exists (select 1 from public.cust_otp where phone = ph and created_at > now() - interval '40 seconds') then raise exception 'Please wait a few seconds'; end if;
   select count(*) into n from public.cust_otp where phone = ph and created_at > now() - interval '1 hour';
   if n >= 5 then raise exception 'Too many codes. Try again after some time'; end if;
   c := lpad((abs(('x' || encode(gen_random_bytes(6), 'hex'))::bit(48)::bigint) % 1000000)::text, 6, '0');
-  insert into public.cust_otp(phone, code_hash, expires_at) values (ph, encode(digest(ph || ':' || c, 'sha256'), 'hex'), now() + interval '10 minutes');
+  insert into public.cust_otp(phone, code_hash, expires_at, ip) values (ph, encode(digest(ph || ':' || c, 'sha256'), 'hex'), now() + interval '10 minutes', nullif(v_ip,''));
   sec := (select value from public.settings where key = 'wa_hook_secret');
   perform net.http_post(url := 'https://tefofeybcarizgbwngld.supabase.co/functions/v1/wa-bot',
     body := jsonb_build_object('kind', 'otp', 'phone', ph, 'code', c),
