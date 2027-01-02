@@ -232,7 +232,11 @@ async def t_store_dash(p):
 async def t_rider_dash(p):
     await p.open('/partner/', wait=2600)
     txt = await p.js("document.body.innerText")
-    check('rider sees stats', 'Delivered' in txt)
+    check('rider sees the current order first', 'now' in txt.lower() and ('Deliver to customer' in txt or 'Pick up' in txt or 'accept' in txt.lower()))
+    check('rider has bottom tabs', await p.js("document.querySelectorAll('#rtabs [data-tab]').length") == 3)
+    await p.js("document.querySelector('#rtabs [data-tab=earn]').click()"); await p.pg.wait_for_timeout(400)
+    check('rider sees stats in My numbers', 'Delivered' in await p.js("document.querySelector('.tabp[data-tabp=earn]').innerText"))
+    await p.js("document.querySelector('#rtabs [data-tab=ord]').click()"); await p.pg.wait_for_timeout(300)
     check('rider sees orders to deliver', await p.js("document.body.innerText.includes('T0201-')"))
     check('call and navigate buttons', 'Call customer' in txt and 'Navigate' in txt)
 

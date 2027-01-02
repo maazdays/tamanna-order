@@ -22,10 +22,42 @@ body:not(.dark) .login .lmark span{color:#F2B705!important}
 body:not(.dark) .login .muted{color:#5E5550!important}
 body:not(.dark) .login .card{border:1px solid #E3EEDC;box-shadow:0 4px 18px rgba(30,60,15,.06)}
 </style>
+<style id="rider2">
+body{--rb:#2A7E14}
+body:not([data-rtab=ord]) .tabp[data-tabp=ord],body:not([data-rtab=hist]) .tabp[data-tabp=hist],body:not([data-rtab=earn]) .tabp[data-tabp=earn]{display:none}
+body:not([data-rtab=ord]) #map,body:not([data-rtab=ord]) .mapbtn,body:not([data-rtab=ord]) #rc{visibility:hidden}body:not([data-rtab=ord]) .sheet{top:var(--top,64px)!important;border-radius:0}
+.rtabs{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;background:#fff;border-top:1px solid #E3EEDA;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.rtabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:600 12px Poppins,sans-serif;color:#6B7368;padding:6px 0;min-height:52px;cursor:pointer}
+.rtabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rtabs button.on{color:var(--rb)}
+.sheet .wrap{padding-bottom:84px}
+.nowh{display:flex;align-items:center;gap:10px;margin:4px 2px 10px}
+.nowh b{font:800 20px/1.2 Poppins,sans-serif;color:#1A1F17}
+.nowk{background:#F2B705;color:#1A1F17;font:800 11px Poppins,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+.nx{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #E3EEDA;border-radius:14px;padding:12px 14px;margin:0 0 8px;cursor:pointer;font-family:inherit;min-height:60px}
+.nxc{font:700 12px Poppins,sans-serif;color:#6B7368;min-width:74px}
+.nxa{flex:1;min-width:0}.nxa b{display:block;font:700 15px/1.25 Poppins,sans-serif;color:#1A1F17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxa small{display:block;font-size:12px;color:#6B7368}
+.nxw{position:relative}.nxclose{display:block;margin:0 0 6px auto;border:0;background:none;color:var(--rb);font:700 13px Poppins,sans-serif;padding:6px 4px;cursor:pointer}
+.slide.lock{opacity:.6}.slide.pick{margin-top:12px}
+.card.empty{display:flex;flex-direction:column;gap:4px;text-align:center;padding:28px 16px}
+.card.empty b{font-size:17px}
+.job .qa a{min-height:64px}
+@media (max-width:899px){
+body[data-rtab=ord]:not(.mapsmall) #map{top:var(--top)!important;height:auto!important;bottom:0!important}
+body[data-rtab=ord]:not(.mapsmall) .sheet{top:56vh!important;transition:top .28s cubic-bezier(.2,.8,.2,1);border-radius:22px 22px 0 0}
+body[data-rtab=ord]:not(.mapsmall).sheetup .sheet{top:calc(var(--top) + 48px)!important}
+body[data-rtab=ord]:not(.mapsmall).sheetdown .sheet{top:calc(100% - 170px)!important}
+body[data-rtab=ord]:not(.mapsmall) .grab{display:block;width:56px;height:6px;border-radius:6px;background:#C9D8BF;margin:2px auto 8px;position:relative;cursor:grab}
+body[data-rtab=ord]:not(.mapsmall) .grab::before{content:'';position:absolute;left:-40px;right:-40px;top:-14px;bottom:-14px}
+body[data-rtab=ord]:not(.mapsmall) #rc{bottom:calc(44vh + 12px)!important;top:auto!important;transition:bottom .28s}
+body[data-rtab=ord]:not(.mapsmall).sheetdown #rc{bottom:182px!important}
+body[data-rtab=ord]:not(.mapsmall).sheetup #rc{visibility:hidden}
+}
+</style>
 </head>
 <body><div id="tsplash" aria-hidden="true"><div class="tsl">TCM <span>Fresh</span></div><div class="tsi"><img src="../img/ld_chicken.png" alt=""><img src="../img/ld_mutton.png" alt=""><img src="../img/ld_egg.png" alt=""></div><div class="tss">Delivery partner app</div></div>
 <style>#tsplash{position:fixed;inset:0;z-index:9999;background:#F6F8F4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .3s ease}#tsplash.go{opacity:0;pointer-events:none}.tsl{font:800 34px/1 Poppins,system-ui,sans-serif;color:#2A7E14;letter-spacing:-.6px}.tsl span{color:#F2B705}.tsi{display:flex;gap:14px}.tsi img{width:46px;height:46px;object-fit:contain;animation:tsb .9s ease-in-out infinite}.tsi img:nth-child(2){animation-delay:.15s}.tsi img:nth-child(3){animation-delay:.3s}.tss{font:500 14px Poppins,system-ui,sans-serif;color:#5E5550}@keyframes tsb{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@media (prefers-reduced-motion:reduce){.tsi img{animation:none}}body.dark #tsplash{background:#121710}</style>
-<script src="../vendor/tcmtiles.js?v=2"></script>
+<script src="../vendor/tcmtiles.js?v=3"></script>
 <script>(function(){var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var s=document.getElementById('tsplash');if(!s)return;var w=Math.max(0,650-(Date.now()-t0));setTimeout(function(){s.classList.add('go');setTimeout(function(){s.remove()},350)},w)}
 function ready(){var a=document.getElementById('app');var l=document.querySelector('.login:not([hidden]),#login:not([hidden])');return (a&&a.children.length&&a.innerText.trim().length>10)||(l&&l.getClientRects().length>0&&getComputedStyle(l).display!=='none')}
 function watch(){if(ready())return hide();var mo=new MutationObserver(function(){if(ready()){mo.disconnect();hide()}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
@@ -48,6 +80,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <button type="button" id="m_out">Log out</button>
 </div>
 <div class="sheet"><div class="wrap"><div class="grab"></div><div id="app"></div></div></div>
+<nav class="rtabs" id="rtabs" aria-label="Sections"><button type="button" data-tab="ord" class="on"><svg viewBox="0 0 24 24"><path d="M3 7h13l5 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg><span>Orders</span></button><button type="button" data-tab="hist"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>History</span></button><button type="button" data-tab="earn"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>My numbers</span></button></nav>
+
 <div class="login" id="login" hidden></div>
 
 <script src="../vendor/supabase/supabase.js"></script>
@@ -208,7 +242,7 @@ function card(o,n,tot){
   let act='';
   if(isNew){const since=Math.max(0,Math.round((Date.now()-new Date(o.rider_at||o.created_at))/6e4));
     act=`<div class="acc">New order for you${since?` · waiting ${since} min`:''}</div><div class="slide" data-slide="${o.id}"><div class="sfill"></div><span class="slbl">Slide to accept order</span><div class="knob">›</div><button type="button" class="sr" data-accept="${o.id}">Accept order</button></div>`}
-  else if(!out){act=o.ready?`<div class="chk"><div class="chh">${IC.bag}<b>Check every item before you leave</b></div>${items.map(it=>`<label><input type="checkbox" data-chk="${o.id}"><span>${esc(it.t)}</span></label>`).join('')}</div><button class="btn" data-start="${o.id}" ${items.length?'disabled':''}>Picked up – start delivery</button>`
+  else if(!out){act=o.ready?`<div class="chk"><div class="chh">${IC.bag}<b>Check every item before you leave</b></div>${items.map(it=>`<label><input type="checkbox" data-chk="${o.id}"><span>${esc(it.t)}</span></label>`).join('')}</div><div class="slide pick" data-slide="${o.id}"><div class="sfill"></div><span class="slbl">${items.length?'Tick all items, then slide':'Slide when picked up'}</span><div class="knob">›</div><button type="button" class="sr" data-start="${o.id}" ${items.length?'disabled':''}>Picked up – start delivery</button></div>`
      :`<div class="waitprep"><span class="spin"></span>Item is being prepared – please wait</div><button class="linkbtn" type="button" data-start="${o.id}" data-early="1">Start anyway</button>`}
   else act=`<label class="btn cam">${IC.cam}<span>Take photo &amp; mark delivered</span><input type="file" accept="image/*" capture="environment" data-photo="${o.id}" hidden></label><div id="up-${o.id}" hidden><div class="upl"><i></i></div><span class="muted"></span></div>
     <a class="linkbtn" target="_blank" rel="noopener" href="https://wa.me/91${SHOP_WA}?text=${encodeURIComponent('Customer is not answering for order '+o.code+' ('+o.name+', '+o.flat+' '+o.apartment+'). — '+S.me.name)}">Customer not answering? Tell the shop</a>`;
@@ -228,15 +262,21 @@ function render(){
   const prog=`<div class="prog"><div class="pg3"><div><b>${dl}</b><span>Delivered</span></div><div><b>${left}</b><span>To deliver</span></div><div><b>${Math.floor(mins/60)}h ${mins%60}m</b><span>Online today</span></div></div><div class="bar"><i style="width:${tot?Math.round(dl/tot*100):0}%"></i></div></div>`;
   if(S.me){const nm=$('nm'),av=$('av');if(nm&&nm.textContent!==S.me.name)nm.textContent=S.me.name;if(av)av.textContent=(S.me.name||'T').trim().charAt(0).toUpperCase()}
   const week=S.week&&S.week.n?`<h3>This week</h3><div class="week"><div><b>${S.week.n}</b><span>Deliveries (7 days)</span></div><div><b>${S.week.pct!=null?S.week.pct+'%':'–'}</b><span>On time</span></div></div>`:'';
-  const H=(navigator.onLine===false?'<div class="netoff">No internet – check your network. The app will update when it is back.</div>':'')+prog+
+  const H=(navigator.onLine===false?'<div class="netoff">No internet – check your network. The app will update when it is back.</div>':'')+'<div class="tabp" data-tabp="ord">'+
    (S.online?'':`<div class="offline"><b>You are offline</b><span class="muted">Go online to get new orders. Orders already given to you still show below.</span><button class="btn" id="goon">Go online</button></div>`)+
-   (S.orders.length?groups.map(g=>{const nc=g.seq.filter(o=>o.status==='confirmed');
-     return `<div class="route"><div class="rh">${IC.route}<div><b>${esc(dayTag(g.seq[0]))} · ${esc(skey(g.seq[0]))}</b><div class="muted">${g.seq.length} stop${g.seq.length>1?'s':''} · about ${g.dist.toFixed(1)} km ${timeTag(g.seq[0])}</div></div></div>
-      <a target="_blank" rel="noopener" href="${routeLink(g.seq)}">Open route in Google Maps</a>${nc.length>1&&nc.every(o=>o.rider_accepted_at)?`<button type="button" data-startall="${nc.map(o=>o.id).join(',')}">Start all ${nc.length} deliveries</button>`:''}</div>`+
-      g.seq.map((o,i)=>card(o,g.seq.length>1?i+1:0,g.seq.length)).join('')}).join(''):`<div class="card empty">${S.online?'Waiting for orders. Keep the app open.':'No orders right now.'}</div>`)+
-   `<h3>Your numbers</h3>`+statsHTML()+week+
+   (S.orders.length?(()=>{const seq=[].concat(...groups.map(g=>g.seq));
+      const cur=seq.find(o=>o.status==='out_for_delivery')||seq.find(o=>o.rider_accepted_at)||seq[0];
+      const rest=seq.filter(o=>o!==cur);S.open=S.open||{};
+      const head=o=>{const out=o.status==='out_for_delivery',acc=!!o.rider_accepted_at;return out?'Deliver to customer':acc?(o.ready?'Pick up from shop':'Go to shop – packing in progress'):'New order – accept it'};
+      const g0=groups.find(g=>g.seq.includes(cur));
+      return `<div class="nowh"><span class="nowk">Now</span><b>${esc(head(cur))}</b></div>`+card(cur,0,1)+
+       (g0&&g0.seq.length>1?`<div class="route"><div class="rh">${IC.route}<div><b>${esc(dayTag(g0.seq[0]))} · ${esc(skey(g0.seq[0]))}</b><div class="muted">${g0.seq.length} stops · about ${g0.dist.toFixed(1)} km ${timeTag(g0.seq[0])}</div></div></div><a target="_blank" rel="noopener" href="${routeLink(g0.seq)}">Open full route in Google Maps</a>${(()=>{const nc=g0.seq.filter(o=>o.status==='confirmed');return nc.length>1&&nc.every(o=>o.rider_accepted_at)?`<button type="button" data-startall="${nc.map(o=>o.id).join(',')}">Start all ${nc.length} deliveries</button>`:''})()}</div>`:'')+
+       (rest.length?`<h3>Up next (${rest.length})</h3>`+rest.map(o=>S.open[o.id]?`<div class="nxw">`+`<button type="button" class="nxclose" data-nx="${o.id}">Hide</button>`+card(o,0,1)+`</div>`:
+         `<button type="button" class="nx" data-nx="${o.id}"><span class="nxc">${esc(o.code)}</span><span class="nxa"><b>${esc(o.flat)}, ${esc(o.apartment)}</b><small>${esc(skey(o)||o.slot||'')} · ${o.total_kg?esc(o.total_kg)+' kg':''}</small></span><span class="pill ${o.status==='out_for_delivery'?'y':o.rider_accepted_at?'g':'r'}">${o.status==='out_for_delivery'?'On the way':o.rider_accepted_at?'Accepted':'New'}</span></button>`).join(''):'');
+     })():`<div class="card empty"><b>${S.online?'Waiting for orders':'No orders right now'}</b><span class="muted">${S.online?'Keep the app open. New orders ring here.':'Go online to get orders.'}</span></div>`)+
+   `</div>`+`<div class="tabp" data-tabp="earn"><h3>Today</h3>`+prog+`<h3>Your numbers</h3>`+statsHTML()+week+`</div><div class="tabp" data-tabp="hist">`+
    `<h3>Delivered in last 24 hours (${S.done.length})</h3>`+
-   S.done.map(o=>`<div class="card dn"><div class="h"><b>${esc(o.code)}</b><span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${o.picked_at?' · '+dur(new Date(o.delivered_at)-new Date(o.picked_at)):''}</span></div><span class="muted">${esc(o.name)}</span></div>`).join('');
+   S.done.map(o=>`<div class="card dn"><div class="h"><b>${esc(o.code)}</b><span class="muted">${new Date(o.delivered_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${o.picked_at?' · '+dur(new Date(o.delivered_at)-new Date(o.picked_at)):''}</span></div><span class="muted">${esc(o.name)}</span></div>`).join('')+(S.done.length?'':'<div class="card empty"><span class="muted">No deliveries in the last 24 hours.</span></div>')+`</div>`;
   if(H!==S.lastH){const sc=app.closest('.sheet'),top=sc?sc.scrollTop:0;const had=S.drawn||new Set();app.innerHTML=H;S.lastH=H;
     const now=new Set();app.querySelectorAll('[data-oid]').forEach(c=>{now.add(c.dataset.oid);if(S.drawn&&!had.has(c.dataset.oid))c.classList.add('enter')});S.drawn=now;if(sc)sc.scrollTop=top;bindSlides()}
   const g=$('goon');if(g)g.onclick=()=>setOnline(true);
@@ -244,14 +284,15 @@ function render(){
 }
 function bindSlides(){app.querySelectorAll('.slide').forEach(sl=>{if(sl._b)return;sl._b=1;const k=sl.querySelector('.knob'),f=sl.querySelector('.sfill');let x0=0,dx=0,drag=false,max=0;
   const set=v=>{k.style.transform='translateX('+v+'px)';f.style.width=(v+k.offsetWidth)+'px';sl.style.setProperty('--p',max?v/max:0)};
-  const end=()=>{if(!drag)return;drag=false;sl.classList.remove('drag');if(dx>=max*.85){set(max);sl.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}sl.querySelector('[data-accept]').click()}else{sl.classList.add('back');set(0);setTimeout(()=>sl.classList.remove('back'),250)}};
-  k.addEventListener('pointerdown',e=>{if(sl.classList.contains('ok'))return;drag=true;x0=e.clientX;dx=0;max=sl.clientWidth-k.offsetWidth-8;sl.classList.add('drag');try{k.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  const end=()=>{if(!drag)return;drag=false;sl.classList.remove('drag');if(dx>=max*.85){set(max);sl.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}const sb2=sl.querySelector('.sr');if(sb2){sb2.dataset.sure='1';sb2.click()}}else{sl.classList.add('back');set(0);setTimeout(()=>sl.classList.remove('back'),250)}};
+  k.addEventListener('pointerdown',e=>{if(sl.classList.contains('ok'))return;const lk=sl.querySelector('.sr');if(lk&&lk.disabled){sl.classList.add('hint');setTimeout(()=>sl.classList.remove('hint'),700);toast('Tick every item first');return}drag=true;x0=e.clientX;dx=0;max=sl.clientWidth-k.offsetWidth-8;sl.classList.add('drag');try{k.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   k.addEventListener('pointermove',e=>{if(!drag)return;dx=Math.max(0,Math.min(max,e.clientX-x0));set(dx)});
   k.addEventListener('pointerup',end);k.addEventListener('pointercancel',end);k.addEventListener('lostpointercapture',end);
-  sl.addEventListener('click',e=>{if(e.target.closest('[data-accept]'))return;if(!drag&&!sl.classList.contains('ok')){sl.classList.add('hint');setTimeout(()=>sl.classList.remove('hint'),700)}})})}
-app.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const id=c.dataset.chk;const all=[...app.querySelectorAll(`[data-chk="${id}"]`)];const b=app.querySelector(`[data-start="${id}"]`);if(b)b.disabled=!all.every(x=>x.checked);S.busy=all.some(x=>x.checked)});
+  sl.addEventListener('click',e=>{if(e.target.closest('.sr'))return;if(!drag&&!sl.classList.contains('ok')){sl.classList.add('hint');setTimeout(()=>sl.classList.remove('hint'),700)}})})}
+app.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const id=c.dataset.chk;const all=[...app.querySelectorAll(`[data-chk="${id}"]`)];const b=app.querySelector(`[data-start="${id}"]`);if(b)b.disabled=!all.every(x=>x.checked);{const sl=b&&b.closest('.slide');if(sl){sl.classList.toggle('lock',b.disabled);const l=sl.querySelector('.slbl');if(l)l.textContent=b.disabled?'Tick all items, then slide':'Slide when picked up'}}S.busy=all.some(x=>x.checked)});
 window.addEventListener('online',()=>{if(S.me){load(false).then(render)}});window.addEventListener('offline',()=>{if(S.me)render()});
 app.addEventListener('click',async e=>{
+  const nx=e.target.closest('[data-nx]');if(nx){S.open=S.open||{};S.open[nx.dataset.nx]=!S.open[nx.dataset.nx];S.lastH='';return render()}
   const a=e.target.closest('[data-accept]');
   if(a){a.disabled=true;const {error}=await sb.from('orders').update({rider_accepted_at:new Date().toISOString()}).eq('id',a.dataset.accept);if(error){a.disabled=false;const sl=a.closest('.slide');if(sl){sl.classList.remove('ok');sl.querySelector('.knob').style.transform='';sl.querySelector('.sfill').style.width=''}return toast(navigator.onLine===false?'No internet – try again when network is back':error.message)}toast('Order accepted');await load(true);return render()}
   const sa=e.target.closest('[data-startall]');
@@ -317,10 +358,25 @@ boot();
 </script>
 <script>
 /* auto-refresh when a newer rider page is published */
-(function(){var BUILD='2027-01-02-1154';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
+(function(){var BUILD='2027-01-02-1208';var busy=function(){var a=document.activeElement;return (a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||document.querySelector('.pv')||[].some.call(document.querySelectorAll('[data-chk]'),function(c){return c.checked})};
  function check(){fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var BUILD='([^']+)'/.exec(t);if(!m||m[1]===BUILD)return;if(document.hidden||!busy())location.reload()}).catch(function(){})}
  setTimeout(check,5000);setInterval(check,5*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});})();
 </script>
-<script>(function(){var W=202612311263;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>(function(){var W=202612311265;function ck(){fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var busy=false;try{busy=S.busy||Object.keys(S.pend||{}).length>0}catch(e){}if(j.web&&j.web>W&&!busy&&!document.querySelector('.pv,.slide.drag')){var u=new URL(location.href);u.searchParams.set('r',j.web);location.replace(u.toString())}}).catch(function(){})}setTimeout(ck,5000);setInterval(ck,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ck()})})();</script>
+<script>
+(function(){var T='ord';try{T=sessionStorage.getItem('tcm_rtab')||'ord'}catch(_){}
+function setTab(t){T=t;document.body.dataset.rtab=t;try{sessionStorage.setItem('tcm_rtab',t)}catch(_){}[].forEach.call(document.querySelectorAll('#rtabs button'),function(b){b.classList.toggle('on',b.dataset.tab===t)});var sc=document.querySelector('.sheet');if(sc)sc.scrollTop=0}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#rtabs [data-tab]');if(b)return setTab(b.dataset.tab);});
+setTab(T);})();
+</script>
+<script>
+(function(){var b=document.body,sh=document.querySelector('.sheet'),g=document.querySelector('.sheet .grab');if(!sh||!g)return;
+function st(c){b.classList.remove('sheetup','sheetdown');if(c)b.classList.add(c);setTimeout(function(){window.dispatchEvent(new Event('resize'))},320)}
+var y0=null;g.addEventListener('pointerdown',function(e){y0=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(_){}});
+g.addEventListener('pointerup',function(e){if(y0==null)return;var d=e.clientY-y0;y0=null;var up=b.classList.contains('sheetup'),dn=b.classList.contains('sheetdown');
+ if(Math.abs(d)<8){st(up?'':(dn?'':'sheetup'))}else if(d<0){st(dn?'':'sheetup')}else{st(up?'':'sheetdown')}});
+sh.addEventListener('scroll',function(){if(b.dataset.rtab==='ord'&&sh.scrollTop>40&&!b.classList.contains('sheetup'))st('sheetup')},{passive:true});
+})();
+</script>
 </body>
 </html>
