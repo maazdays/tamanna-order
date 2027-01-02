@@ -70,3 +70,14 @@ Store app → **More → Settings → WhatsApp bot: On** → Save.
 
 Test from another phone: send "hi" to 98458 60268 → you get the **Order now** button.
 Send **1** → order a small item by chat → pay → you get "Payment received".
+
+
+## AI answers (optional, free)
+
+When a customer types a question ("chicken rate?", "where is my order?", "do you deliver to Panathur?"), the bot answers with AI using your live rates, timings and the customer's order. Complaints, refunds, payment problems and anything it is unsure about are handed to you: it says someone from the shop will reply and stays quiet for 2 hours.
+
+1. Go to **aistudio.google.com** → **Get API key** → **Create API key** (free, no card).
+2. Supabase → **Edge Functions → Secrets → Add**: name `GEMINI_API_KEY`, value = the key (type it yourself, never in chat).
+3. That's it – the bot uses it on the next message. Remove the secret to switch AI off.
+
+Limits: max 8 AI replies per customer per hour. Note: on Google's free tier, messages may be used by Google to improve its models.

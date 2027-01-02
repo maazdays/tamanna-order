@@ -10,6 +10,7 @@
 //   YCLOUD_API_KEY      YCloud -> Developers -> API key
 //   YCLOUD_WEBHOOK_SECRET  YCloud -> Developers -> Webhooks -> the endpoint's signing secret (whsec_...)
 //   WA_FROM             +919845860268
+//   GEMINI_API_KEY      (optional) Google AI Studio key – turns on AI answers to typed questions
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -32,7 +33,8 @@ export type Deps = {
   getSession(phone: string): Promise<Session | null>;
   saveSession(s: Session): Promise<void>;
   lastOrder(phone: string): Promise<LastOrder>;
-  openOrder(phone: string): Promise<{ code: string; pay_token: string } | null>;
+  openOrder(phone: string): Promise<{ code: string; pay_token: string; status?: string; slot?: string; delivery_date?: string } | null>;
+  ai?(system: string, history: { role: "user" | "model"; text: string }[]): Promise<{ reply: string; handoff: boolean } | null>;
   prices(): Promise<Record<string, { r: number | null; r2: number | null; u?: string }>>;
   info(): Promise<{ mode: string }>;
   slotCounts(date: string): Promise<Record<string, number>>;
@@ -369,6 +371,58 @@ export function createBot(d: Deps) {
     return { addr, date, slot, slotTxt, last };
   }
 
+  // ---------- AI replies to typed questions (Gemini free tier) ----------
+  const AI_PER_HOUR = 8;
+  async function aiContext(phone: string) {
+    const [pr, inf, open, last] = await Promise.all([d.prices(), d.info(), d.openOrder(phone), d.lastOrder(phone)]);
+    const rates = ITEMS.map((it) => {
+      const p = (pr as any)[it.id];
+      const r = p && p.r != null && Number(p.r) >= 3 ? Number(p.r) : null;
+      return `${it.en}: ${r == null ? "rate updating (check website)" : "₹" + r + (it.u === "kg" ? "/kg" : " each")}`;
+    }).join("\n");
+    const st: Record<string, string> = { new: "waiting for payment", confirmed: "confirmed, being cut and packed", out_for_delivery: "out for delivery" };
+    return [
+      `Shop: TCM Fresh (Tamanna Chicken & Mutton Center), Bhoganahalli Main Road, near Bhoganahalli Bus Stop, Bengaluru 560103.`,
+      `Open daily 7 AM – 10 PM. Shop status right now: ${inf?.mode === "open" ? "open for orders" : inf?.mode === "busy" ? "today is full, customers can book for tomorrow" : "closed now, customers can book for tomorrow"}.`,
+      `Order on the website ${SITE} (takes 1 minute). Delivery in 2-hour time slots. Minimum 500 g of chicken or mutton. FREE delivery on ₹199+ of chicken or mutton. Pay by UPI after ordering.`,
+      `Meat is cut fresh only after the order, never frozen, 100% halal. Eggs and masalas are add-ons with chicken or mutton.`,
+      `We deliver around: ${AREAS.map((a) => a[0]).join(", ")}. If unsure about an address, ask them to check by setting their location on the website.`,
+      `Rewards: 1 egg free on 2nd order; 500 g curry cut free on the 6th order.`,
+      `Shop phone: ${SHOP_CALL}.`,
+      `Today's rates:\n${rates}`,
+      open ? `This customer's current order: ${open.code}, status: ${st[open.status ?? ""] ?? open.status ?? "in progress"}${open.slot ? ", slot " + open.slot : ""}. Tracking link: ${TRACK(open.code, open.pay_token)}` : `This customer has no order in progress.`,
+      last ? `Their last order was to ${[last.flat, last.apartment].filter(Boolean).join(", ")}.` : `New customer.`,
+    ].join("\n");
+  }
+  async function aiAnswer(s: Session, name: string, text: string): Promise<boolean> {
+    if (!d.ai) return false;
+    const now = d.now().getTime();
+    const log: number[] = (s.data.ai_t || []).filter((x: number) => now - x < 3600e3);
+    if (log.length >= AI_PER_HOUR) return false;
+    const hist: { role: "user" | "model"; text: string }[] = (s.data.ai_h || []).slice(-6);
+    hist.push({ role: "user", text: text.slice(0, 500) });
+    const system = `You are the WhatsApp helper of a small meat shop. Customer name: ${name || "unknown"}.
+Rules:
+- Reply in the same language and style the customer used (English, Hinglish, Hindi or Kannada). Be warm and short: at most 3 short lines. No emojis.
+- Use ONLY the facts below. Never invent prices, offers, times or promises. If a rate says "rate updating", say the rate is being updated and they can see it on the website.
+- You cannot take orders in chat: for ordering, give the website link ${SITE}.
+- For order status, use the customer's current order below and give the tracking link.
+- Set handoff=true (and say someone from the shop will reply here soon) for: complaints, wrong or missing items, refunds, payment problems, cancellations, bulk or party orders, anything about a person's health, anything rude, or anything you cannot answer from the facts.
+- Never mention other meat brands or apps. No religious greetings.
+Return JSON: {"reply": "...", "handoff": true|false}
+Facts:
+${await aiContext(s.phone)}`;
+    let r: { reply: string; handoff: boolean } | null = null;
+    try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
+    if (!r || !r.reply) return false;
+    hist.push({ role: "model", text: r.reply.slice(0, 500) });
+    s.data.ai_h = hist.slice(-6);
+    log.push(now); s.data.ai_t = log;
+    await say(s, M.text(r.reply.slice(0, 900)));
+    if (r.handoff) s.human_until = new Date(now + HUMAN_HOURS * 3600e3).toISOString();
+    return true;
+  }
+
   // ---------- main entry ----------
   async function handle(phone: string, name: string, inb: Inbound) {
     const now = d.now();
@@ -389,8 +443,14 @@ export function createBot(d: Deps) {
 
     // one reply per visit: the website link (+ voice note for new customers). Anything more is for the team.
     try {
-      if (s.step === "menu" && !(inb.kind === "text" && /^(0|menu)$/i.test(low))) return;
+      if (s.step === "menu" && !(inb.kind === "text" && /^(0|menu)$/i.test(low))) {
+        // typed question after the welcome: answer with AI (menu words like hi/0 still show the welcome)
+        if (inb.kind === "text" && raw && !reset) await aiAnswer(s, name, raw);
+        return;
+      }
+      // first typed message that is a real question: welcome first, then the AI answer
       await welcome(s, name);
+      if (inb.kind === "text" && raw && !reset && raw.length > 3) await aiAnswer(s, name, raw);
     } finally {
       s.updated_at = d.now().toISOString();
       await d.saveSession(s);
@@ -479,6 +539,8 @@ if (!Deno.env.get("WA_TEST")) {
   const KEY = Deno.env.get("YCLOUD_API_KEY") ?? "";
   const HOOK = Deno.env.get("YCLOUD_WEBHOOK_SECRET") ?? "";
   const FROM = Deno.env.get("WA_FROM") ?? "+919845860268";
+  const GKEY = Deno.env.get("GEMINI_API_KEY") ?? "";            // Google AI Studio key (free tier), typed by the owner in Supabase secrets
+  const GMODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 
   const send = async (to: string, msg: Record<string, unknown>) => {
     const dest = to.startsWith("+") ? to : "+" + to.replace(/\D/g, "");
@@ -515,7 +577,7 @@ if (!Deno.env.get("WA_TEST")) {
     saveSession: async (s) => { const { error } = await db.from("wa_session").upsert({ ...s, phone: ph10(s.phone) }); if (error) console.error("session save failed", error.message); },
     lastOrder: async (phone) => (await db.from("orders").select("name,apartment,flat,address,lat,lng,near,items")
       .eq("phone", ph10(phone)).neq("status", "cancelled").order("created_at", { ascending: false }).limit(1).maybeSingle()).data ?? null,
-    openOrder: async (phone) => (await db.from("orders").select("code,pay_token").eq("phone", ph10(phone))
+    openOrder: async (phone) => (await db.from("orders").select("code,pay_token,status,slot,delivery_date").eq("phone", ph10(phone))
       .in("status", ["new", "confirmed", "out_for_delivery"]).order("created_at", { ascending: false }).limit(1).maybeSingle()).data ?? null,
     prices: async () => (await fresh()).prices,
     info: async () => (await fresh()).info,
@@ -523,6 +585,20 @@ if (!Deno.env.get("WA_TEST")) {
     inZone: async (lat, lng) => !!(await db.rpc("in_zone", { p_lat: lat, p_lng: lng })).data,
     placeOrder: async (p) => { const { data, error } = await db.rpc("place_order", { p }); if (error) throw new Error(error.message); return data; },
     send: (to, m) => send("+91" + ph10(to), m),
+    ai: GKEY ? async (system, history) => {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
+          generationConfig: { temperature: 0.3, maxOutputTokens: 300, responseMimeType: "application/json" },
+        }),
+      });
+      if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 300)); return null; }
+      const j = await r.json();
+      const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
+      try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff }; } catch (_) { return t ? { reply: t.trim(), handoff: false } : null; }
+    } : undefined,
   });
 
   Deno.serve(async (req) => {
