@@ -423,6 +423,32 @@ Return JSON: {"reply": "...", "handoff": true|false, "button": true|false, "item
 Facts:
 ${await aiContext(phone)}`;
   }
+  // work out the language of the latest message, so the AI replies in it (the model alone tends to stick to Hinglish)
+  function langHint(text: string): string {
+    const t = text || "";
+    const scripts: [RegExp, string][] = [
+      [/[\u0C80-\u0CFF]/, "Kannada in Kannada script (ಕನ್ನಡ ಲಿಪಿ)"], [/[\u0B80-\u0BFF]/, "Tamil in Tamil script (தமிழ்)"],
+      [/[\u0C00-\u0C7F]/, "Telugu in Telugu script (తెలుగు)"], [/[\u0D00-\u0D7F]/, "Malayalam in Malayalam script (മലയാളം)"],
+      [/[\u0980-\u09FF]/, "Bengali in Bengali script (বাংলা)"], [/[\u0A80-\u0AFF]/, "Gujarati in Gujarati script"],
+      [/[\u0A00-\u0A7F]/, "Punjabi in Gurmukhi script"], [/[\u0B00-\u0B7F]/, "Odia in Odia script"],
+      [/[\u0600-\u06FF]/, "Urdu (or Arabic) in the same script as the customer (اردو)"],
+      [/[\u0900-\u097F]/, "the same language in Devanagari script (Hindi/Marathi, हिंदी)"],
+    ];
+    for (const [re, name] of scripts) if (re.test(t)) return `${name}. Write the whole reply in that script – no English letters except item names and ₹ prices.`;
+    const w = " " + t.toLowerCase().replace(/[^a-z\s]/g, " ") + " ";
+    const has = (list: string[]) => list.filter((x) => w.includes(" " + x + " ")).length;
+    const score: [number, string][] = [
+      [has(["eshtu", "beku", "beda", "guru", "illa", "ide", "madbeku", "madi", "yenu", "enu", "hege", "banni", "swalpa", "kodi", "bele", "yavdu", "saku", "namma", "nimge", "heli", "maadi", "agutte"]), "Kannada written in English letters (Kanglish) – reply in Kanglish in English letters, not Hindi"],
+      [has(["entha", "andi", "ledu", "undi", "kavali", "cheppandi", "emi", "enti", "kaavali", "ivvandi", "ela", "meeru", "naaku"]), "Telugu written in English letters – reply in Telugu in English letters, not Hindi"],
+      [has(["enna", "venum", "evlo", "irukku", "vilai", "sollunga", "podunga", "naan", "neenga", "vendam", "seri"]), "Tamil written in English letters (Tanglish) – reply in Tanglish in English letters, not Hindi"],
+      [has(["ethra", "venam", "undo", "alle", "parayu", "enikku", "ningal", "sheri", "vila"]), "Malayalam written in English letters – reply in Malayalam in English letters, not Hindi"],
+      [has(["kya", "hai", "chahiye", "kitna", "nahi", "haan", "acha", "accha", "karo", "kaise", "kab", "bhai", "mujhe", "aap", "tha", "raha", "wala", "lena", "dena"]), "Hinglish (Hindi in English letters) – reply in Hinglish in English letters"],
+    ];
+    score.sort((a, b) => b[0] - a[0]);
+    if (score[0][0] > 0) return score[0][1] + ".";
+    return "the same language the customer used (English if it is English).";
+  }
+
   // website link with the agreed items already in the cart, e.g. ?cart=kabab:2,curry~skinless:1.5
   function cartLink(items?: { id: string; q: number; opt?: string }[]) {
     const parts = (items || []).map((x) => {
@@ -442,7 +468,7 @@ ${await aiContext(phone)}`;
     if (log.length >= AI_PER_HOUR) return false;
     const hist: { role: "user" | "model"; text: string }[] = (s.data.ai_h || []).slice(-8);
     hist.push({ role: "user", text: text.slice(0, 500) });
-    const system = await buildSystem(s.phone, name);
+    const system = (await buildSystem(s.phone, name)) + `\nTHE CUSTOMER'S LATEST MESSAGE IS IN: ${langHint(text)} Reply in exactly that, even if earlier messages were in another language.`;
     let r: { reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null = null;
     try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
     if (!r || !r.reply) {
@@ -512,7 +538,8 @@ ${await aiContext(phone)}`;
   // private test: returns the AI reply for a message without sending anything on WhatsApp
   async function aiTest(phone: string, name: string, history: { role: "user" | "model"; text: string }[]) {
     if (!d.ai) return { error: "no GEMINI_API_KEY" };
-    const r = await d.ai(await buildSystem(phone, name), history);
+    const last = [...history].reverse().find((h) => h.role === "user")?.text ?? "";
+    const r = await d.ai((await buildSystem(phone, name)) + `\nTHE CUSTOMER'S LATEST MESSAGE IS IN: ${langHint(last)} Reply in exactly that, even if earlier messages were in another language.`, history);
     return r ? { ...r, link: r.button ? cartLink(r.items) : null } : { error: "ai busy" };
   }
 
@@ -660,7 +687,7 @@ if (!Deno.env.get("WA_TEST")) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
-          generationConfig: { temperature: 0.3, maxOutputTokens: 300, responseMimeType: "application/json" },
+          generationConfig: { temperature: 0.3, maxOutputTokens: 1200, responseMimeType: "application/json" },
         }),
       });
       } catch (_) { clearTimeout(timer); console.error("gemini", model, "timeout"); return "retry"; }
@@ -668,7 +695,13 @@ if (!Deno.env.get("WA_TEST")) {
       if (!r.ok) { console.error("gemini", model, r.status, (await r.text()).slice(0, 200)); return [429, 500, 503, 504].includes(r.status) ? "retry" : null; }
       const j = await r.json();
       const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
-      try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff, button: !!o.button, items: Array.isArray(o.items) ? o.items : [] }; } catch (_) { return t ? { reply: t.trim(), handoff: false } : null; }
+      try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff, button: !!o.button, items: Array.isArray(o.items) ? o.items : [] }; }
+      catch (_) {
+        // cut-off or broken JSON: rescue the reply text, never send raw code to a customer
+        const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);
+        const txt = m ? m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').trim() : (/^\s*[{[]/.test(t) ? "" : t.trim());
+        return txt.length > 15 ? { reply: txt, handoff: /"handoff"\s*:\s*true/.test(t) } : "retry";
+      }
   }
 
   Deno.serve(async (req) => {
