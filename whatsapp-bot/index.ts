@@ -545,8 +545,8 @@ if (!Deno.env.get("WA_TEST")) {
   const HOOK = Deno.env.get("YCLOUD_WEBHOOK_SECRET") ?? "";
   const FROM = Deno.env.get("WA_FROM") ?? "+919845860268";
   const GKEY = Deno.env.get("GEMINI_API_KEY") ?? "";            // Google AI Studio key (free tier), typed by the owner in Supabase secrets
-  const GMODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
-  const GBACKUP = Deno.env.get("GEMINI_BACKUP_MODEL") ?? "gemini-flash-lite-latest";
+  const GMODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-lite-latest";
+  const GBACKUP = Deno.env.get("GEMINI_BACKUP_MODEL") ?? "gemini-flash-latest";
 
   const send = async (to: string, msg: Record<string, unknown>) => {
     const dest = to.startsWith("+") ? to : "+" + to.replace(/\D/g, "");
@@ -593,7 +593,9 @@ if (!Deno.env.get("WA_TEST")) {
     send: (to, m) => send("+91" + ph10(to), m),
     ai: GKEY ? async (system, history) => {
       // busy (503/429/500): wait and retry, then try the lighter backup model
-      for (const [model, wait] of [[GMODEL, 0], [GMODEL, 900], [GBACKUP, 300], [GBACKUP, 1200]] as [string, number][]) {
+      const t0 = Date.now();
+      for (const [model, wait] of [[GMODEL, 0], [GBACKUP, 400], [GMODEL, 800]] as [string, number][]) {
+        if (Date.now() - t0 > 9000) break; // keep the whole answer under ~13 s, then the bot sends the website reply
         if (wait) await new Promise((res) => setTimeout(res, wait));
         const out = await askGemini(model, system, history);
         if (out !== "retry") return out;
@@ -602,14 +604,20 @@ if (!Deno.env.get("WA_TEST")) {
     } : undefined,
   });
   async function askGemini(model: string, system: string, history: { role: string; text: string }[]): Promise<{ reply: string; handoff: boolean } | null | "retry"> {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY },
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 6000);
+      let r: Response;
+      try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GKEY }, signal: ac.signal,
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
           generationConfig: { temperature: 0.3, maxOutputTokens: 300, responseMimeType: "application/json" },
         }),
       });
+      } catch (_) { clearTimeout(timer); console.error("gemini", model, "timeout"); return "retry"; }
+      clearTimeout(timer);
       if (!r.ok) { console.error("gemini", model, r.status, (await r.text()).slice(0, 200)); return [429, 500, 503, 504].includes(r.status) ? "retry" : null; }
       const j = await r.json();
       const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
