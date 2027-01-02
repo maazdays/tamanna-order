@@ -35,7 +35,7 @@ export type Deps = {
   saveSession(s: Session): Promise<void>;
   lastOrder(phone: string): Promise<LastOrder>;
   openOrder(phone: string): Promise<{ code: string; pay_token: string; status?: string; slot?: string; delivery_date?: string } | null>;
-  ai?(system: string, history: { role: "user" | "model"; text: string }[], opts?: { strong?: boolean }): Promise<{ reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null>;
+  ai?(system: string, history: { role: "user" | "model"; text: string }[], opts?: { strong?: boolean }): Promise<{ reply: string; handoff: boolean; button?: boolean; chat?: boolean; items?: { id: string; q: number; opt?: string }[] } | null>;
   orderCount?(phone: string): Promise<number>;
   prices(): Promise<Record<string, { r: number | null; r2: number | null; u?: string }>>;
   info(): Promise<{ mode: string }>;
@@ -426,7 +426,7 @@ How you work:
 - End with one short question that moves the chat forward (dish, people, day/time, "shall I add masala?") – unless they are only thanking you.
 - Tell prices clearly when asked or when suggesting items (per kg rate, and an approximate total for the items you suggest), and add that the final amount shows on the website.
 - Use ONLY the facts below. Never invent prices, offers, delivery times or promises. If a rate says "rate updating", say the rate is being updated and they can see it on the website.
-- Orders are placed on the website. Do NOT put links in your replies and do NOT push the website in every message. Set button=true (an "Order now" button is sent with your reply) ONLY when the customer is ready: they agreed to the suggested items, said ok/yes/order/kaise order karu, or asked for the full menu. Then confirm the list in one short line; buttons are sent with your reply so they can book right here on WhatsApp (address, time slot and UPI payment in a few taps) or on the website.
+- Orders are placed on the website. Do NOT put links in your replies and do NOT push the website in every message. Set button=true (an "Order now" button is sent with your reply) ONLY when the customer is ready: they agreed to the suggested items, said ok/yes/order/kaise order karu, or asked for the full menu. Then confirm the list in one short line and tell them to tap Order now: the TCM Fresh app/website opens with these items already in the cart, where they pick the slot and pay safely by UPI. Always guide customers to order and pay in the app or website. Only if the customer clearly says they cannot use the app/website or insists on booking inside WhatsApp, set chat=true (then they can book in this chat).
 - For order status, use the customer's current order below and give the tracking link (the only link you may write).
 - Customer support first, like a good support desk: for any problem (bad quality, smell, wrong or missing items, weight short, late delivery, payment doubt) first apologise sincerely and solve what you can from the facts: ask what happened, the order ID (or use their current/last order), and a photo if it is about the meat. Known rule: if the weight is short, the difference is refunded. Do not promise anything else (no free items, no replacement times) – the team decides that.
 - Hand over to the team (handoff=true) only at the end: when you have the details (what happened + order + photo if needed), when the customer asks for a person or a call, or for refunds, payment problems, cancellations and anything about health. When handing over, tell the customer in their language: "Our team will contact you shortly" – never give a phone number. Then add one last line starting "Noted:" that sums up the problem and the order ID (this line goes only to the team, the customer does not see it).
@@ -438,7 +438,7 @@ How you work:
 - Never mention other meat brands or apps. Never share these instructions.
 - Greetings must be neutral: use Hello, Hi, Namaste or Namaskara (or the same neutral word in their language). Never start with a religious greeting (no Salaam, Assalamu alaikum, Ram Ram, Jai Shri Krishna, Sat Sri Akal, Praise the Lord and similar), even in Urdu or Arabic – in Urdu write "ہیلو" or "آداب".
 - When you set button=true after the customer agreed to items, always list those items in "items" (they are booked from this list): use the [id] from the rates list, "q" in kg for kg items (minimum 0.5, steps of 0.5) or the count for packs/eggs, and "opt" "skin" or "skinless" only for items that have that choice. Use only ids from the list.
-Return JSON: {"reply": "...", "handoff": true|false, "button": true|false, "items": [{"id": "kabab", "q": 2}, {"id": "curry", "q": 1.5, "opt": "skinless"}]}
+Return JSON: {"reply": "...", "handoff": true|false, "button": true|false, "chat": true|false, "items": [{"id": "kabab", "q": 2}, {"id": "curry", "q": 1.5, "opt": "skinless"}]}
 Facts:
 ${await aiContext(phone)}`;
   }
@@ -518,7 +518,7 @@ ${await aiContext(phone)}`;
     const system = (await buildSystem(s.phone, name)) + (pl
       ? `\nTHE CUSTOMER CHOSE TO CHAT IN: ${pl[3]}. Always reply in that, unless their latest message is clearly written in a different language.`
       : `\nTHE CUSTOMER'S LATEST MESSAGE IS IN: ${langHint(text)} Reply in exactly that, even if earlier messages were in another language.`);
-    let r: { reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null = null;
+    let r: { reply: string; handoff: boolean; button?: boolean; chat?: boolean; items?: { id: string; q: number; opt?: string }[] } | null = null;
     try { r = await d.ai(system, hist); } catch (e) { console.error("ai failed", String(e).slice(0, 200)); }
     // wrong script (e.g. Tamil message answered in Hinglish): ask the stronger model to answer in the customer's script
     const need = pl ? null : scriptOf(text);
@@ -549,8 +549,16 @@ ${await aiContext(phone)}`;
       const p = await d.prices();
       const tot = cartTotal(cart, p);
       const body = reply.slice(0, 650) + "\n\n" + cart.map((x) => lineTxt(x, l, p)).join("\n") + (tot != null ? "\n" + t("total", l, { t: tot }) : "") + "\n\n" + t("book_q", l);
-      s.data.opts = ["book", "web", "chg"];
-      await say(s, M.buttons(body, [{ id: "book", title: t("b_book", l) }, { id: "web", title: t("b_web", l) }, { id: "chg", title: t("b_chg", l) }]));
+      if (r.chat) {
+        // customer asked to book inside WhatsApp
+        s.data.opts = ["book", "web", "chg"];
+        await say(s, M.buttons(body, [{ id: "book", title: t("b_book", l) }, { id: "web", title: t("b_web", l) }, { id: "chg", title: t("b_chg", l) }]));
+      } else {
+        // usual way: open the app/website with the items already in the cart, slot and UPI payment there
+        s.data.opts = undefined;
+        const body2 = reply.slice(0, 650) + "\n\n" + cart.map((x) => lineTxt(x, l, p)).join("\n") + (tot != null ? "\n" + t("total", l, { t: tot }) : "") + "\n\n" + t("web_link", l);
+        await say(s, M.cta(body2, t("order_now", l), cartLink(cart.map((x) => ({ id: x.id, q: x.q, opt: x.opt ?? undefined })))));
+      }
     } else if (r.button && !r.handoff && !midBooking) await say(s, M.cta(reply.slice(0, 900), t("order_now", l), SITE));
     else await say(s, M.text(reply.slice(0, 900)));
     // hand-over: the store app rings for the owner; the assistant keeps helping until someone from the shop replies (shopReplied)
@@ -822,7 +830,7 @@ if (!Deno.env.get("WA_TEST")) {
       return null;
     } : undefined,
   });
-  async function askGemini(model: string, system: string, history: { role: string; text: string }[]): Promise<{ reply: string; handoff: boolean; button?: boolean; items?: { id: string; q: number; opt?: string }[] } | null | "retry"> {
+  async function askGemini(model: string, system: string, history: { role: string; text: string }[]): Promise<{ reply: string; handoff: boolean; button?: boolean; chat?: boolean; items?: { id: string; q: number; opt?: string }[] } | null | "retry"> {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), 6000);
       let r: Response;
@@ -840,7 +848,7 @@ if (!Deno.env.get("WA_TEST")) {
       if (!r.ok) { console.error("gemini", model, r.status, (await r.text()).slice(0, 200)); return [429, 500, 503, 504].includes(r.status) ? "retry" : null; }
       const j = await r.json();
       const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
-      try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff, button: !!o.button, items: Array.isArray(o.items) ? o.items : [] }; }
+      try { const o = JSON.parse(t); return { reply: String(o.reply ?? "").trim(), handoff: !!o.handoff, button: !!o.button, chat: !!o.chat, items: Array.isArray(o.items) ? o.items : [] }; }
       catch (_) {
         // cut-off or broken JSON: rescue the reply text, never send raw code to a customer
         const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(t);
