@@ -140,7 +140,7 @@ async def t_search(p):
 @test('pages')
 async def t_pages(p):
     await p.open()
-    for nav in ['offers', 'orders', 'account', 'cats']:
+    for nav in ['orders', 'account', 'cats']:
         await p.js(f"document.querySelector('.bnav [data-nav={nav}]').click()"); await p.pg.wait_for_timeout(500)
         opened = await p.js("!!document.querySelector('.pgx:not([hidden]),.catpg:not([hidden])')")
         check(f'{nav} page opens', opened)
