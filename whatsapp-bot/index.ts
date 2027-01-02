@@ -109,7 +109,7 @@ const T: Record<string, Record<Lang, string>> = {
   confirm: { en: "Please check:\n{c}\nTime: {s}\nAddress: {a}", kn: "ದಯವಿಟ್ಟು ನೋಡಿ:\n{c}\nಸಮಯ: {s}\nವಿಳಾಸ: {a}", hi: "कृपया देखें:\n{c}\nसमय: {s}\nपता: {a}" },
   place: { en: "Place order", kn: "ಆರ್ಡರ್ ಮಾಡಿ", hi: "ऑर्डर करें" },
   cancel: { en: "Cancel", kn: "ರದ್ದು", hi: "रद्द करें" },
-  placed: { en: "Order placed – {c}\nTotal ₹{t} · {s}\nMeat is cut fresh after you pay. Pay within 6 minutes to confirm:", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c}\nಒಟ್ಟು ₹{t} · {s}\nಪಾವತಿಯ ನಂತರ ತಾಜಾ ಕಟ್. ದೃಢೀಕರಿಸಲು 6 ನಿಮಿಷದಲ್ಲಿ ಪಾವತಿಸಿ:", hi: "ऑर्डर हो गया – {c}\nकुल ₹{t} · {s}\nपेमेंट के बाद ताज़ा कटेगा। कन्फ़र्म करने के लिए 6 मिनट में पेमेंट करें:" },
+  placed: { en: "Order placed – {c}\nTotal ₹{t} · {s}\nMeat is cut fresh after you pay. Pay within 10 minutes to confirm:", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c}\nಒಟ್ಟು ₹{t} · {s}\nಪಾವತಿಯ ನಂತರ ತಾಜಾ ಕಟ್. ದೃಢೀಕರಿಸಲು 10 ನಿಮಿಷದಲ್ಲಿ ಪಾವತಿಸಿ:", hi: "ऑर्डर हो गया – {c}\nकुल ₹{t} · {s}\nपेमेंट के बाद ताज़ा कटेगा। कन्फ़र्म करने के लिए 10 मिनट में पेमेंट करें:" },
   placed_np: { en: "Order placed – {c} · {s}\nThe shop will send you the total and payment link here shortly.", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c} · {s}\nಅಂಗಡಿಯವರು ಒಟ್ಟು ಮೊತ್ತ ಮತ್ತು ಪಾವತಿ ಲಿಂಕ್ ಇಲ್ಲಿ ಕಳುಹಿಸುತ್ತಾರೆ.", hi: "ऑर्डर हो गया – {c} · {s}\nदुकान जल्द यहाँ कुल रकम और पेमेंट लिंक भेजेगी।" },
   pay: { en: "Pay ₹{t} by UPI", kn: "UPI ಮೂಲಕ ₹{t} ಪಾವತಿಸಿ", hi: "UPI से ₹{t} दें" },
   free: { en: "Your free gift is added to this order!", kn: "ನಿಮ್ಮ ಉಚಿತ ಉಡುಗೊರೆ ಈ ಆರ್ಡರ್‌ಗೆ ಸೇರಿದೆ!", hi: "आपका फ्री गिफ़्ट इस ऑर्डर में जुड़ गया!" },
