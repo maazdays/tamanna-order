@@ -109,7 +109,7 @@ const T: Record<string, Record<Lang, string>> = {
   confirm: { en: "Please check:\n{c}\nTime: {s}\nAddress: {a}", kn: "ದಯವಿಟ್ಟು ನೋಡಿ:\n{c}\nಸಮಯ: {s}\nವಿಳಾಸ: {a}", hi: "कृपया देखें:\n{c}\nसमय: {s}\nपता: {a}" },
   place: { en: "Place order", kn: "ಆರ್ಡರ್ ಮಾಡಿ", hi: "ऑर्डर करें" },
   cancel: { en: "Cancel", kn: "ರದ್ದು", hi: "रद्द करें" },
-  placed: { en: "Order placed – {c}\nTotal ₹{t} · {s}\nMeat is cut fresh after you pay. Pay within 10 minutes to confirm:", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c}\nಒಟ್ಟು ₹{t} · {s}\nಪಾವತಿಯ ನಂತರ ತಾಜಾ ಕಟ್. ದೃಢೀಕರಿಸಲು 10 ನಿಮಿಷದಲ್ಲಿ ಪಾವತಿಸಿ:", hi: "ऑर्डर हो गया – {c}\nकुल ₹{t} · {s}\nपेमेंट के बाद ताज़ा कटेगा। कन्फ़र्म करने के लिए 10 मिनट में पेमेंट करें:" },
+  placed: { en: "One last step – pay ₹{t} to confirm your order.\n{s} · Ref {c}\nPay within 10 minutes, then we cut it fresh. You get the confirmation here after payment.", kn: "ಕೊನೆಯ ಹಂತ – ಆರ್ಡರ್ ಖಚಿತಪಡಿಸಲು ₹{t} ಪಾವತಿಸಿ.\n{s} · Ref {c}\n10 ನಿಮಿಷದಲ್ಲಿ ಪಾವತಿಸಿ, ನಂತರ ತಾಜಾ ಕಟ್ ಮಾಡುತ್ತೇವೆ. ಪಾವತಿಯ ನಂತರ ಖಚಿತೀಕರಣ ಇಲ್ಲೇ ಬರುತ್ತದೆ.", hi: "आख़िरी कदम – ऑर्डर कन्फ़र्म करने के लिए ₹{t} का भुगतान करें।\n{s} · Ref {c}\n10 मिनट में भुगतान करें, फिर हम ताज़ा काटेंगे। भुगतान के बाद कन्फ़र्मेशन यहीं आएगा।" },
   placed_np: { en: "Order placed – {c} · {s}\nThe shop will send you the total and payment link here shortly.", kn: "ಆರ್ಡರ್ ಆಗಿದೆ – {c} · {s}\nಅಂಗಡಿಯವರು ಒಟ್ಟು ಮೊತ್ತ ಮತ್ತು ಪಾವತಿ ಲಿಂಕ್ ಇಲ್ಲಿ ಕಳುಹಿಸುತ್ತಾರೆ.", hi: "ऑर्डर हो गया – {c} · {s}\nदुकान जल्द यहाँ कुल रकम और पेमेंट लिंक भेजेगी।" },
   pay: { en: "Pay ₹{t} by UPI", kn: "UPI ಮೂಲಕ ₹{t} ಪಾವತಿಸಿ", hi: "UPI से ₹{t} दें" },
   free: { en: "Your free gift is added to this order!", kn: "ನಿಮ್ಮ ಉಚಿತ ಉಡುಗೊರೆ ಈ ಆರ್ಡರ್‌ಗೆ ಸೇರಿದೆ!", hi: "आपका फ्री गिफ़्ट इस ऑर्डर में जुड़ गया!" },
@@ -861,6 +861,21 @@ if (!Deno.env.get("WA_TEST")) {
       const { data: row } = await db.from("settings").select("value").eq("key", "wa_hook_secret").maybeSingle();
       if (!row?.value || row.value !== sec) return new Response("forbidden", { status: 403 });
       const b = JSON.parse(raw || "{}");
+      // login code from the database (otp_request): WhatsApp authentication template with a copy-code button
+      if (b.kind === "otp") {
+        const ph = String(b.phone || "").replace(/\D/g, "").slice(-10);
+        const code = String(b.code || "").replace(/\D/g, "").slice(0, 8);
+        if (ph.length !== 10 || code.length < 4) return Response.json({ error: "bad otp request" }, { status: 400 });
+        try {
+          await send("+91" + ph, { type: "template", template: { name: Deno.env.get("WA_OTP_TEMPLATE") || "tcm_login_otp", language: { code: "en" },
+            components: [{ type: "body", parameters: [{ type: "text", text: code }] }, { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] }] } });
+          await db.from("wa_log").insert({ phone: ph, kind: "otp", ok: true });
+          return Response.json({ sent: true });
+        } catch (e) {
+          await db.from("wa_log").insert({ phone: ph, kind: "otp", ok: false, error: String(e).slice(0, 500) });
+          return Response.json({ error: "send failed" }, { status: 502 });
+        }
+      }
       if (b.test === "ai") return Response.json(await bot.aiTest(String(b.phone || "0000000000"), String(b.name || "Test"), Array.isArray(b.history) ? b.history : [{ role: "user", text: String(b.text || "hi") }]), { headers: CORS });
       return Response.json(await orderEvent(db, send, Number(b.order_id), String(b.kind)));
     }
