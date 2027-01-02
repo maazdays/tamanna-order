@@ -482,7 +482,7 @@ ${await aiContext(phone)}`;
     const need = scriptOf(text);
     if (r && r.reply && need && !need.test(r.reply)) {
       try {
-        const r2 = await d.ai(system + `\nIMPORTANT: your reply MUST be written in the same script as the customer's latest message (${langHint(text)}). Do not use Hindi or English letters for the sentences.`, hist, { strong: true });
+        const r2 = await d.ai(system + `\nIMPORTANT: your reply MUST be written in the same script as the customer's latest message (${langHint(text)}). Do not use Hindi or English letters for the sentences.`, [{ role: "user", text: text.slice(0, 500) }], { strong: true });
         if (r2 && r2.reply && need.test(r2.reply)) r = r2;
       } catch (_) { /* keep the first reply */ }
     }
