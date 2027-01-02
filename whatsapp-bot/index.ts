@@ -405,12 +405,12 @@ export function createBot(d: Deps) {
       `Order on the website ${SITE} (takes 1 minute). Delivery in 2-hour time slots. Minimum 500 g of chicken or mutton. FREE delivery on ₹199+ of chicken or mutton. Pay by UPI after ordering.`,
       `Meat is cut fresh only after the order, never frozen, 100% halal. Eggs and masalas are add-ons with chicken or mutton.`,
       `We deliver around: ${AREAS.map((a) => a[0]).join(", ")}. If unsure about an address, ask them to check by setting their location on the website.`,
-      `Rewards: 1 egg free on 2nd order; 500 g curry cut free on the 6th order.`,
+      `Rewards: 1 egg free on the 2nd and 4th order; 500 g curry cut free on the 6th order (250 g on later cards). Invite a friend: both get 1 egg free.`,
       `Never give any phone number. For help the customer can chat right here; support email: help@tcmfresh.com. Business enquiries (partnerships, hotel or bulk supply, vendors, marketing, jobs): info@tcmfresh.com.`,
       `Today's rates:\n${rates}`,
       open ? `This customer's current order: ${open.code}, status: ${st[open.status ?? ""] ?? open.status ?? "in progress"}${open.slot ? ", slot " + open.slot : ""}. Tracking link: ${TRACK(open.code, open.pay_token)}` : `This customer has no order in progress.`,
       last ? `Their last order: ${(last.items || []).map((x: any) => `${x.n ?? x.id} ${x.kg}${x.u === "pc" ? " pc" : " kg"}`).join(", ")} to ${[last.flat, last.apartment].filter(Boolean).join(", ")}.` : `New customer (no orders yet).`,
-      `Orders completed by this customer: ${cnt}. ${cnt === 0 ? "Their 2nd order gets 1 egg free." : cnt < 5 ? `${5 - cnt} more order(s) after this one and the 6th order gets 500 g curry cut FREE.` : "Their next order may get the 500 g curry cut free."}`,
+      `Orders completed by this customer: ${cnt}. ${cnt === 0 || cnt === 2 ? "Their next order gets 1 egg free." : cnt < 5 ? `${5 - cnt} more order(s) after this one and the 6th order gets 500 g curry cut FREE.` : "Their next order may get the curry cut free."}`,
     ].join("\n");
   }
   async function buildSystem(phone: string, name: string) {
